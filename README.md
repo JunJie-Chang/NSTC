@@ -127,9 +127,10 @@ correction model. ARDL is the right tool here because the regressors are a genui
 are trend-stationary over the transition period.
 
 $$
-\Delta \ln FFI_t = \alpha_0 + \lambda_y \ln FFI_{t-1} + \sum_j \theta_j x_{j,t-1}
-+ \sum_{i} \phi_i \Delta \ln FFI_{t-i} + \sum_j \sum_{i} \delta_{ji} \Delta x_{j,t-i}
-+ \psi D_t + \varepsilon_t
+\begin{aligned}
+\Delta \ln FFI_t = \alpha_0 &+ \lambda_y \ln FFI_{t-1} + \sum_j \theta_j x_{j,t-1} \\
+&+ \sum_i \phi_i \Delta \ln FFI_{t-i} + \sum_j \sum_i \delta_{ji} \Delta x_{j,t-i} + \psi D_t + \varepsilon_t
+\end{aligned}
 $$
 
 with $x = \{\ln RE,\ \ln EC,\ nuc\_share,\ \ln ER,\ \ln PF\}$, centred monthly dummies $D_t$, and the
