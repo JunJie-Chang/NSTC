@@ -1,0 +1,31 @@
+\begin{table}[htbp]
+\centering
+\caption{Descriptive statistics}
+\label{tab:descriptive}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{threeparttable}
+\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+& & \multicolumn{5}{c}{Full sample} & \multicolumn{3}{c}{Transition sample} \\
+\cmidrule(lr){3-7}\cmidrule(lr){8-10}
+Variable & Unit & Mean & SD & Min & Max & $N$ & Mean & SD & $N$ \\
+\midrule
+$\ln FFI^{power}$ & ln TJ & 11.985 & 0.224 & 11.185 & 12.371 & 313 & 12.151 & 0.113 & 121 \\
+$\ln FFI^{all}$ & ln TJ & 12.694 & 0.139 & 12.188 & 12.966 & 313 & 12.761 & 0.096 & 121 \\
+$\ln RE$ & ln MWh & 13.746 & 0.547 & 12.589 & 15.140 & 313 & 14.288 & 0.438 & 121 \\
+$\ln RE^{disp}$ & ln MWh & 12.801 & 0.386 & 11.957 & 13.895 & 313 & 12.841 & 0.443 & 121 \\
+$\ln RE^{var}$ & ln MWh & 11.400 & 2.411 & 5.130 & 14.948 & 302 & 13.543 & 0.847 & 121 \\
+$\ln EC$ & ln MWh & 16.804 & 0.167 & 16.278 & 17.111 & 313 & 16.934 & 0.094 & 121 \\
+$NUC^{share}$ & ratio & 0.145 & 0.059 & 0.000 & 0.283 & 313 & 0.085 & 0.040 & 121 \\
+$\ln ER$ & ln NTD/USD & 3.447 & 0.056 & 3.321 & 3.557 & 313 & 3.419 & 0.047 & 121 \\
+$\ln PF$ & ln index & 4.729 & 0.544 & 3.657 & 6.021 & 313 & 5.021 & 0.369 & 121 \\
+$\ln P^{coal}$ & ln USD/mt & 4.311 & 0.615 & 3.105 & 6.066 & 313 & 4.716 & 0.518 & 121 \\
+$\ln P^{LNG}$ & ln USD/mmbtu & 2.227 & 0.445 & 1.376 & 3.167 & 313 & 2.391 & 0.288 & 121 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item Full sample 2000:01--2026:01; transition sample 2016:01--2026:01. $\ln RE^{var}$ is undefined for eleven months of 2000 in which solar and wind output was zero, hence $N=302$ in the full sample.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}

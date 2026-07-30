@@ -1,0 +1,33 @@
+# LaTeX 中間產物
+paper/main.aux
+paper/main.bbl
+paper/main.bcf
+paper/main.blg
+paper/main.fdb_latexmk
+paper/main.fls
+paper/main.log
+paper/main.out
+paper/main.run.xml
+paper/main.synctex.gz
+paper/main.toc
+paper/main.lof
+paper/main.lot
+
+# 編譯產物（可從 paper/main.tex 重生）
+paper/main.pdf
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# 圖檔（可從 scripts/make_outputs.py 重生）
+output/figures/*.png
+output/eda_overview.png
+
+# 系統與編輯器
+.DS_Store
+Thumbs.db
+.ipynb_checkpoints/
+*.swp

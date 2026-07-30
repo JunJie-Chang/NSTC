@@ -1,0 +1,188 @@
+\documentclass[12pt]{article}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{indentfirst}
+\usepackage{lmodern}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage[utf8]{inputenc}
+\usepackage{csquotes} % Required for proper language mapping
+\usepackage[american]{babel}
+\usepackage[style=apa, backend=biber]{biblatex}
+\addbibresource{reference.bib}
+
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{College Student Research Scholarship, NSC}
+\lhead{Jun-Jie Chang / NTU AGEC}
+\rfoot{\thepage}
+
+\titleformat{\section}{\large\bfseries}{\thesection}{1em}{}
+\setstretch{1.5}
+\setlength{\parindent}{2em}
+
+
+\begin{document}
+
+\begin{center}
+    {\Large \bfseries Does Renewable Energy Development Reduce Fossil Fuel Import Dependence? Evidence from Taiwan's Energy Generation}\\[1em]
+\end{center}
+
+% Logically, the hypothesis of this study is that the energy supply from fossil fuel sectors reduced due to the growth of energy generation from renewable energy sectors. In the following two charts, we can roughly understand the situation of Taiwan's energy condition.
+
+\begin{abstract}
+% Provide a concise summary of the research aim, method, and expected contribution (approx. 250–300 words).
+"\textbf{Reducing energy dependency is a key target of the energy transition}," according to energy development guidelines. Since energy security is a major national issue, officials have promised to reach 60\% to 70\% renewable energy capacity in 2050. Solar power has grown from 1.2 GW in 2016 to 15 GW in 2025. These actions show progress, but a big question remains: is the current path still aligned with the original target? To answer this, this study employs the Autoregressive Distributed Lag (ARDL) model using historical monthly data. We designate fossil fuel imports as the dependent variable and renewable energy generation as the primary independent variable. Additionally, we control for electricity demand, policy changes, and exchange rates to isolate the specific impact of renewables. 
+\end{abstract}
+
+
+\section{Research Motivation and Questions}
+% Explain the background of the issue, identify research gaps, and clearly state the core research questions.
+The energy security of Taiwan is a well-known truth, and this problem has proven to exposes the economy to high price sensitivity and geopolitical risks \parencite{CHUANG2013301}. As the Energy Administration's 2024 report showed, imported energy contributed 95.8\% of Taiwan’s total annual energy supply\parencite{MOEA_EA_2024_energy_supply}. For reducing energy security risks, government has promoted energy transition actions since 2016, including policies like nuclear-free by 2025, perusing renewable energy development first. In 2021, then-President Tsai also officially launched the Net Zero Transformation Action Plan targeting 2050 \parencite{CCA_2022_net_zero_roadmap}.    
+
+%this part will give clear statistical evidence.
+As of 2024, Taiwan's electricity production remains dominated by fossil fuels at 84.9\%, while renewable energy has grown to 10.9\% and nuclear power has declined to 4.2\%\parencite{owid-energy-taiwan}. The following figure shows the trends of electricity production and the sectoral shares in 2024.
+
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\textwidth]{taiwan_electricity_production.png}
+    % [目錄顯示文字] {圖片下方顯示文字 + 引用}
+    \caption[Electricity production by source]{Electricity production by source \parencite{owid-energy-taiwan}}
+    \label{fig:tw-electricity-source}
+\end{figure}
+
+
+In this empirical research, we discuss the core question: "Does Renewable Energy Development Effectively Reduce Fossil Fuel Import Dependency in Taiwan?" First of all, the study will discuss two fundamental truth of energy in global scenario which can be assembled to Taiwan's case, quantitatively, the historical data will shown for explaining the overall picture of energy circumstances, then qualitatively, past research will involved for explaining the "additionality paradox", which on of the confounding variables  we will control.
+
+Then the ADRL model will be imported to address statistical argument, we use historical data to do empirical statistics validation under our research hypothesis and controlling conditions. Lastly, the paper will give the readers the results under study structure.
+
+This study aims to determine whether our energy transition is valid based on currently available data, or alternatively, to explain whether the track is correct or if we have deviated from the correct direction (energy substitution). 
+
+\section{Literature Review}
+% Review key prior studies and highlight their limitations, especially how your study differs or contributes new insights.
+Because of the limitation of Taiwan resources on the topic of energy transition, we will assemble global cases with empirical evidence to guide the potential risks and problems for Taiwan's energy transition path.
+
+\subsection{The persistence of fossil fuel dominance in global power generation}
+Globally, the energy structure remains heavily relied on fossil fuels. As of 2024, coal and natural gas together accounted for over 56\% of total electricity generation, with coal alone contributing 10,544 TWh, which is more than double the combined output of wind and solar power\parencite{owid-electricity-mix}. The following figure shows worldwide energy mix and its share in 2024.
+
+\begin{figure}[H]
+    \centering
+
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{world_energy_mix_2024.png}
+        \caption{Energy Mix 2024 }
+        \label{fig:mix-2024}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{world_energy_mix_share_2024.png}
+        \caption{Mix Share 2024}
+        \label{fig:mix-share-2024}
+    \end{subfigure}
+    
+    \caption{Global Electricity production by source \parencite{owid-electricity-mix}}
+    \label{fig:tw-electricity-source}
+\end{figure}
+
+
+While renewable energy has seen exponential growth, solar generation more than doubled from 857 TWh in 2020 to 2,128 TWh in 2024, this capacity expansion has largely functioned to meet rising global demand rather than displacing existing fossil fuel assets. What important is that coal generation actually increased by over 1,100 TWh during the same period, illustrating that the global trend is currently one of 'energy addition' rather than genuine 'energy transition. The following figure shows the worldwide electricity production trend by energy sources (1985-2024)
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{world_energy_trend.png}
+    \caption{Global Electricity Production Trend by source \parencite{owid-electricity-mix}}
+    \label{fig:globe-electricity-trebd}
+\end{figure}
+
+This global persistence of fossil fuel dependence highlights a critical gap between policy ambitions and empirical reality. If global markets with their diverse resource endowments, struggle to achieve a substitution effect, the challenge is likely more acute for isolated, import-dependent economies. Indeed, \textcite{JACOBSON20211065} find that in the absence of cross-border interconnection, maintaining grid stability under high renewable penetration requires disproportionate investments in storage and capacity overbuilding, leading to significantly higher aggregate costs.  This connects to a harsh examination of whether renewable energy expansion can effectively reduce energy supply from fossil fuel imports in specific national contexts like Taiwan.
+
+\subsection{The Empirical Reality of Substitution Effects}
+Theoretically, renewables' near-zero marginal costs prioritize them in the dispatch order, potentially displacing fossil fuel generation. Seminal empirical work by \textcite{York2012} investigated this assumption deeper, revealing a "fractional displacement" reality where one unit of non-fossil electricity displaces significantly less than one unit of fossil fuel-based electricity. York's findings indicate that the displacement coefficient is often far below unity, implying that the majority of renewable capacity is absorbed by consumption growth or system inefficiencies rather than retiring fossil fuel plants.
+
+\textcite{KarlilarPata2024} estimates an imperfect displacement of fossil-fuel generation capacity by renewables in 36 OECD countries (2000–2020): on average, displacing 1 unit of fossil-fuel capacity requires about 1.15 units of renewable generation capacity, implying less than one-for-one substitution in aggregate.
+
+The mechanism behind this limited substitution lies largely in the intermittency of variable renewable energy.\textcite{MARQUES2018257} provide empirical evidence from 10 European countries using econometric analysis, showing that dispatchable renewables like hydropower and solar PV exhibit strong substitution effects against fossil fuels, while intermittent sources such as wind fail to displace them proportionally. This necessitates flexible backup generation, primarily natural gas, to maintain grid stability, thereby perpetuating fossil fuel dependency.
+
+These findings suggest that the "additionality" of renewables is a global phenomenon driven by grid constraints and the technical necessity of backup power. However, most existing literature focuses on continental grids with cross-border balancing capabilities. The implications for isolated island economies (island grids), where grid stability relies entirely on domestic reserves, remain under-explored. One target of this study is to fill this gap by investigating the substitution dynamics within Taiwan's isolated and import-dependent energy system.
+
+\section{Methodology and Research Design}
+% Describe data sources, variable definitions, empirical models, and the overall research flow and timeline.
+\subsection{Research Target \& Confounding Variables}
+The primary objective of this study is to estimate the elasticity of fossil fuel imports with respect to renewable energy generation. To ensure the validity of our estimation, however, we must rigorously control for specific confounding variables inherent to Taiwan's unique economic and energy landscape.
+
+First, aggregate electricity consumption serves as a critical driver of energy imports, particularly given Taiwan's expanding industrial sector. Failing to control for demand growth would bias the estimation of renewable substitution effects, as renewables might merely be absorbed by incremental demand, a phenomenon referred to as the "additionality paradox".
+
+Second, nuclear power generation must be included as a control variable. Taiwan’s energy transition involves a simultaneous phase-out of nuclear power; a decline in nuclear output necessitates replacement, potentially masking the true substitution effect of renewables on fossil fuels.
+
+Third, macroeconomic factors, specifically exchange rate, must be considered, as it directly influence import costs.
+
+Finally, given the use of monthly frequency data, seasonality plays a crucial role. Taiwan's energy system exhibits distinct seasonal patterns, such as the surge in cooling demand during summer months and the counter-cyclical nature of wind power generation in winter. These seasonal effects must be explicitly controlled to prevent spurious correlations \parencite{HUNG2015168, LEE2011, taipower2025wind}.
+
+\subsection{Model Specification}
+
+This study adopts the Autoregressive Distributed Lag (ARDL) bounds testing approach. Unlike static cointegration techniques, the ARDL framework accommodates regressors with mixed orders of integration \parencite{7ff7be97-ef14-3203-8c27-4d74878c2953}. Furthermore, given that our focus is on the recent transition period, ARDL provides robust results for smaller sample sizes when appropriate critical values from \textcite{WOLDERUFAEL201052} are applied. This flexibility is particularly relevent modeling Taiwan's energy transition, where policy interventions may introduce structural breaks and varying stationarity properties in the time series data, as our controlling variable design.
+
+\subsubsection{Baseline Functional Form}
+We specify a log-linear functional form to model the determinants of fossil fuel dependency using monthly data. Transforming the variables into natural logarithms allows us to interpret the coefficients as elasticities, directly quantifying the percentage response of fossil fuel imports to marginal changes in the energy mix. The long-run equilibrium relationship is postulated as follows:
+
+\begin{equation} \label{eq:long_run}
+    \ln(FFI_t) = \alpha_0 + \alpha_1 \ln(RE_t) + \alpha_2 \ln(EC_t) + \alpha_3 \ln(NUC_t) + \alpha_4 \ln(ER_t) + \psi D_t + \epsilon_t
+\end{equation}
+
+\noindent where $FFI_t$ denotes fossil fuel imports of month t, and $RE_t$ represents renewable energy generation. To isolate the substitution effect, we control for aggregate electricity consumption ($EC_t$), nuclear power generation ($NUC_t$), and the exchange rate ($ER_t$). Additionally, $D_t$ represents a vector of centered seasonal dummy variables to absorb seasonal fluctuations. $\epsilon_t$ is the white noise error term.
+
+\subsubsection{Unrestricted Error Correction Model (UECM)}
+To capture both short-term fluctuations and the speed of adjustment toward long-run equilibrium, we re-parameterize Equation (\ref{eq:long_run}) into an Unrestricted Error Correction Model (UECM). This dynamic specification takes the form:
+
+\begin{align} \label{eq:ardl}
+    \Delta \ln(FFI_t) &= \beta_0 
+    + \sum_{i=1}^{p} \beta_{1i} \Delta \ln(FFI_{t-i}) 
+    + \sum_{i=0}^{q_1} \beta_{2i} \Delta \ln(RE_{t-i}) \nonumber \\
+    &\quad + \sum_{i=0}^{q_2} \beta_{3i} \Delta \ln(EC_{t-i}) 
+    + \sum_{i=0}^{q_3} \beta_{4i} \Delta \ln(NUC_{t-i}) 
+    + \sum_{i=0}^{q_4} \beta_{5i} \Delta \ln(ER_{t-i}) \nonumber \\
+    &\quad + \lambda_1 \ln(FFI_{t-1}) + \lambda_2 \ln(RE_{t-1}) + \lambda_3 \ln(EC_{t-1}) \nonumber \\
+    &\quad + \lambda_4 \ln(NUC_{t-1}) + \lambda_5 \ln(ER_{t-1}) + \psi D_t + \mu_t
+\end{align}
+
+\noindent Here, $\Delta$ represents the first difference operator. The coefficients attached to the differenced variables ($\beta$) capture the short-run dynamics, reflecting immediate adjustments to shocks. Conversely, the coefficients of the lagged level variables ($\lambda$) embody the long-run relationship. The term $\psi D_t$ accounts for fixed seasonal effects. The optimal lag lengths ($p, q_1...q_4$) are selected based on the Akaike Information Criterion (AIC) to ensure the model is parsimonious and free from serial correlation.
+
+\subsubsection{Bounds Testing and Elasticity Derivation}
+The analytical procedure begins with the bounds test for cointegration, which examines the joint significance of the lagged level variables. The null hypothesis of no cointegration is defined as $H_0: \lambda_1 = \lambda_2 = \lambda_3 = \lambda_4 = \lambda_5 = 0$. Rejection of the null hypothesis, indicated by an F-statistic exceeding the upper critical bound provided. \textcite{7ff7be97-ef14-3203-8c27-4d74878c2953}, confirms the existence of a stable long-run relationship.
+
+Conditional on establishing cointegration, we derive the long-run substitution elasticity of renewable energy ($\eta_{RE}$) by normalizing the long-run coefficients:
+
+\begin{equation}
+    \eta_{RE} = - \frac{\lambda_2}{\lambda_1}
+\end{equation}
+
+\noindent A statistically significant negative value for $\eta_{RE}$ would empirically validate the substitution hypothesis. In contrast, a value approaching zero would support the "additionality paradox," suggesting that renewable capacity expansion primarily serves to meet incremental demand rather than displacing existing fossil fuel infrastructure.
+
+\subsection{Data resources}
+Data expected to used in this study came from Taiwan Energy Statistics (E-STAT), we'll extract fossil fuel imports for $FFI_t$, electricity generation sections for $RE_t$ and $NUC_t$, electricity consumption for $EC_t$, and public data from Taiwan exchange rate to address $ER_t$.
+
+\section{Expected Outcomes}
+% Describe what kinds of results you expect, including potential theoretical or policy implications.
+This study aims to estimate the elasticity of fossil fuel imports with respect to renewable energy generation, providing a rigorous assessment of whether Taiwan’s energy transition is effectively displacing carbon-intensive sources. Empirically, we anticipate observing a "fractional displacement" effect, where the estimated elasticity is statistically significant but inelastic. A coefficient approaching zero would validate the "Additionality Paradox," suggesting that renewable capacity expansion has primarily functioned to meet the surging industrial load driven by the semiconductor rather than retiring existing fossil fuel assets. Furthermore, the magnitude of this coefficient serves as a quantitative metric for grid integration inefficiencies; the deviation from a theoretical one-to-one substitution reflects the "system integration cost" in an isolated grid, where substantial fossil fuel spinning reserves remain necessary to compensate for the intermittency of solar and wind power. 
+
+These empirical findings carry profound strategic implications for Taiwan's energy roadmap. If the results confirm that renewable energy is merely chasing demand growth without displacing fossil fuels, it suggests that the current policy focus on supply-side capacity targets is insufficient for genuine decarbonization. Consequently, the study argues for a strategic pivot. Firstly, toward aggressive Demand-Side Management (DSM) to curb the consumption growth that currently nullifies renewable gains \parencite{1457586}. And secondly, toward prioritizing grid flexibility infrastructure, such as utility-scale storage and smart grids, over simple capacity expansion. Only by addressing the technical bottlenecks of intermittency and the economic reality of demand growth can Taiwan transform its renewable energy from a supplementary power source into a true substitute for fossil fuel dependence. 
+
+\section{Advisor’s Expected Role}
+The advisor is expected to play a pivotal role in ensuring the methodological rigor and academic depth of this research. Specifically, guidance is anticipated in two key areas: 
+(1)Econometric Validation: providing expert oversight on the specification of the ARDL model, particularly in the treatment of structural breaks and the selection of optimal lag lengths to prevent spurious regression results.
+(2)Interpretation and Policy Analysis: assisting in the interpretation of the estimated elasticity coefficients, ensuring that the empirical findings are contextualized within the broader framework of energy economics and effectively translated into actionable policy implications for Taiwan's energy strategy.
+
+
+\printbibliography
+
+
+\end{document}

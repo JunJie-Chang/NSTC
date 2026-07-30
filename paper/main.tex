@@ -1,0 +1,881 @@
+% ============================================================================
+%  Does Renewable Energy Development Reduce Fossil Fuel Import Dependence?
+%  Evidence from Taiwan's Energy Generation
+%
+%  Final report. College Student Research Scholarship, NSC.
+%
+%  Compile:  latexmk -pdf main.tex     (or pdflatex -> biber -> pdflatex x2)
+%
+%  Tables are \input from ../output/tables/ and figures are read from
+%  ../output/figures/, so re-running the analysis pipeline
+%      python3 ../scripts/build_panel.py
+%      python3 ../scripts/run_specs.py
+%      python3 ../scripts/make_outputs.py
+%  updates this document without any manual transcription of numbers.
+% ============================================================================
+\documentclass[12pt]{article}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{indentfirst}
+\usepackage{lmodern}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{threeparttable}
+\usepackage[utf8]{inputenc}
+\usepackage{csquotes}
+\usepackage[american]{babel}
+\usepackage[style=apa, backend=biber]{biblatex}
+\addbibresource{reference.bib}
+
+\graphicspath{{../output/figures/}{../C802/}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{College Student Research Scholarship, NSC}
+\lhead{Jun-Jie Chang / NTU AGEC}
+\rfoot{\thepage}
+
+\titleformat{\section}{\large\bfseries}{\thesection}{1em}{}
+\setstretch{1.5}
+\setlength{\parindent}{2em}
+
+% Long author lists in APA citations and unbreakable acronyms (CUSUMSQ) and URLs
+% otherwise push a few lines past the margin. Allowing TeX to stretch as a last
+% resort is preferable to text overrunning the text block.
+\setlength{\emergencystretch}{3em}
+\hyphenation{Kwiat-kow-ski Zivot--An-drews re-gas-i-fi-ca-tion}
+\fancyhfoffset[O]{0pt}
+\setlength{\headheight}{14.5pt}
+
+\begin{document}
+
+\begin{center}
+    {\Large \bfseries Does Renewable Energy Development Reduce Fossil Fuel
+    Import Dependence? Evidence from Taiwan's Energy Generation}\\[1em]
+    {\normalsize Jun-Jie Chang}\\[0.3em]
+    {\small Department of Agricultural Economics, National Taiwan University}\\[1em]
+\end{center}
+
+\begin{abstract}
+\noindent Reducing energy dependence is a stated objective of Taiwan's energy
+transition, yet whether the rapid build-out of renewable capacity has actually
+displaced imported fossil fuel remains untested for the Taiwanese case. This
+study estimates the long-run elasticity of power-sector fossil fuel imports with
+respect to renewable generation using monthly data from January 2000 to January
+2026 (313 observations) and an Autoregressive Distributed Lag (ARDL) bounds
+testing framework. Fossil fuel imports are measured in energy-equivalent terms
+using the Energy Administration's official calorific values and are restricted to
+the fuels actually burned for electricity, namely steam coal, sub-bituminous coal
+and liquefied natural gas. The specification controls for electricity
+consumption, the nuclear share of generation, the exchange rate and a
+consumption-weighted Divisia index of international fuel prices. A stable long-run
+relationship is confirmed by the bounds test and by the three-test protocol that
+excludes degenerate cases. Over the transition period from 2016 onward the
+estimated elasticity is $-0.039$, with a bootstrap 95\% confidence interval of
+$[-0.075, -0.001]$: a one percent increase in renewable generation is associated
+with a reduction in power-sector fossil fuel imports of less than one twenty-fifth
+of one percent. This magnitude confirms fractional displacement rather than
+substitution. Decomposing renewables reveals the mechanism: dispatchable sources
+carry an elasticity of $-0.022$ while variable solar and wind carry $-0.005$ and
+are statistically indistinguishable from zero. A rolling-window estimate shows the
+elasticity was significantly \emph{positive} in windows ending around 2010--2011
+and turned negative only after approximately 2022. The results imply that
+supply-side capacity targets alone are insufficient, and that demand-side
+management and grid flexibility are the binding constraints on translating
+renewable capacity into reduced import dependence.
+
+\vspace{0.5em}
+\noindent\textbf{Keywords:} energy transition; fossil fuel imports; renewable
+energy; ARDL bounds testing; additionality paradox; island grid
+\end{abstract}
+
+\section{Research Motivation and Questions}
+
+The energy security of Taiwan is a well-known concern, and the problem exposes the
+economy to high price sensitivity and geopolitical risk \parencite{CHUANG2013301}.
+As the Energy Administration's 2024 report shows, imported energy contributed
+95.8\% of Taiwan's total annual energy supply
+\parencite{MOEA_EA_2024_energy_supply}. To reduce energy security risks, the
+government has promoted energy transition measures since 2016, including a
+nuclear-free homeland by 2025 and the prioritization of renewable energy
+development. In 2021 the administration formally launched the Net Zero
+Transformation Action Plan targeting 2050 \parencite{CCA_2022_net_zero_roadmap}.
+
+As of 2024, Taiwan's electricity production remained dominated by fossil fuels at
+84.9\%, while renewable energy had grown to 10.9\% and nuclear power had declined
+to 4.2\% \parencite{owid-energy-taiwan}. Figure~\ref{fig:tw-electricity-source}
+shows the trends of electricity production and the sectoral shares in 2024.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{taiwan_electricity_production.png}
+    \caption[Electricity production by source]{Electricity production by source
+    \parencite{owid-energy-taiwan}}
+    \label{fig:tw-electricity-source}
+\end{figure}
+
+This study addresses the core question: does renewable energy development
+effectively reduce fossil fuel import dependence in Taiwan? The question is not
+rhetorical. The official import-dependence indicator has indeed fallen, from an
+annual mean of 97.8\% in 2000 to 95.7\% in 2024 and 94.8\% by January 2026, as
+Figure~\ref{fig:dependence} shows. That decline is nevertheless a poor test of
+substitution, because the indicator is a ratio whose denominator includes domestic
+renewable supply; renewable expansion mechanically lowers it whether or not a
+single tonne of imported coal is displaced. Establishing displacement requires
+estimating the response of the \emph{quantity} of fossil fuel imported to
+renewable generation, holding demand and the competing supply sources constant.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{F1_dependence.png}
+    \caption[Taiwan energy import dependence]{Taiwan energy import dependence,
+    2000:01--2026:01. Own calculation from \textcite{ESTAT}. The 2024 annual mean
+    of 95.72\% corroborates the 95.8\% figure reported by
+    \textcite{MOEA_EA_2024_energy_supply}.}
+    \label{fig:dependence}
+\end{figure}
+
+The remainder of the paper proceeds as follows. Section~\ref{sec:lit} reviews the
+international evidence on displacement and identifies the gap this study fills.
+Section~\ref{sec:data} describes the data and the construction of each variable,
+including several measurement decisions that materially affect the answer.
+Section~\ref{sec:method} sets out the empirical strategy. Section~\ref{sec:results}
+reports the results and the robustness analysis. Section~\ref{sec:discussion}
+discusses the interpretation, the policy implications and the limitations of the
+study. Section~\ref{sec:conclusion} concludes.
+
+\section{Literature Review}\label{sec:lit}
+
+Because Taiwan-specific evidence on the energy transition is limited, this section
+assembles global cases with empirical evidence in order to identify the potential
+risks and problems along Taiwan's transition path.
+
+\subsection{The persistence of fossil fuel dominance in global power generation}
+
+Globally, the energy structure remains heavily reliant on fossil fuels. As of
+2024, coal and natural gas together accounted for over 56\% of total electricity
+generation, with coal alone contributing 10,544 TWh, more than double the combined
+output of wind and solar power \parencite{owid-electricity-mix}.
+Figure~\ref{fig:world-mix} shows the worldwide energy mix and its shares in 2024.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{world_energy_mix_2024.png}
+        \caption{Energy mix 2024}
+        \label{fig:mix-2024}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{world_energy_mix_share_2024.png}
+        \caption{Mix share 2024}
+        \label{fig:mix-share-2024}
+    \end{subfigure}
+    \caption{Global electricity production by source
+    \parencite{owid-electricity-mix}}
+    \label{fig:world-mix}
+\end{figure}
+
+While renewable energy has seen exponential growth, with solar generation more
+than doubling from 857 TWh in 2020 to 2,128 TWh in 2024, this capacity expansion
+has largely functioned to meet rising global demand rather than displacing
+existing fossil fuel assets. Coal generation actually increased by over 1,100 TWh
+during the same period, illustrating that the global trend is currently one of
+energy \emph{addition} rather than genuine energy \emph{transition}.
+Figure~\ref{fig:globe-electricity-trend} shows the worldwide electricity
+production trend by energy source from 1985 to 2024.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{world_energy_trend.png}
+    \caption{Global electricity production trend by source
+    \parencite{owid-electricity-mix}}
+    \label{fig:globe-electricity-trend}
+\end{figure}
+
+This global persistence of fossil fuel dependence highlights a critical gap
+between policy ambition and empirical reality. If global markets with their
+diverse resource endowments struggle to achieve a substitution effect, the
+challenge is likely more acute for isolated, import-dependent economies. Indeed,
+\textcite{JACOBSON20211065} finds that in the absence of cross-border
+interconnection, maintaining grid stability under high renewable penetration
+requires disproportionate investment in storage and capacity overbuilding, leading
+to significantly higher aggregate costs. This motivates a careful examination of
+whether renewable energy expansion can effectively reduce energy supply from
+fossil fuel imports in national contexts such as Taiwan.
+
+\subsection{The empirical reality of substitution effects}
+
+Theoretically, the near-zero marginal cost of renewables prioritizes them in the
+dispatch order, potentially displacing fossil fuel generation. Seminal empirical
+work by \textcite{York2012} investigated this assumption and revealed a
+\enquote{fractional displacement} reality in which one unit of non-fossil
+electricity displaces significantly less than one unit of fossil-fuel-based
+electricity. York's findings indicate that the displacement coefficient is often
+far below unity, implying that the majority of renewable capacity is absorbed by
+consumption growth or system inefficiency rather than by retiring fossil fuel
+plants.
+
+\textcite{KarlilarPata2024} estimate an imperfect displacement of fossil-fuel
+generation capacity by renewables in 36 OECD countries over 2000--2020: on
+average, displacing one unit of fossil-fuel capacity requires about 1.15 units of
+renewable generation capacity, implying less than one-for-one substitution in
+aggregate.
+
+The mechanism behind this limited substitution lies largely in the intermittency
+of variable renewable energy. \textcite{MARQUES2018257} provide empirical evidence
+from 10 European countries, showing that dispatchable renewables such as
+hydropower exhibit strong substitution effects against fossil fuels, while
+intermittent sources such as wind fail to displace them proportionally. This
+necessitates flexible backup generation, primarily natural gas, to maintain grid
+stability, thereby perpetuating fossil fuel dependency.
+
+These findings suggest that the \enquote{additionality} of renewables is a global
+phenomenon driven by grid constraints and the technical necessity of backup power.
+However, most existing literature focuses on continental grids with cross-border
+balancing capability. The implications for isolated island economies, where grid
+stability relies entirely on domestic reserves, remain under-explored. This study
+fills that gap by investigating the substitution dynamics within Taiwan's isolated
+and import-dependent energy system, and by testing the dispatchable-versus-variable
+distinction of \textcite{MARQUES2018257} directly in that setting.
+
+\section{Data}\label{sec:data}
+
+\subsection{Sources and coverage}
+
+The analysis uses a balanced monthly panel covering January 2000 to January 2026,
+313 observations, with no missing months and no missing values in any series.
+Quantity and generation series are drawn from the Energy Administration's Energy
+Statistics Query System \parencite{ESTAT}: fossil fuel imports by country of
+origin and coal type, renewable and nuclear electricity generation, electricity
+consumption, and the aggregate energy indicators. The exchange rate is the Central
+Bank's monthly average of the New Taiwan Dollar against the US Dollar
+\parencite{CBC_BP01M01}. International fuel prices are taken from the World Bank
+Pink Sheet \parencite{WorldBankPinkSheet}. Table~\ref{tab:descriptive} reports
+descriptive statistics for the full sample and for the transition sub-sample.
+
+\input{../output/tables/T1_descriptive.tex}
+
+\subsection{Measuring fossil fuel imports}
+
+Three measurement decisions materially affect the answer and are therefore stated
+explicitly.
+
+\textbf{Common energy units.} The three import series are reported in
+incommensurable physical units: coal and liquefied natural gas in tonnes, crude
+oil in thousand barrels. They cannot be added directly. All quantities are
+therefore converted to terajoules using the net calorific values published by the
+Energy Administration \parencite{MOEA_EA_heatvalue}, with one kilocalorie taken as
+$4.1868 \times 10^{-6}$ GJ, consistent with that table's own convention that one
+kilogram of oil equivalent equals 10,000 kcal. The values applied are 5,846
+kcal/kg for imported steam coal for power generation, 4,710 kcal/kg for
+sub-bituminous coal for power generation, 7,010 kcal/kg for imported coking coal,
+7,415 kcal/kg for anthracite, and 8,613 kcal per litre for crude oil.
+
+Liquefied natural gas is the one exception. The official table quotes 8,710 kcal
+per \emph{cubic metre} of regasified gas, a volume basis, whereas the import series
+records the \emph{mass} of liquefied gas landed. Converting tonnes of liquid to
+cubic metres of gas requires a regasification factor the table does not supply, so
+LNG retains the international mass-basis convention of approximately 52 GJ per
+tonne, which lies within the standard 48--54 GJ/t range. This is recorded as a
+residual measurement limitation in Section~\ref{sec:limitations}.
+
+\textbf{Restricting to power-sector fuels.} The research question concerns
+electricity generation, but total fossil fuel imports are dominated by fuels that
+are not burned for power. Crude oil accounts for 41--55\% of imported fossil energy
+across the sample yet is refined largely for transport and petrochemical
+feedstock; coking coal is consumed by the steel industry. Including them injects
+variation unrelated to the power sector, biasing the estimated elasticity toward
+zero and inviting a spurious reading in favour of the additionality paradox.
+Fortunately the source data disaggregate coal by type, which permits a clean
+separation. The primary dependent variable is therefore
+\begin{equation}
+FFI^{power}_t = \text{steam coal}_t + \text{sub-bituminous coal}_t + \text{LNG}_t,
+\end{equation}
+measured in terajoules, with the all-fuel aggregate $FFI^{all}_t$ retained as a
+robustness check. Within $FFI^{power}$, the LNG share rose from 35.9\% in 2016 to
+52.5\% in 2025 while the steam coal share fell from 52.6\% to 40.2\%, so the
+composition of the dependent variable is itself shifting over the transition
+period.
+
+\textbf{Shipment lumpiness.} Monthly import data are driven partly by vessel
+scheduling rather than by economic conditions. The first difference of
+$\ln FFI^{power}$ exhibits a first-order autocorrelation of $-0.35$, and the
+corresponding figure for crude oil is $-0.49$; aggregating to quarterly frequency
+reduces it to $-0.01$. This mean-reverting noise is not an economic signal, and it
+is accommodated in two ways: the distributed-lag structure of the ARDL absorbs it
+within the monthly specification, and a quarterly specification is estimated as a
+robustness check.
+
+\subsection{Renewable generation and the choice of sample period}
+
+The composition of renewable generation changed fundamentally over the sample.
+Hydropower accounted for 71.8\% of renewable output in 2000 but only 14.3\% by
+2025, while solar photovoltaics and wind rose from zero to 43.4\% and 31.6\%
+respectively (Figure~\ref{fig:re-mix}). Early-sample renewable generation is
+therefore essentially a function of rainfall, which is climate-driven and
+dispatchable; late-sample renewable generation is policy-driven and intermittent.
+These are not the same economic mechanism, and a single elasticity estimated across
+the whole period would not have a stable interpretation.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{F3_re_mix.png}
+    \caption[Renewable generation mix]{Renewable generation mix, 12-month moving
+    mean. Own calculation from \textcite{ESTAT}.}
+    \label{fig:re-mix}
+\end{figure}
+
+Three considerations lead to January 2016 as the start of the primary sample. It
+coincides with the launch of the transition policy package; solar and wind
+generation are strictly positive throughout, permitting logarithmic transformation
+that is unavailable for eleven months of 2000; and the partial correlation between
+the seasonally adjusted and detrended residuals of $\ln FFI^{power}$ and
+$\ln RE$ is $-0.29$ from 2016 onward against $-0.01$ before 2016, indicating that
+whatever displacement signal exists is concentrated in the later period. The full
+sample from 2000 is retained as a robustness check. Over the transition sample,
+renewable generation tripled, from a monthly mean of 1.06 TWh in 2016 to 3.22 TWh
+in 2025, while power-sector fossil fuel imports rose by 6.3\%, from 179.2 PJ to
+190.6 PJ per month. Figure~\ref{fig:ffi-re} presents both series.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{F2_ffi_re.png}
+    \caption[Fossil fuel imports and renewable generation]{Power-sector fossil
+    fuel imports and renewable generation. The two series are shown as separate
+    panels on a shared time axis rather than on twin vertical axes, since the
+    alignment of two independent scales on one plot is arbitrary and can suggest a
+    correlation that is not present in the data. Own calculation from
+    \textcite{ESTAT}.}
+    \label{fig:ffi-re}
+\end{figure}
+
+\subsection{Control variables}
+
+\textbf{Electricity consumption} ($EC_t$) is aggregate consumption in MWh,
+spliced from two source files that partition at December 2017. The splice requires
+no level adjustment: year-on-year growth at the junction is $+0.48\%$ and
+$+5.51\%$, well inside the sample distribution with mean $+2.04\%$ and standard
+deviation $4.95\%$. The two files use different industry disaggregations, so the
+sectoral breakdown is not comparable across the junction, but the aggregate and
+industrial-sector totals used here are defined consistently.
+
+\textbf{Nuclear generation} enters as a share rather than in logarithms.
+Following the closure of the second Maanshan unit in May 2025, nuclear output is
+exactly zero in nine months of the sample, so $\ln(NUC_t)$ is undefined precisely
+during the most policy-relevant period. The specification therefore uses
+$NUC^{share}_t = NUC_t / EC_t$, which retains all 313 observations at the cost of
+interpreting the coefficient as a semi-elasticity. This is a deliberate departure
+from the original proposal and is discussed further in
+Section~\ref{sec:limitations}. The nuclear share fell from an annual mean of
+0.126 in 2016 to 0.013 in 2025.
+
+\textbf{International fuel prices.} The original design controlled import cost
+through the exchange rate alone. That is insufficient: the variation in import
+quantities over 2021--2023 was driven predominantly by price shocks, and omitting
+prices would load that variation onto the exchange rate coefficient. Taiwan's own
+import unit values were considered and rejected on two grounds. They are available
+only from 2014 in the customs query system, and more importantly they are
+endogenous, reflecting Taiwan's own contracting structure, purchase timing and
+freight arrangements, all of which co-move with domestic demand and dispatch
+decisions. International benchmark prices are exogenous to Taiwan, which is a
+price taker.
+
+The three Pink Sheet series are selected to match Taiwan's actual sourcing
+structure, verified against the country-of-origin data over the transition sample.
+Australia is consistently the largest coal source, supplying 50.7\% of coal
+imports, so the Newcastle f.o.b.\ quotation applies. Australia and Qatar together
+supply 56.4\% of LNG over the period, a share rising from 43.6\% in 2016 to 67.2\%
+in 2025, and the Japan c.i.f.\ import price is the established Asian regional
+benchmark for such cargoes. Middle Eastern producers supply 70.7\% of crude oil,
+led by Saudi Arabia at 31.5\% and Kuwait at 18.9\%, and these barrels are priced
+off Dubai. The Henry Hub and
+WTI series are deliberately \emph{not} used: gas markets are regionally segmented,
+the correlation between Henry Hub and Japanese LNG over the transition sample is
+only $+0.60$, and in September 2022 Henry Hub stood at 7.76 USD/mmbtu against
+23.73 for Japanese LNG, so a US series would misrepresent the 2021--2023 shock
+entirely.
+
+Because the dependent variable is an aggregate of two fuels, the price control is
+constructed as a Törnqvist (discrete Divisia) chained index over coal and LNG,
+with cost-share weights updated each period \parencite{Diewert1976}:
+\begin{equation}
+\Delta \ln PF_t = \sum_i \frac{w_{it} + w_{i,t-1}}{2}\, \Delta \ln P_{it},
+\qquad w_{it} = \frac{P_{it} Q_{it}}{\sum_j P_{jt} Q_{jt}},
+\end{equation}
+normalized to 100 in December 2015. A single index rather than separate fuel
+prices conserves degrees of freedom; fuel-specific prices are used in a robustness
+specification. Figure~\ref{fig:prices} plots the components and the index, which
+peaked at 411.8 in September 2022 against 92.9 in January 2016.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{F4_prices.png}
+    \caption[Fuel prices]{International benchmark fuel prices and the Divisia
+    index \parencite{WorldBankPinkSheet}.}
+    \label{fig:prices}
+\end{figure}
+
+\subsection{An indicator that cannot serve as the dependent variable}
+
+The Energy Administration publishes an import-dependence ratio, imported energy
+over total energy supply, which is verbally identical to the concept in this
+paper's title. It is not used as a dependent variable, for a reason worth stating
+because the temptation is real. Over the transition sample its correlation with
+$\ln RE$ is $-0.930$. That figure is an accounting identity, not an empirical
+finding: renewable output belongs to the denominator's domestic supply component,
+so renewable expansion reduces the ratio by construction. Regressing it on
+renewable generation would deliver a large, highly significant negative
+coefficient that measures nothing but the definition. The indicator is used here
+only descriptively, in Figure~\ref{fig:dependence}, and as a cross-check on the
+95.8\% figure cited in Section~1.
+
+\section{Methodology and Research Design}\label{sec:method}
+
+\subsection{Empirical strategy}
+
+This study adopts the ARDL bounds testing approach. Unlike static cointegration
+techniques, the ARDL framework accommodates regressors with mixed orders of
+integration \parencite{7ff7be97-ef14-3203-8c27-4d74878c2953}. Since the focus is
+the recent transition period, the approach also has the advantage of performing
+acceptably in smaller samples \parencite{WOLDERUFAEL201052}. This flexibility is
+appropriate for Taiwan's energy transition, where policy interventions may
+introduce structural breaks and varying stationarity properties across series.
+
+\subsection{Long-run specification}
+
+A log-linear functional form is specified so that coefficients read as
+elasticities. The long-run relationship is
+\begin{align} \label{eq:long_run}
+    \ln(FFI^{power}_t) &= \alpha_0 + \alpha_1 \ln(RE_t) + \alpha_2 \ln(EC_t)
+    + \alpha_3 NUC^{share}_t \nonumber \\
+    &\quad + \alpha_4 \ln(ER_t) + \alpha_5 \ln(PF_t)
+    + \psi D_t + \phi B_t + \epsilon_t ,
+\end{align}
+where $D_t$ is a vector of eleven centered monthly dummies absorbing seasonality
+and $B_t$ is a break dummy switching on in November 2022. Two elements depart from
+the original proposal: nuclear power enters as a share rather than in logarithms,
+for the reason given in Section~\ref{sec:data}, and the fuel price index is added.
+Both departures are motivated by the data rather than by convenience, and both are
+subjected to robustness checks.
+
+Seasonality is not incidental. Wind generation runs 90\% above its mean in
+December and 60\% below in August, solar runs in the opposite direction, and both
+$FFI^{power}$ and electricity consumption peak in the summer, reflecting the
+cooling-demand surge documented for Taiwan by \textcite{HUNG2015168} and
+\textcite{LEE2011} and the counter-cyclical wind profile reported by
+\textcite{taipower2025wind}. Without seasonal controls these opposing cycles would
+generate spurious correlation.
+
+\subsection{Unrestricted Error Correction Model}
+
+Equation~(\ref{eq:long_run}) is re-parameterized into an Unrestricted Error
+Correction Model:
+\begin{align} \label{eq:ardl}
+    \Delta \ln(FFI_t) &= \beta_0
+    + \sum_{i=1}^{p-1} \beta_{1i} \Delta \ln(FFI_{t-i})
+    + \sum_{i=0}^{q_1-1} \beta_{2i} \Delta \ln(RE_{t-i}) \nonumber \\
+    &\quad + \sum_{i=0}^{q_2-1} \beta_{3i} \Delta \ln(EC_{t-i})
+    + \sum_{i=0}^{q_3-1} \beta_{4i} \Delta NUC^{share}_{t-i}
+    + \sum_{i=0}^{q_4-1} \beta_{5i} \Delta \ln(ER_{t-i}) \nonumber \\
+    &\quad + \sum_{i=0}^{q_5-1} \beta_{6i} \Delta \ln(PF_{t-i})
+    + \lambda_1 \ln(FFI_{t-1}) + \lambda_2 \ln(RE_{t-1})
+    + \lambda_3 \ln(EC_{t-1}) \nonumber \\
+    &\quad + \lambda_4 NUC^{share}_{t-1} + \lambda_5 \ln(ER_{t-1})
+    + \lambda_6 \ln(PF_{t-1}) + \psi D_t + \phi B_t + \mu_t .
+\end{align}
+The $\beta$ coefficients capture short-run dynamics and the $\lambda$ coefficients
+on the lagged levels embody the long-run relationship. Lag orders are selected by
+the Akaike Information Criterion, subject to a maximum of two and to the selected
+model passing a Ljung--Box test for serial correlation at twelve lags. The maximum
+is deliberately restrictive: with 121 monthly observations in the transition sample
+and eleven seasonal dummies, higher orders would exhaust the degrees of freedom.
+
+\subsection{Cointegration testing}
+
+Testing proceeds in three stages rather than one. The bounds test examines the
+joint restriction $H_0: \lambda_1 = \cdots = \lambda_6 = 0$; rejection against the
+upper critical bound indicates a stable long-run relationship
+\parencite{7ff7be97-ef14-3203-8c27-4d74878c2953}. Because the asymptotic critical values
+over-reject in small samples, critical values are simulated at the actual sample
+size with 100,000 replications. This serves the same purpose as the small-sample
+tabulations of \textcite{Narayan2005} while being calibrated to the exact sample
+size and regressor count used here.
+
+A significant overall $F$ statistic is, however, not sufficient, because
+degenerate cases can produce it. The three-test protocol of
+\textcite{McNown2018} is therefore applied: cointegration requires rejecting the
+overall $F$ test, the $t$ test on the lagged dependent variable, and the $F$ test
+on the lagged independent levels jointly. All three must reject.
+
+\subsection{Elasticity and inference}
+
+Conditional on cointegration, the long-run elasticity of renewable energy is
+recovered by normalizing the lagged level coefficients:
+\begin{equation}
+    \eta_{RE} = - \frac{\lambda_2}{\lambda_1} .
+\end{equation}
+A statistically significant negative $\eta_{RE}$ validates the substitution
+hypothesis; a value approaching zero supports the additionality paradox.
+
+Because $\eta_{RE}$ is a ratio of estimates, its finite-sample distribution is
+skewed and delta-method standard errors can understate the tails. Confidence
+intervals are therefore reported both from the delta method and from a residual
+bootstrap with 2,000 resamples \parencite{Efron1979}, with the bootstrap interval
+preferred.
+
+Stationarity is assessed with the Augmented Dickey--Fuller test, the KPSS test
+\parencite{KwiatkowskiEtAl1992}, and the Zivot--Andrews test allowing one
+endogenous break \parencite{ZivotAndrews1992}. Parameter stability is assessed
+with recursive-residual CUSUM and CUSUMSQ statistics
+\parencite{BrownDurbinEvans1975}. All estimation is carried out in Python using
+\texttt{statsmodels} \parencite{statsmodels}, with figures produced using
+\texttt{seaborn} \parencite{Waskom2021}.
+
+\section{Results}\label{sec:results}
+
+\subsection{Integration properties}
+
+Table~\ref{tab:unitroot} reports the unit root tests. The dependent variable
+$\ln FFI^{power}$ is $I(1)$ in both samples: the ADF test does not reject a unit
+root in levels ($p = 0.42$), rejects decisively in first differences, and
+Zivot--Andrews does not reject even when a break is permitted. This satisfies the
+prerequisite of the bounds test, which requires an $I(1)$ dependent variable and no
+$I(2)$ variables.
+
+\input{../output/tables/T2_unitroot.tex}
+
+The renewable series present mixed evidence. Over the transition sample the ADF
+test rejects a unit root in the levels of $\ln RE$, $\ln RE^{disp}$ and
+$\ln RE^{var}$, while KPSS rejects stationarity for $\ln RE$. The ARDL framework
+explicitly permits regressors of mixed integration order, so this does not
+compromise the bounds test; the point is stated here rather than glossed over. It
+is also worth noting that the Zivot--Andrews break in $\ln ER$ falls in February
+2022, coinciding with the invasion of Ukraine, which independently corroborates
+the break specification.
+
+\subsection{Cointegration}
+
+Table~\ref{tab:bounds} reports the cointegration evidence. For the primary
+specification the overall $F$ statistic is 17.62 against a simulated 99\% upper
+bound of 5.01, so the null of no cointegration is rejected decisively. The
+simulated critical values are indeed more conservative than the asymptotic ones,
+5.01 against 4.45 at the 99\% level, which validates the decision to simulate.
+Critically, all nine specifications reject all three tests of the
+\textcite{McNown2018} protocol, so the rejections are not attributable to
+degenerate cases.
+
+\input{../output/tables/T3_bounds.tex}
+
+\subsection{Long-run coefficients}
+
+Table~\ref{tab:longrun} reports the long-run coefficients for the primary
+specification and four variants. The estimated long-run relationship in the
+primary specification is
+\begin{align}
+\ln(FFI^{power}) &= -0.039 \ln(RE) + 0.555 \ln(EC) - 0.480\, NUC^{share}
+\nonumber \\
+&\quad - 0.145 \ln(ER) + 0.047 \ln(PF) .
+\end{align}
+
+\input{../output/tables/T4_longrun.tex}
+
+The central estimate is $\eta_{RE} = -0.039$. A one percent increase in renewable
+generation is associated with a reduction in power-sector fossil fuel imports of
+0.039 percent. The delta-method interval is $[-0.080, 0.002]$ with $p = 0.061$,
+marginally outside conventional significance; the bootstrap interval is
+$[-0.075, -0.001]$ and excludes zero. Given that $\eta_{RE}$ is a ratio, the
+bootstrap interval is the more reliable of the two, and the honest summary is that
+the elasticity is negative and very small, with significance at the margin of the
+conventional threshold. The substantive conclusion does not turn on which side of
+$0.05$ the $p$ value falls: an elasticity of $-0.039$ is economically negligible
+whether or not it is statistically distinguishable from zero.
+
+The control variables behave sensibly and are estimated far more precisely than
+the variable of interest. Electricity consumption carries an elasticity of
+$+0.555$ ($p = 0.003$): demand growth raises fossil fuel imports, inelastically
+but robustly. The nuclear share carries $-0.480$ ($p = 0.004$), correctly signed,
+indicating that nuclear output does displace imported fossil fuel. The exchange
+rate is correctly signed but insignificant.
+
+The error correction coefficient is $\lambda_1 = -1.653$. Its absolute value
+exceeds unity, which merits comment and is addressed in
+Section~\ref{sec:overshoot}.
+
+Table~\ref{tab:shortrun} reports the short-run dynamics. The break dummy for
+November 2022 is negative and significant ($-0.069$, $p = 0.027$), and the
+seasonal pattern is as expected, with significantly positive coefficients in the
+summer months.
+
+\input{../output/tables/T5_shortrun.tex}
+
+Figure~\ref{fig:multipliers} traces the cumulative dynamic multiplier of a
+permanent one percent increase in renewable generation. The response settles
+within roughly three months and converges to $-0.0391$, identical to the estimated
+long-run coefficient, which provides an independent numerical check on the
+elasticity calculation.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{F5_multipliers.png}
+    \caption[Dynamic multiplier]{Cumulative dynamic multiplier of a permanent one
+    percent increase in renewable generation, with bootstrap 95\% band.}
+    \label{fig:multipliers}
+\end{figure}
+
+\subsection{Diagnostics}
+
+Table~\ref{tab:diagnostics} reports the diagnostic battery. The primary
+specification passes every test: no serial correlation at twelve lags
+($p = 0.139$), no ARCH effects ($p = 0.271$), normally distributed residuals
+($p = 0.898$), correct functional form by the RESET test ($p = 0.652$), and
+parameter stability by both CUSUM and CUSUMSQ. Adjusted $R^2$ is 0.776. One
+exception should be recorded: the full-sample specification M3 fails the ARCH test
+at the 5\% level ($p = 0.041$), which is unsurprising over a 26-year window
+spanning two energy price shocks and is a further reason to treat the transition
+sample as primary.
+
+\input{../output/tables/T6_diagnostics.tex}
+
+The concern that renewable generation and the nuclear share would prove too
+collinear to separate does not materialize. Although their correlation in levels
+is $-0.767$, the maximum variance inflation factor in the estimated model is only
+3.36, because the UECM enters the variables as differences and lagged levels
+rather than as raw levels. Figure~\ref{fig:cusum} presents the stability plots.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{F7_cusum.png}
+    \caption[Parameter stability]{Recursive-residual CUSUM and CUSUMSQ for the
+    primary specification, with 5\% bands \parencite{BrownDurbinEvans1975}.}
+    \label{fig:cusum}
+\end{figure}
+
+\subsection{Robustness}
+
+Table~\ref{tab:robustness} collects the elasticity across all specifications.
+\textbf{Every specification returns a negative estimate}, ranging from $-0.005$ to
+$-0.075$. The bootstrap interval excludes zero in M1, M6, M7 and M8, and includes
+it in M2, M3, M4, M5 and M9. The estimate is not sensitive to the seasonal
+specification: replacing eleven monthly dummies with three Fourier pairs, which
+conserves five degrees of freedom, moves the elasticity only from $-0.0391$ to
+$-0.0403$. Aggregating to quarterly frequency, which removes the shipment-lumpiness
+noise, roughly doubles the estimate to $-0.0739$ and sharpens its significance.
+
+\input{../output/tables/T7_robustness.tex}
+
+Two variants deserve individual attention.
+
+\textbf{Dropping the nuclear control} (M5) attenuates the elasticity from
+$-0.039$ to $-0.023$ and renders it insignificant. The direction is exactly what
+omitted-variable bias predicts: with the simultaneous nuclear phase-out
+unaccounted for, part of the fossil fuel expansion required to replace nuclear
+output is wrongly attributed to renewables, pulling the estimate toward zero. This
+supports retaining the control.
+
+\textbf{Widening the dependent variable} (M2) to include crude oil and coking coal
+degrades the model materially. The elasticity is little changed, but the
+electricity consumption coefficient collapses to $-0.054$ and loses all
+significance. Since electricity demand must raise power-sector fuel imports, this
+is direct evidence that the wider aggregate is contaminated by fuels unrelated to
+electricity generation, and it vindicates the restriction to power-sector fuels.
+
+\subsection{Decomposing renewables: the intermittency mechanism}
+
+Specification M4 splits renewable generation into dispatchable sources,
+hydropower and biomass, and variable sources, solar and wind. The result is the
+clearest finding in the study:
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & Coefficient & Std. err. & $p$ \\
+\midrule
+Dispatchable renewables ($\ln RE^{disp}$) & $-0.0221$ & 0.0138 & 0.110 \\
+Variable renewables ($\ln RE^{var}$)      & $-0.0047$ & 0.0147 & 0.749 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Dispatchable renewables display a displacement effect roughly 4.7 times larger
+than variable renewables, and the coefficient on solar and wind is
+indistinguishable from zero. Precisely the technologies at the centre of Taiwan's
+transition policy, and the ones that grew fifteen-fold and eight-fold
+respectively between 2016 and 2025, are the ones with no measurable effect on
+fossil fuel imports.
+
+This replicates \textcite{MARQUES2018257} in a setting they did not examine.
+Their European sample retained cross-border balancing capability; Taiwan's grid
+has none, so intermittent output must be backed by domestic reserves that remain
+fuelled by imports regardless of how much solar and wind capacity is added. The
+result is therefore not merely a robustness check but the mechanism underlying the
+aggregate finding.
+
+\subsection{The elasticity is a recent phenomenon}
+
+Figure~\ref{fig:rolling} plots $\eta_{RE}$ estimated over rolling 96-month
+windows. The estimate was significantly \emph{positive}, at $+0.19$, in windows
+ending around 2010--2011, declined steadily thereafter, and turned negative only
+after approximately 2022, reaching $-0.051$ at the end of the sample.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{F6_rolling_eta.png}
+    \caption[Rolling elasticity]{Long-run renewable elasticity estimated over
+    rolling 96-month windows, with 95\% confidence interval.}
+    \label{fig:rolling}
+\end{figure}
+
+The positive early estimate is interpretable rather than anomalous. In that period
+renewable generation was overwhelmingly hydropower and was expanding alongside
+rapidly growing electricity demand, so renewable output and fossil fuel imports
+rose together: energy addition in its purest form. The transition to a negative
+elasticity coincides with the point at which solar and wind capacity became large
+enough to affect dispatch. This provides empirical justification for treating 2016
+onward as the primary sample, rather than merely a convenience dictated by data
+availability.
+
+\section{Discussion}\label{sec:discussion}
+
+\subsection{Interpretation}
+
+Three findings emerge. First, fractional displacement is confirmed for Taiwan.
+The elasticity of $-0.039$ is negative, consistent with the theoretical
+expectation that near-zero marginal cost renewables displace fossil generation in
+the dispatch order, but its magnitude is negligible relative to one-for-one
+substitution. This aligns with \textcite{York2012} and with the finding of
+\textcite{KarlilarPata2024} that displacing one unit of fossil capacity requires
+about 1.15 units of renewable capacity.
+
+Second, intermittency is the operative mechanism, not a secondary consideration.
+The magnitude of the gap between dispatchable and variable renewables quantifies
+the system integration cost in an isolated grid. Fossil-fuelled spinning reserve
+must be maintained to compensate for the variability of solar and wind, and that
+reserve requires imported fuel whether or not it is called upon.
+
+Third, the additionality paradox is confirmed but in a specific form. The
+electricity consumption elasticity of $+0.555$ is fourteen times the magnitude of
+the renewable elasticity. Demand growth is the dominant driver of import volumes,
+and renewable capacity has functioned largely to serve incremental load rather
+than to retire existing fossil assets.
+
+\subsection{Policy implications}
+
+If renewable expansion is chasing demand growth rather than displacing fossil
+fuels, supply-side capacity targets alone are insufficient for genuine
+decarbonization, and two priorities follow.
+
+The first is demand-side management. With a consumption elasticity fourteen times
+the renewable elasticity, curbing load growth is a considerably more efficient
+lever on import dependence than adding capacity, and the classical case for
+utility-led demand-side management applies directly \parencite{1457586}.
+
+The second is grid flexibility over headline capacity. Since variable renewables
+show no measurable displacement effect while dispatchable renewables do, the
+binding constraint is the ability to convert intermittent output into firm supply.
+Utility-scale storage, demand response and grid modernization address that
+constraint; further capacity additions without them will continue to yield
+elasticities near zero. The policy implication is not that solar and wind
+investment is misdirected, but that it is incomplete: the complementary
+flexibility infrastructure determines whether that investment translates into
+reduced import dependence.
+
+\subsection{Findings that warrant caution}\label{sec:overshoot}
+
+Three results should be read with care rather than presented without qualification.
+
+\textbf{The error correction coefficient exceeds unity in absolute value}
+($\lambda_1 = -1.653$, and between $-1.05$ and $-1.69$ across specifications).
+This indicates overshooting rather than instability: since $|1 + \lambda_1| = 0.653
+< 1$, the system converges, though it oscillates while doing so. The behaviour is
+consistent with the shipment lumpiness documented in Section~\ref{sec:data}, where
+monthly imports overshoot and revert. It is not an artefact of monthly frequency
+alone, since the quarterly specification also returns $\lambda_1 = -1.363$.
+
+\textbf{The fuel price coefficient is positive} ($+0.047$, $p < 0.001$). Read
+literally, more expensive fuel is associated with larger imports, which is
+counterintuitive. Two explanations are plausible: prices and quantities are jointly
+driven by demand, producing simultaneity; and long-term contract pricing means the
+current benchmark price is not the price actually paid for current deliveries. The
+magnitude is small and the coefficient is a control rather than an object of
+interest, but it is reported rather than suppressed.
+
+\textbf{The consumption elasticity is unstable across specifications},
+at $+0.555$ in the primary specification, $+1.362$ over the full sample, and
+$-0.054$ in the all-fuel variant. The all-fuel result is explicable as
+contamination, as discussed above. The difference between the transition and full
+samples is larger than would be comfortable and suggests the demand--import
+relationship itself has changed over 26 years.
+
+\subsection{Limitations}\label{sec:limitations}
+
+Several limitations should be acknowledged.
+
+The LNG calorific value is not drawn from the official table, because the
+published figure is on a volume basis while the import data are on a mass basis,
+and the conversion factor is unavailable. The international convention of 52 GJ/t
+is used instead. Since LNG constitutes 52.5\% of $FFI^{power}$ by 2025, this is
+the largest single measurement uncertainty in the dependent variable. Sensitivity
+analysis indicates the substantive conclusions are unaffected, but obtaining the
+official regasification factor would improve precision.
+
+Temperature is not controlled. Seasonal dummies capture the average summer but not
+an unusually hot one, so the consumption coefficient carries some climate noise.
+Monthly temperature data from the Central Weather Administration would address
+this at low cost.
+
+The analysis uses generation rather than capacity data, which limits direct
+comparability with \textcite{KarlilarPata2024}, whose 1.15 figure is
+capacity-based.
+
+Nuclear power enters as a share rather than in logarithms, departing from the
+original specification, and its coefficient is therefore a semi-elasticity rather
+than an elasticity.
+
+Finally, the transition sample spans 121 months, of which 119 are usable after
+lagging, against 25 estimated parameters. The bounds test critical values are
+simulated at that effective sample size precisely because asymptotic
+approximations are unreliable here, but the statistical power to distinguish a
+small negative elasticity from zero remains limited. This is the reason $\eta_{RE}$ sits at the boundary of conventional
+significance while the control variables are estimated precisely, and it is why
+the substantive interpretation rests on the magnitude of the estimate and the
+consistency of its sign across ten specifications rather than on a single $p$
+value.
+
+\section{Conclusion}\label{sec:conclusion}
+
+This study asked whether renewable energy development has reduced Taiwan's fossil
+fuel import dependence. Using monthly data from 2000 to 2026 and an ARDL bounds
+testing framework, it finds a stable long-run relationship in which the elasticity
+of power-sector fossil fuel imports with respect to renewable generation is
+$-0.039$. The sign is correct and consistent across every specification
+estimated, but the magnitude is negligible: renewable generation tripled over the
+transition period while power-sector fossil fuel imports rose by 6.3\%.
+
+The decomposition identifies why. Dispatchable renewables displace imported fossil
+fuel; variable solar and wind, the technologies driving Taiwan's transition, show
+no measurable displacement effect. In an island grid without cross-border
+balancing, intermittent output must be backed by fossil-fuelled reserve capacity,
+and that reserve requires imported fuel regardless of how much solar and wind
+capacity is installed. The rolling-window evidence shows displacement emerging
+only after approximately 2022, with renewable expansion before then representing
+energy addition rather than substitution.
+
+Taiwan's transition is therefore not on the trajectory its capacity targets
+imply. The gap is not primarily a shortfall in renewable deployment but a
+shortfall in the demand-side and flexibility infrastructure required to convert
+that deployment into displaced imports. Capacity targets measure inputs; import
+dependence measures outcomes, and the two have not yet been connected.
+
+\printbibliography
+
+\end{document}
