@@ -17,9 +17,20 @@ That is *fractional displacement*, not substitution — less than one twenty-fif
 mechanism is identifiable: **dispatchable** renewables displace imports about **4.7× more strongly** than
 **variable** solar and wind, whose effect is statistically indistinguishable from zero.
 
+The puzzle in one picture — renewable generation quadruples after 2016 while power-sector fossil imports
+show no downward turn:
+
+![Power-sector fossil fuel imports and renewable generation, 2000-2026](output/figures/F2_ffi_re.png)
+
+<sub>**Figure F2.** Deliberately drawn as separate panels on a shared time axis, not as a dual-axis chart. Two
+independent y-scales can be aligned arbitrarily, which manufactures apparent correlation; a paper arguing
+that renewables have *not* displaced fossil fuel should not open with a figure that fabricates the opposite
+impression.</sub>
+
 Taiwan is an unusually clean setting for this question. It is an **isolated island grid** — no
-interconnectors, so no cross-border electricity trade can absorb intermittency — and it simultaneously ran
-two large policy shocks: a renewable build-out from 2016 and a nuclear phase-out completed in May 2025.
+interconnectors, so no cross-border electricity trade can absorb intermittency (Jacobson, 2021) — and it
+simultaneously ran two large policy shocks: a renewable build-out from 2016 and a nuclear phase-out completed
+in May 2025.
 
 ---
 
@@ -29,10 +40,18 @@ Taiwan imported **95.7%** of its total energy supply in 2024. Reducing that depe
 objective of the energy transition, and capacity targets are the policy instrument. But the link from
 *capacity* to *reduced imports* has never been tested for Taiwan.
 
-The international literature does not settle it either. York (2012) finds fractional displacement across
-countries; Marques et al. (2018) argue dispatchability is what matters; Karlilar Pata & Balcilar (2024)
-report roughly 1.15 units of renewable capacity per unit of fossil capacity displaced. None of these covers
-an island grid, which is precisely where intermittency should bite hardest.
+![Taiwan energy import dependence, 2000-2026](output/figures/F1_dependence.png)
+
+<sub>**Figure F1.** Import dependence falls from 97.81% (2000) to 95.72% (2024) to 94.84% (2026:01) — about two
+percentage points across a quarter century. The 2024 annual mean reproduces the Energy Administration's
+published 95.8%, which cross-validates the series.</sub>
+
+The international literature does not settle it either. York (2012) finds that alternative energy largely
+adds to rather than displaces fossil fuel. Marques et al. (2018), covering ten European countries, find a
+substitution effect for hydropower and solar PV but not for wind, and stress that flexible, controllable
+capacity is what backs renewables up. Karlilar Pata & Balcilar (2024) report roughly 1.15 units of renewable
+capacity per unit of fossil capacity displaced across the OECD. None of these covers an island grid, which is
+precisely where intermittency should bite hardest.
 
 There is also a trap worth naming, because the obvious approach falls into it. Taiwan's official
 *"Imported Energy / Energy Supply (%)"* series looks exactly like the dependent variable this paper wants —
@@ -68,6 +87,15 @@ One item remains open: the official table gives LNG on a *post-gasification volu
 data are *liquid mass*, and the tonne→m³ factor is not published, so LNG retains the international
 convention of ~52 GJ/t.
 
+![Renewable generation mix, 2000-2026](output/figures/F3_re_mix.png)
+
+<sub>**Figure F3.** The composition of `RE` changes completely within the sample: hydro falls from **71%** of
+renewable generation in 2000 to **15%** in 2025, while solar PV and wind rise from nothing to **75%** combined.
+Pre-2010 `ln(RE)` is essentially a rainfall series — dispatchable, climate-driven, policy-irrelevant. Running
+one elasticity across 2000–2026 would have `ln(RE)` standing for two different economic mechanisms, which is
+the substantive reason the main sample begins in 2016. Smoothed to a 12-month mean, stated on the axis, because
+the figure carries a slow structural change rather than monthly variation.</sub>
+
 **Crude oil and coking coal are excluded from the main specification.** Crude oil alone is 41–55% of imported
 energy, but Taiwan barely burns it for electricity — it goes to refining, transport and petrochemicals, and
 coking coal goes to steel. Including them injects variance unrelated to generation, biasing the elasticity
@@ -82,6 +110,12 @@ own load and dispatch decisions. Benchmark series are exogenous to a price-taker
 Australia supplies **50.7%** of coal, Australia + Qatar **56.4%** of LNG, the Middle East **70.7%** of crude
 ([`report.md`](report.md) §3.8). Henry Hub is explicitly rejected — gas markets are regionally segmented,
 and in 2022-09 Henry Hub read 7.76 against Japan LNG at 23.73.
+
+![International fuel benchmark prices, 2000-2026](output/figures/F4_prices.png)
+
+<sub>**Figure F4.** The three benchmark series entering the Divisia index. The 2021–23 spike is the shock that
+makes a price control indispensable: without it, the exchange-rate coefficient would absorb variation that
+belongs to prices.</sub>
 
 ---
 
@@ -144,10 +178,18 @@ This replicates Marques et al. (2018) and extends it to the island-grid case the
 the setting where the result should be sharpest, and is.
 
 **3 — The displacement effect is recent.** The 96-month rolling window (M10, 218 windows) shows $\eta_{RE}$
-falling from **+0.1896** in windows ending 2010–11 — when renewables were essentially rainfall, and expansion
-ran *alongside* import growth in pure energy addition — to **−0.0506** at the end of the sample, turning
-significantly negative only after roughly 2022. This is empirical justification for focusing on the transition
-period, not a data-availability excuse.
+falling from **+0.1896** at its 2010–11 peak — when renewables were essentially rainfall, and expansion ran
+*alongside* import growth in pure energy addition — to **−0.0506** at the end of the sample, with the
+confidence band clearing zero only after roughly 2022. This is empirical justification for focusing on the
+transition period, not a data-availability excuse.
+
+![Rolling 96-month estimate of the long-run renewable elasticity](output/figures/F6_rolling_eta.png)
+
+<sub>**Figure F6.** The sign reversal is the point. An elasticity that is positive in windows ending around 2010
+and negative in windows ending after 2022 is not a stable structural parameter across the full period — it is a
+relationship that came into existence. Note also how the confidence band narrows as renewables grow: the early
+positive estimates rest on a period when there was barely any variation in renewable generation to identify
+from.</sub>
 
 ### Specification matrix
 
@@ -186,14 +228,23 @@ $$
 
 n = 119 · 25 parameters · adjusted R² = 0.776 · $\lambda_y$ = −1.653
 
-The cumulative dynamic multiplier is −0.0378 on impact and converges to −0.0391 by month 3, reproducing the
-long-run coefficient through an independent computation.
+![Cumulative dynamic multiplier of a renewable generation shock](output/figures/F5_multipliers.png)
+
+<sub>**Figure F5.** The cumulative response to a one-percent renewable generation shock is −0.0378 on impact and
+settles at −0.0391 by month 3. Adjustment is fast, and the convergence value reproduces the long-run
+coefficient from the table above through an entirely separate computation — a check on the estimator, not a
+restatement.</sub>
 
 ### Diagnostics
 
 Every specification clears serial correlation, ARCH, normality, functional form and parameter stability.
 Selected p-values for M1: Ljung–Box(12) 0.139 · ARCH(12) 0.271 · Jarque–Bera 0.898 · Ramsey RESET 0.652 ·
 CUSUM and CUSUMSQ both stable.
+
+![CUSUM and CUSUM-of-squares tests for specification M1](output/figures/F7_cusum.png)
+
+<sub>**Figure F7.** Brown–Durbin–Evans recursive-residual tests. Both statistics stay inside the 5% bands for the
+main specification, so the long-run relationship is not being held together by a single sub-period.</sub>
 
 The anticipated collinearity problem did not materialize: **maximum VIF is 3.38**, despite `ln RE` and
 `nuc_share` correlating at −0.767 (renewable expansion and nuclear retirement ran concurrently in opposite
@@ -239,6 +290,7 @@ scripts/
 output/
   panel_monthly_2000_2026.csv     313 x 30
   results/                        Unit roots, long/short-run coefficients, CUSUM, multipliers, summary.json
+  figures/ F1-F7.png              300 dpi, print-ready; shown on this page
   tables/  T1-T7.tex              booktabs + threeparttable
 paper/
   main.tex                        Full report; tables \input from ../output/tables/
@@ -262,21 +314,79 @@ cd paper && latexmk -pdf main.tex
 Python 3 · pandas 2.3.3 · openpyxl 3.1.5 · statsmodels 0.14.6 · matplotlib 3.10.8 · seaborn 0.13.2.
 LaTeX requires `biblatex` + `biber` (APA style).
 
-Build products — `paper/main.pdf`, LaTeX auxiliaries, `output/figures/*.png` — are not tracked, since every one
-is regenerated by the commands above and re-committing binaries would inflate the repository. Run the pipeline
-to produce them.
+Figures `F1`–`F7` are tracked, since this page and the report both display them. `paper/main.pdf`, the LaTeX
+auxiliaries and `output/eda_overview.png` are not: they are regenerated by the commands above, and
+re-committing large binaries on every rebuild would inflate the repository permanently.
 
 ---
 
 ## References
 
-Karlilar Pata, S., & Balcilar, M. (2024). *Energy Policy.*
-Marques, A. C., Fuinhas, J. A., & Pereira, D. S. (2018). *Energy Policy, 116*, 257–265.
-McNown, R., Sam, C. Y., & Goh, S. K. (2018). *Applied Economics, 50*(13), 1509–1521.
-Pesaran, M. H., Shin, Y., & Smith, R. J. (2001). *Journal of Applied Econometrics, 16*(3), 289–326.
-York, R. (2012). *Nature Climate Change, 2*(6), 441–443.
+Works cited above. The full bibliography — 28 entries, every one cited in the report — is
+[`paper/reference.bib`](paper/reference.bib).
 
-Full bibliography: [`paper/reference.bib`](paper/reference.bib).
+**Substitution and displacement**
+
+- Jacobson, M. Z. (2021). The cost of grid stability with 100% clean, renewable energy for all purposes when
+  countries are isolated versus interconnected. *Renewable Energy, 179*, 1065–1075.
+  [doi:10.1016/j.renene.2021.07.115](https://doi.org/10.1016/j.renene.2021.07.115)
+- Karlilar Pata, S., & Balcilar, M. (2024). Decarbonizing energy: Evaluating fossil fuel displacement by
+  renewables in OECD countries. *Environmental Science and Pollution Research, 31*(21), 31304–31313.
+  [doi:10.1007/s11356-024-33324-8](https://doi.org/10.1007/s11356-024-33324-8)
+- Marques, A. C., Fuinhas, J. A., & Pereira, D. A. (2018). Have fossil fuels been substituted by renewables?
+  An empirical assessment for 10 European countries. *Energy Policy, 116*, 257–265.
+  [doi:10.1016/j.enpol.2018.02.021](https://doi.org/10.1016/j.enpol.2018.02.021)
+- York, R. (2012). Do alternative energy sources displace fossil fuels? *Nature Climate Change, 2*(6),
+  441–443. [doi:10.1038/nclimate1451](https://doi.org/10.1038/nclimate1451)
+
+**Taiwan context**
+
+- Chuang, M. C., & Ma, H. W. (2013). An assessment of Taiwan's energy policy using multi-dimensional energy
+  security indicators. *Renewable and Sustainable Energy Reviews, 17*, 301–311.
+  [doi:10.1016/j.rser.2012.09.034](https://doi.org/10.1016/j.rser.2012.09.034)
+
+**Methodology**
+
+- Brown, R. L., Durbin, J., & Evans, J. M. (1975). Techniques for testing the constancy of regression
+  relationships over time. *Journal of the Royal Statistical Society: Series B, 37*(2), 149–163.
+  [doi:10.1111/j.2517-6161.1975.tb01532.x](https://doi.org/10.1111/j.2517-6161.1975.tb01532.x)
+- Diewert, W. E. (1976). Exact and superlative index numbers. *Journal of Econometrics, 4*(2), 115–145.
+  [doi:10.1016/0304-4076(76)90009-9](https://doi.org/10.1016/0304-4076(76)90009-9)
+- Efron, B. (1979). Bootstrap methods: Another look at the jackknife. *The Annals of Statistics, 7*(1), 1–26.
+  [doi:10.1214/aos/1176344552](https://doi.org/10.1214/aos/1176344552)
+- Kwiatkowski, D., Phillips, P. C. B., Schmidt, P., & Shin, Y. (1992). Testing the null hypothesis of
+  stationarity against the alternative of a unit root. *Journal of Econometrics, 54*(1–3), 159–178.
+  [doi:10.1016/0304-4076(92)90104-Y](https://doi.org/10.1016/0304-4076\(92\)90104-Y)
+- McNown, R., Sam, C. Y., & Goh, S. K. (2018). Bootstrapping the autoregressive distributed lag test for
+  cointegration. *Applied Economics, 50*(13), 1509–1521.
+  [doi:10.1080/00036846.2017.1366643](https://doi.org/10.1080/00036846.2017.1366643)
+- Narayan, P. K. (2005). The saving and investment nexus for China: Evidence from cointegration tests.
+  *Applied Economics, 37*(17), 1979–1990.
+  [doi:10.1080/00036840500278103](https://doi.org/10.1080/00036840500278103)
+- Pesaran, M. H., Shin, Y., & Smith, R. J. (2001). Bounds testing approaches to the analysis of level
+  relationships. *Journal of Applied Econometrics, 16*(3), 289–326.
+  [doi:10.1002/jae.616](https://doi.org/10.1002/jae.616)
+- Zivot, E., & Andrews, D. W. K. (1992). Further evidence on the great crash, the oil-price shock, and the
+  unit-root hypothesis. *Journal of Business & Economic Statistics, 10*(3), 251–270.
+  [doi:10.1080/07350015.1992.10509904](https://doi.org/10.1080/07350015.1992.10509904)
+
+**Data sources**
+
+- Central Bank of the Republic of China (Taiwan). *Monthly average exchange rate of the New Taiwan dollar
+  against the US dollar* (series BP01M01).
+- Energy Administration, Ministry of Economic Affairs. *Energy Statistics Query System (E-STAT)* — monthly
+  series on imports by country of origin, electricity generation, electricity consumption, energy indicators.
+- Energy Administration, Ministry of Economic Affairs. *Unit calorific values of energy products* (effective
+  from 2024).
+- World Bank. *Commodity Markets Outlook: Pink Sheet monthly historical prices* — Coal (Australia), Liquefied
+  natural gas (Japan), Crude oil (Dubai).
+
+**Software**
+
+- Seabold, S., & Perktold, J. (2010). statsmodels: Econometric and statistical modeling with Python.
+  *Proceedings of the 9th Python in Science Conference*, 92–96.
+- Waskom, M. L. (2021). seaborn: Statistical data visualization. *Journal of Open Source Software, 6*(60),
+  3021. [doi:10.21105/joss.03021](https://doi.org/10.21105/joss.03021)
 
 ---
 
