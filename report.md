@@ -13,6 +13,8 @@
 
 估計階段已完成：M1–M10 共 10 個規格，全部通過共整合三檢定與全套診斷。**主要結果 η_RE = −0.039**（bootstrap 95% CI 不含 0），即 RE 發電量增加 1% 只使電力部門化石燃料進口減少 0.039% —— 證實 fractional displacement。詳見 §7。
 
+**2026-08-03 更新**（issue #1）：修正 `re_disp` 漏讀 `Waste`（廢棄物發電）與 `Geothermal`。M1 主結果不受影響（`re_mwh` 用官方 Total 一直有含），但 **M4 可調度/間歇性對比從 4.7 倍擴大到 11.7 倍**，核心機制論證更強。詳見 §2.4、§7.6。
+
 僅存待辦：LNG 熱值因單位不對應暫維持國際慣用值（§2.3、§5.1）。
 
 ---
@@ -113,9 +115,13 @@ FFI_power_TJ = 動力煤 + 次煙煤 + LNG                          （電力部
 ### 2.4 RE：新增可調度／間歇性分組（衍生變數）
 
 ```
-RE_disp = Hydro + Biomass        （可調度）
-RE_var  = Solar PV + Wind        （間歇性）
+RE_disp = Hydro + Biomass + Waste + Geothermal   （可調度）
+RE_var  = Solar PV + Wind                        （間歇性）
 ```
+
+**分組原則**：可調度是「出力由存量或連續投入決定、不隨天氣分鐘級波動」的來源——水力（水庫緩衝）、生質（燃料緩衝）、廢棄物焚化（垃圾入料連續，基載運轉）、地熱（基載）。變動型是太陽＋風。此分割**窮盡且不重疊**，使 `re_disp + re_var ≡ re_mwh` 恰好成立。
+
+> ⚠️ **Waste 的納入**：原始檔的欄位階層是 `Total = Hydro + Geothermal + Solar PV + Wind + Biomass + Waste`，`Waste` 是 `Biomass` 的**兄弟項**不是子項。早期版本誤把 `Waste` 當 `Biomass` 子項而漏讀，導致 `re_disp` 低估約 41%（近 13 期月均值：Biomass 22,844 MWh vs Waste 322,691 MWh）。修正後 M4 的可調度/間歇性差距從 4.7 倍擴大到 **11.7 倍**（見 §7.6），核心機制更強。過程記錄於 issue #1。
 
 理由見 §3.2。此拆分直接對應計畫文獻回顧引用的 Marques et al. (2018)。
 
@@ -405,7 +411,7 @@ ADF（H₀: 有單根，level 含常數與趨勢、diff 含常數）／KPSS（H�
   coal_total_t  coking_t  steam_t  subbit_t  anthra_t    煤，公噸（依煤種）
   oil_kbbl                                               原油，千桶
   lng_t                                                  LNG，公噸
-  re_mwh  hydro  solar  wind  biomass                    再生能源發電，MWh
+  re_mwh  hydro  geothermal  solar  wind  biomass  waste  再生能源發電，MWh
   ec_mwh  ec_ind                                         用電量／工業部門用電，MWh
   nuc_mwh                                                核能發電，MWh
   usd_twd                                                NTD/USD 月平均
@@ -413,8 +419,9 @@ ADF（H₀: 有單根，level 含常數與趨勢、diff 含常數）／KPSS（H�
 衍生
   ffi_all_TJ                                             全部化石燃料進口，TJ
   ffi_pwr_TJ                                             電力部門燃料進口，TJ
-  re_disp   = hydro + biomass                            可調度再生能源，MWh
+  re_disp   = hydro + biomass + waste + geothermal       可調度再生能源，MWh
   re_var    = solar + wind                               間歇性再生能源，MWh
+             （partition 窮盡，re_disp + re_var ≡ re_mwh）
   nuc_share = nuc_mwh / ec_mwh                           核能佔用電量比
 ```
 
@@ -566,7 +573,7 @@ ECM 調整速度 λ_y = **-1.653**，n=119，25 個參數，調整後 R² = 0.77
 | M1 | Main: FFI_power, lnRE, 2016+, Case III | -0.0391* | 0.061 | [-0.075, -0.001] |
 | M2 | FFI_all (incl. crude oil and coking coal) | -0.0375 | 0.221 | [-0.090, +0.016] |
 | M3 | Full sample 2000-01 onward | -0.0422* | 0.075 | [-0.086, +0.003] |
-| M4 | RE split: dispatchable vs variable | -0.0047 | 0.749 | [-0.030, +0.021] |
+| M4 | RE split: dispatchable vs variable | -0.0032 | 0.827 | [-0.032, +0.025] |
 | M5 | Drop nuc_share (collinearity check) | -0.0228 | 0.374 | [-0.070, +0.023] |
 | M6 | Quarterly frequency (shipment-lumpiness check) | -0.0739** | 0.016 | [-0.123, -0.027] |
 | M7 | Fourier seasonality (order 3) instead of 11 dummies | -0.0403** | 0.044 | [-0.075, -0.003] |
@@ -581,7 +588,7 @@ ECM 調整速度 λ_y = **-1.653**，n=119，25 個參數，調整後 R² = 0.77
 
 1. **Fractional displacement 得到證實。** η_RE ≈ −0.04：RE 發電量增加 1%，電力部門化石燃料進口只減少 0.039%，遠低於一比一替代。這正是計畫第 4 節預期的「statistically significant but inelastic」結果，也與 York (2012) 的 fractional displacement 及 Karlilar Pata & Balcilar (2024) 的 1.15 單位容量對一單位化石容量方向一致。
 
-2. **間歇性是機制所在（最強的貢獻）。** M4 把 RE 拆開後：可調度 RE（水力＋生質）`β = −0.0221`，間歇性 RE（太陽＋風力）`β = −0.0047`（p=0.75，與 0 無異）。可調度 RE 的替代效果約為間歇性的 **4.7 倍**，而間歇性 RE 幾乎沒有替代效果。這直接複製並延伸 Marques et al. (2018)，且是在**孤島電網**這個文獻回顧 §2.2 指出的缺口上做的 —— 建議把此結果從穩健性檢查提升為論文的主要結果之一。
+2. **間歇性是機制所在（最強的貢獻）。** M4 把 RE 拆開後：可調度 RE（水力＋生質＋廢棄物＋地熱）`β = −0.0373`，間歇性 RE（太陽＋風力）`β = −0.0032`（p=0.83，與 0 無異）。可調度 RE 的替代效果約為間歇性的 **11.7 倍**，而間歇性 RE 幾乎沒有替代效果。這直接複製並延伸 Marques et al. (2018)，且是在**孤島電網**這個文獻回顧 §2.2 指出的缺口上做的 —— 建議把此結果從穩健性檢查提升為論文的主要結果之一。（本結果為 issue #1 修正 Waste 漏讀後的版本；修正前 β_disp = −0.0221、倍數為 4.7×。）
 
 3. **替代效果是近期才出現的現象。** M10 顯示 η_RE 在 2010–11 年為顯著正值（+0.19），意味當時再生能源擴張與化石燃料進口同步成長（純粹的 energy addition）；直到約 2022 年後才轉為顯著負值。這為「聚焦轉型期」的樣本選擇提供了實證依據，而非僅是資料可得性的權宜。
 

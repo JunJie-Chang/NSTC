@@ -65,10 +65,14 @@ python3 EDA/plot_trends.py
 
 ### `05_re_disp_vs_var.png` — 論文最強發現的視覺
 拆成：
-- **Dispatchable = Hydro + Biomass**（綠）—— 相對持平
+- **Dispatchable = Hydro + Biomass + Waste + Geothermal**（綠）—— 相對持平
 - **Variable = Solar + Wind**（金）—— 2016 後爆炸性成長
 
-論文 M4 的結果是：dispatchable 的彈性 −0.022、variable 只有 −0.005（不顯著）。這張圖告訴讀者：**成長最快的那條線（variable），恰好是對 FFI 沒有可測量取代效果的那條**。
+此 partition 窮盡且不重疊，`re_disp + re_var ≡ re_mwh`。廢棄物焚化雖然量不小（近期月均 32 萬 MWh，比 biomass 大 14 倍），但性質是連續基載，歸類為可調度。
+
+論文 M4 的結果是：dispatchable 的彈性 **−0.037**、variable 只有 **−0.003**（不顯著），差距 **11.7 倍**。這張圖告訴讀者：**成長最快的那條線（variable），恰好是對 FFI 沒有可測量取代效果的那條**。
+
+> ⚠️ **修正紀錄**（2026-08-03，issue #1）：早期版本的 `re_disp` 誤把 Waste 當 Biomass 子項而漏讀，低估 41%，導致差距報成 4.7 倍。修正後為 11.7 倍——**bug 反而讓論文機制論證更強**。M1 主結果不受影響（`re_mwh` 用官方 Total 一直有含 Waste）。
 
 ---
 
