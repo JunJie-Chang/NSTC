@@ -1,0 +1,42 @@
+project:
+  type: book
+  output-dir: ../docs
+  resources:
+    - assets/**
+
+book:
+  title: "Does Renewable Energy Development Reduce Fossil Fuel Import Dependence?"
+  subtitle: "Evidence from Taiwan's Energy Generation, 2000–2026"
+  author: "Jun-Jie Chang"
+  date: today
+  date-format: "MMMM YYYY"
+  page-footer:
+    left: "Jun-Jie Chang · Department of Agricultural Economics, National Taiwan University"
+    right: "College Student Research Scholarship, National Science and Technology Council"
+  page-navigation: true
+  search: true
+  sidebar:
+    style: docked
+  chapters:
+    - index.qmd
+    - 01-motivation.qmd
+    - 02-literature.qmd
+    - 03-data.qmd
+    - 04-method.qmd
+    - 05-results.qmd
+    - 06-discussion.qmd
+    - 07-conclusion.qmd
+
+bibliography: reference.bib
+csl: apa.csl
+
+format:
+  html:
+    theme: cosmo
+    css: styles.css
+    toc: true
+    number-sections: true
+    fig-align: center
+    link-external-icon: true
+    link-external-newwindow: true
+    mainfont: "Georgia, 'Iowan Old Style', serif"

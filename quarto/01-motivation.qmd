@@ -1,0 +1,31 @@
+# Research Motivation and Questions
+
+The energy security of Taiwan is a well-known concern, and the problem exposes the
+economy to high price sensitivity and geopolitical risk [@CHUANG2013301]. As the
+Energy Administration's 2024 report shows, imported energy contributed 95.8% of
+Taiwan's total annual energy supply [@MOEA_EA_2024_energy_supply]. To reduce energy
+security risks, the government has promoted energy transition measures since 2016,
+including a nuclear-free homeland by 2025 and the prioritization of renewable energy
+development. In 2021 the administration formally launched the Net Zero Transformation
+Action Plan targeting 2050 [@CCA_2022_net_zero_roadmap].
+
+As of 2024, Taiwan's electricity production remained dominated by fossil fuels at
+84.9%, while renewable energy had grown to 10.9% and nuclear power had declined to
+4.2% [@owid-energy-taiwan]. @fig-tw-electricity-source shows the trend of electricity
+production and the sectoral shares in 2024.
+
+![Electricity production by source [@owid-energy-taiwan]](images/taiwan_electricity_production.png){#fig-tw-electricity-source}
+
+This study addresses the core question: does renewable energy development effectively
+reduce fossil fuel import dependence in Taiwan? The question is not rhetorical. The
+official import-dependence indicator has indeed fallen, from an annual mean of 97.8%
+in 2000 to 95.7% in 2024 and 94.8% by January 2026, as @fig-dependence shows.
+
+![Taiwan energy import dependence, 2000–2026. Own calculation from official Energy Statistics.](images/F1_dependence.png){#fig-dependence}
+
+That decline is nevertheless a poor test of substitution, because the indicator is a
+ratio whose denominator includes domestic renewable supply — renewable expansion
+mechanically lowers it whether or not a single tonne of imported coal is displaced.
+Establishing displacement requires estimating the response of the *quantity* of fossil
+fuel imported to renewable generation, holding demand and the competing supply sources
+constant. That is the task the rest of this book takes on.
