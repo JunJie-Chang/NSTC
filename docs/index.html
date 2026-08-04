@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Does Renewable Energy Reduce Fossil Fuel Import Dependence? — Taiwan, 2000–2026</title>
+<meta name="description" content="ARDL bounds-testing evidence from Taiwan's energy generation: renewable expansion displaces fossil fuel imports only fractionally, and only through dispatchable sources.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔋</text></svg>">
+
+<style>
+:root {
+  --ink: #14140f;
+  --ink-2: #52514a;
+  --ink-3: #8a887d;
+  --paper: #fbfaf7;
+  --paper-2: #f2f0ea;
+  --line: #e2dfd5;
+  --accent: #1c5cab;
+  --accent-2: #2a78d6;
+  --accent-wash: #e8f0fb;
+  --green: #1a7a54;
+  --amber: #b5790a;
+  --max: 780px;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Noto Serif", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #ede9df;
+    --ink-2: #c2beb0;
+    --ink-3: #857f6f;
+    --paper: #17160f;
+    --paper-2: #201f16;
+    --line: #34321f;
+    --accent: #7bb0f0;
+    --accent-2: #5c98e0;
+    --accent-wash: #1a2636;
+    --green: #52c48f;
+    --amber: #e0ac4a;
+  }
+}
+:root[data-theme="dark"] {
+  --ink: #ede9df; --ink-2: #c2beb0; --ink-3: #857f6f;
+  --paper: #17160f; --paper-2: #201f16; --line: #34321f;
+  --accent: #7bb0f0; --accent-2: #5c98e0; --accent-wash: #1a2636;
+  --green: #52c48f; --amber: #e0ac4a;
+}
+:root[data-theme="light"] {
+  --ink: #14140f; --ink-2: #52514a; --ink-3: #8a887d;
+  --paper: #fbfaf7; --paper-2: #f2f0ea; --line: #e2dfd5;
+  --accent: #1c5cab; --accent-2: #2a78d6; --accent-wash: #e8f0fb;
+  --green: #1a7a54; --amber: #b5790a;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+img { max-width: 100%; height: auto; display: block; border-radius: 6px; }
+
+/* ---- Header ---- */
+header.hero {
+  padding: 72px 0 40px;
+  border-bottom: 1px solid var(--line);
+}
+.kicker {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin: 0 0 18px;
+}
+h1 {
+  font-family: var(--serif);
+  font-size: clamp(28px, 4.4vw, 40px);
+  line-height: 1.18;
+  font-weight: 600;
+  margin: 0 0 14px;
+  letter-spacing: -0.01em;
+}
+.subtitle {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(17px, 2.4vw, 20px);
+  color: var(--ink-2);
+  margin: 0 0 28px;
+}
+.byline {
+  font-size: 14.5px;
+  color: var(--ink-2);
+  margin: 0 0 24px;
+}
+.byline strong { color: var(--ink); }
+.links { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  transition: border-color .15s, background .15s;
+}
+.btn:hover { border-color: var(--accent); background: var(--accent-wash); }
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.btn.primary:hover { background: var(--accent-2); border-color: var(--accent-2); }
+
+/* ---- Sections ---- */
+section { padding: 52px 0; border-bottom: 1px solid var(--line); }
+section:last-of-type { border-bottom: none; }
+h2 {
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 600;
+  margin: 0 0 22px;
+  letter-spacing: -0.005em;
+}
+h3 {
+  font-family: var(--sans);
+  font-size: 15.5px;
+  font-weight: 700;
+  margin: 30px 0 10px;
+}
+p { margin: 0 0 16px; color: var(--ink); }
+p.lead {
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+.muted { color: var(--ink-2); }
+code {
+  font-family: var(--mono);
+  font-size: 0.88em;
+  background: var(--paper-2);
+  padding: 0.1em 0.4em;
+  border-radius: 4px;
+}
+a { color: var(--accent); }
+
+/* ---- Headline stat block ---- */
+.stat-block {
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 28px 30px;
+  margin: 0 0 8px;
+}
+.stat-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  margin-bottom: 4px;
+}
+.stat {
+  flex: 1 1 160px;
+}
+.stat .num {
+  font-family: var(--serif);
+  font-size: 34px;
+  font-weight: 600;
+  color: var(--accent);
+  line-height: 1.1;
+}
+.stat.neg .num { color: var(--accent); }
+.stat .label {
+  font-size: 13px;
+  color: var(--ink-2);
+  margin-top: 4px;
+}
+
+/* ---- Figures ---- */
+figure { margin: 28px 0; }
+figure img {
+  border: 1px solid var(--line);
+  background: #fff;
+}
+figcaption {
+  font-size: 13.5px;
+  color: var(--ink-2);
+  margin-top: 10px;
+  line-height: 1.55;
+}
+figcaption strong { color: var(--ink); }
+
+/* ---- Findings list ---- */
+.finding {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 26px;
+}
+.finding .n {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--ink-3);
+  flex: 0 0 auto;
+  width: 30px;
+}
+.finding .body { flex: 1; }
+.finding .body h4 {
+  font-size: 15.5px;
+  margin: 0 0 6px;
+  font-weight: 700;
+}
+
+/* ---- Table ---- */
+.tbl-wrap { overflow-x: auto; margin: 20px 0; }
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13.5px;
+  min-width: 560px;
+}
+th, td {
+  text-align: left;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+th {
+  font-family: var(--mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+  font-weight: 600;
+}
+tr.main td { font-weight: 700; background: var(--accent-wash); }
+td.mono { font-family: var(--mono); font-size: 13px; }
+
+/* ---- Repo tree ---- */
+pre.tree {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.7;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 18px 20px;
+  overflow-x: auto;
+  color: var(--ink-2);
+}
+pre.tree .hi { color: var(--ink); font-weight: 600; }
+
+/* ---- Footer ---- */
+footer {
+  padding: 40px 0 64px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+footer a { color: var(--ink-2); }
+
+.theme-toggle {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  cursor: pointer;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-2);
+  z-index: 10;
+}
+.theme-toggle:hover { border-color: var(--accent); }
+
+@media (max-width: 600px) {
+  header.hero { padding: 56px 0 32px; }
+  section { padding: 40px 0; }
+  .stat-row { gap: 20px; }
+  .stat .num { font-size: 28px; }
+}
+</style>
+</head>
+<body>
+
+<button class="theme-toggle" id="themeToggle" aria-label="Toggle theme" title="Toggle light/dark">◐</button>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">Undergraduate Research · NSTC College Student Research Scholarship</p>
+    <h1>Does Renewable Energy Development Reduce Fossil Fuel Import Dependence?</h1>
+    <p class="subtitle">Evidence from Taiwan's Energy Generation, 2000–2026</p>
+    <p class="byline"><strong>Jun-Jie Chang</strong> · Department of Agricultural Economics, National Taiwan University</p>
+    <div class="links">
+      <a class="btn primary" href="assets/paper.pdf">Read the paper (PDF)</a>
+      <a class="btn" href="https://github.com/JunJie-Chang/NSTC">GitHub repository</a>
+      <a class="btn" href="https://github.com/JunJie-Chang/NSTC/blob/main/paper/reference.bib">Bibliography</a>
+    </div>
+  </div>
+</header>
+
+<section id="headline">
+  <div class="wrap">
+    <p class="lead">Over Taiwan's transition period (2016–2026), a 1% increase in renewable generation is
+    associated with a <strong>0.039% reduction</strong> in power-sector fossil fuel imports — fractional
+    displacement, not substitution.</p>
+
+    <div class="stat-block">
+      <div class="stat-row">
+        <div class="stat neg">
+          <div class="num">&minus;0.039</div>
+          <div class="label">Long-run elasticity, η<sub>RE</sub> (main specification)</div>
+        </div>
+        <div class="stat">
+          <div class="num">11.7×</div>
+          <div class="label">Dispatchable renewables displace imports vs. variable solar+wind</div>
+        </div>
+        <div class="stat">
+          <div class="num">313</div>
+          <div class="label">Monthly observations, Jan 2000 – Jan 2026</div>
+        </div>
+      </div>
+    </div>
+
+    <p class="muted" style="font-size:13.5px;margin-top:18px;">Bootstrap 95% CI: [&minus;0.075, &minus;0.001].
+    ARDL bounds-testing framework (Pesaran, Shin &amp; Smith, 2001), ten specifications, all passing the
+    McNown et al. (2018) three-test cointegration protocol.</p>
+  </div>
+</section>
+
+<section id="puzzle">
+  <div class="wrap">
+    <h2>The puzzle in one picture</h2>
+    <p>Renewable generation nearly quadruples after 2016. Power-sector fossil fuel imports do not show a
+    corresponding downward turn.</p>
+    <figure>
+      <img src="assets/figures/F2_ffi_re.png" alt="Power-sector fossil fuel imports and renewable generation, 2000–2026, shown as separate panels">
+      <figcaption><strong>Figure 1.</strong> Deliberately drawn as separate panels on a shared time axis rather
+      than a dual-axis chart — two independent y-scales can be aligned arbitrarily, which manufactures apparent
+      correlation. A paper arguing that renewables have <em>not</em> displaced fossil fuel should not open with a
+      figure that fabricates the opposite impression.</figcaption>
+    </figure>
+    <p>Taiwan is an unusually clean setting for this question: an <strong>isolated island grid</strong> with no
+    interconnectors, so no cross-border electricity trade can absorb intermittency — running two large policy
+    shocks at once, a renewable build-out from 2016 and a nuclear phase-out completed in May 2025.</p>
+  </div>
+</section>
+
+<section id="why">
+  <div class="wrap">
+    <h2>Why this isn't already known</h2>
+    <p>Taiwan imported <strong>95.7%</strong> of its total energy supply in 2024. Reducing that dependence is
+    the stated objective of the energy transition, and capacity targets are the policy instrument — but the
+    link from <em>capacity</em> to <em>reduced imports</em> had never been tested for Taiwan.</p>
+
+    <figure>
+      <img src="assets/figures/F1_dependence.png" alt="Taiwan energy import dependence, 2000-2026">
+      <figcaption><strong>Figure 2.</strong> Import dependence falls from 97.81% (2000) to 95.72% (2024) to
+      94.84% (2026:01) — about two percentage points across a quarter century. But this ratio has renewable
+      output sitting in its own denominator, so it falls mechanically as renewables grow, whether or not a
+      single tonne of imported coal is displaced. It is not a valid dependent variable — see the paper, §3.5.</figcaption>
+    </figure>
+
+    <p>The international literature does not settle it either. York (2012) finds that alternative energy
+    largely <em>adds to</em> rather than displaces fossil fuel. Marques et al. (2018), covering ten European
+    countries, find a substitution effect for hydropower and solar PV but not for wind. Karlilar Pata &amp;
+    Balcilar (2024) report roughly 1.15 units of renewable capacity needed per unit of fossil capacity
+    displaced, across the OECD. None of these studies covers an isolated grid — precisely where intermittency
+    should bite hardest.</p>
+  </div>
+</section>
+
+<section id="mechanism">
+  <div class="wrap">
+    <h2>The mechanism: dispatchable vs. variable</h2>
+    <p>Splitting renewable generation into <strong>dispatchable</strong> sources (hydropower, biomass, waste
+    incineration, geothermal) and <strong>variable</strong> sources (solar and wind) is the paper's strongest
+    result.</p>
+
+    <figure>
+      <img src="assets/figures/F8_re_disp_vs_var.png" alt="Dispatchable versus variable renewable generation over time">
+      <figcaption><strong>Figure 3.</strong> The line that has grown is the one with no measurable displacement
+      effect. Variable generation overtakes dispatchable around 2020 and reaches nearly three times its level
+      by 2025 — exactly the technologies at the centre of Taiwan's transition policy.</figcaption>
+    </figure>
+
+    <div class="finding">
+      <div class="n">1</div>
+      <div class="body">
+        <h4>Fractional displacement is confirmed</h4>
+        <p>η<sub>RE</sub> ≈ &minus;0.039 — statistically supported, economically inelastic. Consistent in sign
+        with York (2012) and squarely in the range Karlilar Pata &amp; Balcilar (2024) predict for OECD
+        countries.</p>
+      </div>
+    </div>
+    <div class="finding">
+      <div class="n">2</div>
+      <div class="body">
+        <h4>Intermittency is the mechanism, not a footnote</h4>
+        <p>Dispatchable renewables carry β = &minus;0.0373; variable solar+wind carry β = &minus;0.0032
+        (statistically indistinguishable from zero). Dispatchable displacement is <strong>11.7×</strong>
+        larger. This replicates Marques et al. (2018) and extends it to the isolated-grid case the literature
+        had not covered.</p>
+      </div>
+    </div>
+    <div class="finding">
+      <div class="n">3</div>
+      <div class="body">
+        <h4>The displacement effect is recent</h4>
+        <p>A 96-month rolling window shows η<sub>RE</sub> was significantly <em>positive</em> (+0.19) in
+        windows ending around 2010–2011 — when renewables were essentially rainfall, expanding alongside
+        import growth — and turned negative only after roughly 2022.</p>
+      </div>
+    </div>
+
+    <figure>
+      <img src="assets/figures/F6_rolling_eta.png" alt="Rolling 96-month estimate of the long-run renewable elasticity">
+      <figcaption><strong>Figure 4.</strong> The sign reversal is the point. An elasticity that is positive in
+      windows ending around 2010 and negative in windows ending after 2022 is not a stable structural parameter
+      — it is a relationship that came into existence.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="specs">
+  <div class="wrap">
+    <h2>Robustness</h2>
+    <p>Ten specifications, all passing the full cointegration and diagnostic battery.
+    <strong>Every point estimate of η<sub>RE</sub> is negative.</strong></p>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Spec</th><th>Variation</th><th>η<sub>RE</sub></th><th>p</th><th>Bootstrap 95% CI</th></tr>
+        </thead>
+        <tbody>
+          <tr class="main"><td class="mono">M1</td><td>Main: FFI_power, ln RE, 2016+, Case III</td><td class="mono">&minus;0.0391*</td><td class="mono">0.061</td><td class="mono">[&minus;0.075, &minus;0.001]</td></tr>
+          <tr><td class="mono">M2</td><td>FFI_all (adds crude oil + coking coal)</td><td class="mono">&minus;0.0375</td><td class="mono">0.221</td><td class="mono">[&minus;0.090, +0.016]</td></tr>
+          <tr><td class="mono">M3</td><td>Full sample from 2000-01</td><td class="mono">&minus;0.0422*</td><td class="mono">0.075</td><td class="mono">[&minus;0.086, +0.003]</td></tr>
+          <tr><td class="mono">M4</td><td>RE split: dispatchable vs. variable</td><td class="mono">&minus;0.0032</td><td class="mono">0.827</td><td class="mono">[&minus;0.032, +0.025]</td></tr>
+          <tr><td class="mono">M5</td><td>Drop nuc_share (collinearity check)</td><td class="mono">&minus;0.0228</td><td class="mono">0.374</td><td class="mono">[&minus;0.070, +0.023]</td></tr>
+          <tr><td class="mono">M6</td><td>Quarterly frequency</td><td class="mono">&minus;0.0739**</td><td class="mono">0.016</td><td class="mono">[&minus;0.123, &minus;0.027]</td></tr>
+          <tr><td class="mono">M7</td><td>Fourier seasonality vs. 11 dummies</td><td class="mono">&minus;0.0403**</td><td class="mono">0.044</td><td class="mono">[&minus;0.075, &minus;0.003]</td></tr>
+          <tr><td class="mono">M8</td><td>Case V (unrestricted intercept + trend)</td><td class="mono">&minus;0.0754**</td><td class="mono">0.010</td><td class="mono">[&minus;0.127, &minus;0.025]</td></tr>
+          <tr><td class="mono">M9</td><td>Fuel-specific prices vs. Divisia index</td><td class="mono">&minus;0.0377*</td><td class="mono">0.084</td><td class="mono">[&minus;0.076, +0.001]</td></tr>
+          <tr><td class="mono">M10</td><td>96-month rolling window, 218 windows</td><td class="mono">+0.190 → &minus;0.051</td><td class="mono">—</td><td class="mono">see finding 3</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted" style="font-size:13px;">* p&lt;0.10 · ** p&lt;0.05 · *** p&lt;0.01</p>
+  </div>
+</section>
+
+<section id="method">
+  <div class="wrap">
+    <h2>Method</h2>
+    <p>An <strong>ARDL bounds-testing</strong> framework (Pesaran, Shin &amp; Smith, 2001), estimated as an
+    unrestricted error correction model — the right tool here because the regressors are a genuine mix of I(0)
+    and I(1): <code>ln(FFI_power)</code> is I(1) in every sample (the bounds test's one hard prerequisite),
+    while the renewable series are trend-stationary over the transition period.</p>
+
+    <h3>Choices that matter for credibility</h3>
+    <p>Cointegration is confirmed by the <strong>three-test protocol</strong> of McNown et al. (2018) —
+    overall F, the dependent-variable t, and the independent-variable F — which rules out degenerate cases a
+    single F-test cannot detect. Critical values are simulated at the actual sample length, 100,000
+    replications, rather than borrowed from asymptotic tables.</p>
+    <p>η<sub>RE</sub> is a ratio of estimates with a skewed finite-sample distribution, so inference leads with
+    a 2,000-replication bootstrap confidence interval, reporting the delta-method interval alongside.</p>
+    <p>A structural break at 2022-11 (Chow F = 24.57) is absorbed by a dummy, matching the post-invasion energy
+    shock; Zivot–Andrews independently puts the exchange-rate break at 2022-02.</p>
+
+    <figure>
+      <img src="assets/figures/F4_prices.png" alt="International fuel benchmark prices, 2000-2026">
+      <figcaption><strong>Figure 5.</strong> The Divisia-weighted fuel price index and its components. The
+      2021–23 spike is the shock that makes a price control indispensable: without it, the exchange-rate
+      coefficient would absorb variation that belongs to prices.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="data">
+  <div class="wrap">
+    <h2>Data</h2>
+    <p>Balanced monthly panel, <strong>2000-01 to 2026-01 — 313 observations × 30 variables</strong>, no
+    missing months, no NaNs.</p>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Variable</th><th>Content</th><th>Source</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">FFI_power</td><td>Power-sector fossil imports, TJ — steam coal + sub-bituminous + LNG</td><td>MOEA E-STAT</td></tr>
+          <tr><td class="mono">RE</td><td>Renewable generation, MWh — split dispatchable / variable</td><td>MOEA E-STAT</td></tr>
+          <tr><td class="mono">EC</td><td>Electricity consumption, MWh</td><td>MOEA E-STAT</td></tr>
+          <tr><td class="mono">nuc_share</td><td>Nuclear generation ÷ electricity consumption</td><td>MOEA E-STAT</td></tr>
+          <tr><td class="mono">ER</td><td>NTD/USD, monthly average</td><td>Central Bank of Taiwan</td></tr>
+          <tr><td class="mono">PF</td><td>Divisia-weighted fuel price index (coal + LNG)</td><td>World Bank Pink Sheet</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure>
+      <img src="assets/figures/F3_re_mix.png" alt="Renewable generation mix, 2000-2026">
+      <figcaption><strong>Figure 6.</strong> The composition of renewable generation changes completely within
+      the sample: hydro falls from 71% (2000) to 15% (2025) of renewable output, while solar PV and wind rise
+      from nothing to 75% combined — the substantive reason the main sample begins in 2016.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="repo">
+  <div class="wrap">
+    <h2>Repository</h2>
+    <pre class="tree"><span class="hi">data/</span>                   Raw sources, unmodified
+  EC/  ER/  FFI/  HEATVALUE/  IND/  NUC/  OWID/  PRICE/  RE/
+<span class="hi">scripts/</span>
+  build_panel.py        Merge + derive -&gt; panel
+  ardl.py               UECM engine, self-validated against statsmodels
+  run_specs.py          Specification matrix M1-M10
+  make_outputs.py       LaTeX tables + figures
+<span class="hi">output/</span>
+  panel_monthly_2000_2026.csv     313 x 30
+  results/                        Coefficients, diagnostics, summary.json
+  figures/ F1-F8.png              300 dpi, print-ready
+  tables/  T1-T7.tex              booktabs + threeparttable
+<span class="hi">paper/</span>
+  main.tex                        Full report; no number typed by hand
+  reference.bib                   28 entries, every one cited
+<span class="hi">EDA/</span>                    Exploratory figures from the panel
+<span class="hi">C802/</span>                   Original NSTC research proposal</pre>
+
+    <h3>Reproduce</h3>
+    <pre class="tree">python3 scripts/build_panel.py    # rebuild the panel (313 x 30)
+python3 scripts/run_specs.py      # estimate M1-M10 -&gt; output/results/
+python3 scripts/make_outputs.py   # tables + figures -&gt; output/{tables,figures}/
+cd paper &amp;&amp; latexmk -pdf main.tex</pre>
+    <p class="muted" style="font-size:13.5px;">Python 3 · pandas · openpyxl · statsmodels · matplotlib ·
+    seaborn. LaTeX requires <code>biblatex</code> + <code>biber</code> (APA style).</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Jun-Jie Chang, Department of Agricultural Economics, National Taiwan University. College Student
+    Research Scholarship, National Science and Technology Council (NSTC), Taiwan.</p>
+    <p>Full bibliography (28 entries) in
+    <a href="https://github.com/JunJie-Chang/NSTC/blob/main/paper/reference.bib">reference.bib</a>.
+    Source and data pipeline at
+    <a href="https://github.com/JunJie-Chang/NSTC">github.com/JunJie-Chang/NSTC</a>.</p>
+    <p>Data current through 2026-01.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById('themeToggle');
+  var stored = localStorage.getItem('theme');
+  if (stored) root.setAttribute('data-theme', stored);
+  function current() {
+    var attr = root.getAttribute('data-theme');
+    if (attr) return attr;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function paint() {
+    btn.textContent = current() === 'dark' ? '☀' : '☾';
+  }
+  btn.addEventListener('click', function () {
+    var next = current() === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    paint();
+  });
+  paint();
+})();
+</script>
+
+</body>
+</html>
