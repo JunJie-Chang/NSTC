@@ -59,7 +59,7 @@ and it correlates with `ln(RE)` at **−0.930**. That number is not a finding. R
 supply, so they sit in the denominator: the correlation is an accounting identity. Regressing that ratio on
 renewable generation produces a large, significant, entirely tautological coefficient. This study therefore
 measures imports in **physical energy-equivalent terms** and uses the official series only for descriptive
-figures and source cross-validation. See [`report.md`](report.md) §2.7.
+figures and source cross-validation.
 
 ---
 
@@ -81,11 +81,9 @@ Three measurement choices carry most of the weight:
 
 **Imports are converted with the Energy Administration's official calorific-value table**, not international
 rules of thumb. The three source files arrive in incompatible units (tonnes, thousand barrels, tonnes) and
-cannot simply be added. Switching from approximate to official heat values moved the headline elasticity by
-about 6% and changed no conclusion ([`report.md`](report.md) §7.8) — but the provenance is now auditable.
-One item remains open: the official table gives LNG on a *post-gasification volume* basis while the import
-data are *liquid mass*, and the tonne→m³ factor is not published, so LNG retains the international
-convention of ~52 GJ/t.
+cannot simply be added. One item remains open: the official table gives LNG on a *post-gasification volume*
+basis while the import data are *liquid mass*, and the tonne→m³ factor is not published, so LNG retains
+the international convention of ~52 GJ/t.
 
 ![Renewable generation mix, 2000-2026](output/figures/F3_re_mix.png)
 
@@ -96,7 +94,7 @@ one elasticity across 2000–2026 would have `ln(RE)` standing for two different
 the substantive reason the main sample begins in 2016. Smoothed to a 12-month mean, stated on the axis, because
 the figure carries a slow structural change rather than monthly variation.</sub>
 
-**Crude oil and coking coal are excluded from the main specification.** Crude oil alone is 41–55% of imported
+**Crude oil and coking coal are excluded from the main specification.** Crude oil alone is 38–55% of imported
 energy, but Taiwan barely burns it for electricity — it goes to refining, transport and petrochemicals, and
 coking coal goes to steel. Including them injects variance unrelated to generation, biasing the elasticity
 toward zero, where it would be misread as evidence *for* the additionality paradox. The de-trended,
@@ -107,9 +105,9 @@ de-seasonalized residual correlation with `ln(RE)` makes the point: **−0.010**
 endogenous — they embed its own contract structure, procurement timing and freight, all correlated with its
 own load and dispatch decisions. Benchmark series are exogenous to a price-taker. The specific series
 (`Coal, Australian`; `LNG, Japan`; `Crude oil, Dubai`) were chosen against Taiwan's actual sourcing mix:
-Australia supplies **50.7%** of coal, Australia + Qatar **56.4%** of LNG, the Middle East **70.7%** of crude
-([`report.md`](report.md) §3.8). Henry Hub is explicitly rejected — gas markets are regionally segmented,
-and in 2022-09 Henry Hub read 7.76 against Japan LNG at 23.73.
+Australia supplies **50.7%** of coal, Australia + Qatar **56.4%** of LNG, the Middle East **70.7%** of crude.
+Henry Hub is explicitly rejected — gas markets are regionally segmented, and in 2022-09 Henry Hub read 7.76
+against Japan LNG at 23.73.
 
 ![International fuel benchmark prices, 2000-2026](output/figures/F4_prices.png)
 
@@ -160,7 +158,7 @@ flowchart LR
     C --> D["run_specs.py<br/><i>ardl.py engine</i>"]
     D --> E["output/results/<br/>M1–M10, CUSUM, multipliers"]
     E --> F["make_outputs.py"]
-    F --> G["output/tables/ T1–T7<br/>output/figures/ F1–F7"]
+    F --> G["output/tables/ T1–T7<br/>output/figures/ F1–F8"]
     G --> H["paper/main.tex<br/><i>no number typed by hand</i>"]
 ```
 
@@ -291,19 +289,15 @@ scripts/
 output/
   panel_monthly_2000_2026.csv     313 x 30
   results/                        Unit roots, long/short-run coefficients, CUSUM, multipliers, summary.json
-  figures/ F1-F7.png              300 dpi, print-ready; shown on this page
+  figures/ F1-F8.png              300 dpi, print-ready
   tables/  T1-T7.tex              booktabs + threeparttable
 paper/
   main.tex                        Full report; tables \input from ../output/tables/
   reference.bib                   28 entries, every one cited
-C802/                   Original NSTC research proposal — the folder is named after
-                        the NSTC C802 application form it contains (main_v2.tex,
-                        the C802 abstract PDF, and proposal figures)
-report.md               Every data decision, including the rejected ones and why
+C802/                   Original NSTC research proposal (folder named after the
+                        NSTC C802 application form it contains)
+EDA/                    Exploratory figures produced from the panel
 ```
-
-`report.md` is the audit trail: replaced sources, cross-validations, the identity trap, the heat-value
-switch and its effect on every specification. The paper cites it for reproducibility.
 
 ### Reproduce
 
@@ -316,10 +310,6 @@ cd paper && latexmk -pdf main.tex
 
 Python 3 · pandas 2.3.3 · openpyxl 3.1.5 · statsmodels 0.14.6 · matplotlib 3.10.8 · seaborn 0.13.2.
 LaTeX requires `biblatex` + `biber` (APA style).
-
-Figures `F1`–`F7` are tracked, since this page and the report both display them. `paper/main.pdf`, the LaTeX
-auxiliaries and `output/eda_overview.png` are not: they are regenerated by the commands above, and
-re-committing large binaries on every rebuild would inflate the repository permanently.
 
 ---
 
