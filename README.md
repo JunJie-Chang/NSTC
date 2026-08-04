@@ -3,7 +3,7 @@
 ### Evidence from Taiwan's Energy Generation
 
 **Jun-Jie Chang** — Department of Agricultural Economics, National Taiwan University
-College Student Research Scholarship, National Science and Technology Council (NSTC), project **C802**
+College Student Research Scholarship, National Science and Technology Council (NSTC)
 
 ---
 
@@ -296,7 +296,9 @@ output/
 paper/
   main.tex                        Full report; tables \input from ../output/tables/
   reference.bib                   28 entries, every one cited
-C802/                   Original NSTC proposal (main_v2.tex, summary PDF, proposal figures)
+C802/                   Original NSTC research proposal — the folder is named after
+                        the NSTC C802 application form it contains (main_v2.tex,
+                        the C802 abstract PDF, and proposal figures)
 report.md               Every data decision, including the rejected ones and why
 ```
 
