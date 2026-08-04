@@ -96,26 +96,65 @@ def load(entity):
 
 
 # ============================================================================
-# 1. Taiwan electricity production by source (stacked area over time)
+# 1. Taiwan electricity production by source
+#    Two panels: 1985-latest trend + latest-year composition breakdown
 # ============================================================================
 def fig_taiwan(latest_year=2024):
     d = load('Taiwan')
-    d = d[d.year <= latest_year]
-    fig, ax = plt.subplots(figsize=(6.4, 3.6))
-    ax.stackplot(d.year,
-                 *[d[col].values for col, _ in SOURCES],
-                 labels=[name for _, name in SOURCES],
-                 colors=[COL[name] for _, name in SOURCES],
-                 edgecolor='white', lw=0.3)
-    ax.set_title(f"Taiwan electricity production by source, 1985–{latest_year}",
-                 color=INK['primary'], loc='left')
-    ax.set_ylabel('TWh')
-    ax.set_xlabel('')
-    ax.set_xlim(1985, latest_year)
-    ax.set_ylim(0, None)
-    legend(ax, loc='upper left', ncol=3, bbox_to_anchor=(0, -0.10),
-           columnspacing=1.0, handletextpad=0.4)
-    sns.despine(ax=ax)
+    dt = d[d.year <= latest_year]
+
+    fig, (ax_l, ax_r) = plt.subplots(1, 2, figsize=(11.2, 3.8),
+                                     gridspec_kw={'width_ratios': [1.55, 1],
+                                                  'wspace': 0.28})
+
+    # Left panel: stacked area 1985-latest
+    ax_l.stackplot(dt.year,
+                   *[dt[col].values for col, _ in SOURCES],
+                   labels=[name for _, name in SOURCES],
+                   colors=[COL[name] for _, name in SOURCES],
+                   edgecolor='white', lw=0.3)
+    ax_l.set_title(f'Trend, 1985–{latest_year}',
+                   color=INK['primary'], loc='left')
+    ax_l.set_ylabel('TWh')
+    ax_l.set_xlabel('')
+    ax_l.set_xlim(1985, latest_year)
+    ax_l.set_ylim(0, None)
+    sns.despine(ax=ax_l)
+
+    # Right panel: horizontal bar breakdown for latest year
+    row = dt[dt.year == latest_year].iloc[0]
+    items = [(name, row[col]) for col, name in SOURCES]
+    items.sort(key=lambda x: x[1], reverse=True)
+    names = [n for n, _ in items]
+    values = [v for _, v in items]
+    total = sum(values)
+
+    bars = ax_r.barh(range(len(names)), values,
+                     color=[COL[n] for n in names],
+                     edgecolor='white', lw=0.5)
+    ax_r.set_yticks(range(len(names)))
+    ax_r.set_yticklabels(names)
+    ax_r.invert_yaxis()
+    ax_r.set_xlabel('TWh')
+    ax_r.set_title(f'Composition, {latest_year}',
+                   color=INK['primary'], loc='left')
+    for bar, v in zip(bars, values):
+        pct = v / total * 100
+        ax_r.text(v + max(values) * 0.01, bar.get_y() + bar.get_height() / 2,
+                  f'{v:.1f}  ({pct:.1f}%)', va='center', fontsize=7.5,
+                  color=INK['secondary'])
+    ax_r.set_xlim(0, max(values) * 1.30)
+    sns.despine(ax=ax_r, left=True)
+    ax_r.grid(axis='y', visible=False)
+
+    # No shared legend: the right panel's y-axis already names every source
+    # and colors are consistent across the two panels, so a shared legend
+    # would just duplicate what the right panel already labels.
+
+    fig.suptitle(f'Taiwan electricity production by source',
+                 fontsize=10.5, color=INK['primary'],
+                 x=0.02, y=1.00, ha='left', weight='bold')
+
     savefig(fig, 'taiwan_electricity_production')
 
 
