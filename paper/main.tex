@@ -83,7 +83,7 @@ $[-0.075, -0.001]$: a one percent increase in renewable generation is associated
 with a reduction in power-sector fossil fuel imports of less than one twenty-fifth
 of one percent. This magnitude confirms fractional displacement rather than
 substitution. Decomposing renewables reveals the mechanism: dispatchable sources
-carry an elasticity of $-0.022$ while variable solar and wind carry $-0.005$ and
+carry an elasticity of $-0.037$ while variable solar and wind carry $-0.003$ and
 are statistically indistinguishable from zero. A rolling-window estimate shows the
 elasticity was significantly \emph{positive} in windows ending around 2010--2011
 and turned negative only after approximately 2022. The results imply that
@@ -233,7 +233,11 @@ The mechanism behind this limited substitution lies largely in the intermittency
 of variable renewable energy. \textcite{MARQUES2018257} provide empirical evidence
 from 10 European countries, showing that dispatchable renewables such as
 hydropower exhibit strong substitution effects against fossil fuels, while
-intermittent sources such as wind fail to displace them proportionally. This
+intermittent sources such as wind fail to displace them proportionally. Their
+European sample also finds a substitution effect for solar PV; the present study
+places solar in the variable-source category consistent with its dispatch
+profile in Taiwan's isolated grid, where the cross-border balancing that
+smooths solar output in the European mainland is absent. This
 necessitates flexible backup generation, primarily natural gas, to maintain grid
 stability, thereby perpetuating fossil fuel dependency.
 
@@ -289,7 +293,7 @@ residual measurement limitation in Section~\ref{sec:limitations}.
 
 \textbf{Restricting to power-sector fuels.} The research question concerns
 electricity generation, but total fossil fuel imports are dominated by fuels that
-are not burned for power. Crude oil accounts for 41--55\% of imported fossil energy
+are not burned for power. Crude oil accounts for 38--55\% of imported fossil energy
 across the sample yet is refined largely for transport and petrochemical
 feedstock; coking coal is consumed by the steel industry. Including them injects
 variation unrelated to the power sector, biasing the estimated elasticity toward
@@ -661,7 +665,7 @@ rather than as raw levels. Figure~\ref{fig:cusum} presents the stability plots.
 \subsection{Robustness}
 
 Table~\ref{tab:robustness} collects the elasticity across all specifications.
-\textbf{Every specification returns a negative estimate}, ranging from $-0.005$ to
+\textbf{Every specification returns a negative estimate}, ranging from $-0.003$ to
 $-0.075$. The bootstrap interval excludes zero in M1, M6, M7 and M8, and includes
 it in M2, M3, M4, M5 and M9. The estimate is not sensitive to the seasonal
 specification: replacing eleven monthly dummies with three Fourier pairs, which
@@ -689,22 +693,37 @@ electricity generation, and it vindicates the restriction to power-sector fuels.
 
 \subsection{Decomposing renewables: the intermittency mechanism}
 
-Specification M4 splits renewable generation into dispatchable sources,
-hydropower and biomass, and variable sources, solar and wind. The result is the
-clearest finding in the study:
+Specification M4 splits renewable generation into dispatchable sources
+(hydropower, biomass, waste incineration and geothermal) and variable sources
+(solar and wind). The partition is exhaustive, so that $RE^{disp} + RE^{var}
+\equiv RE$. Figure~\ref{fig:disp-var} shows the two series: dispatchable
+generation is roughly flat over the sample, while variable generation grows
+from near zero to overtake dispatchable around 2020 and reach nearly three
+times its level by 2025. The result is the clearest finding in the study:
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{F8_re_disp_vs_var.png}
+    \caption[Dispatchable versus variable renewables]{Dispatchable
+    (hydropower, biomass, waste and geothermal) versus variable (solar and
+    wind) renewable generation. The line that has grown is the one M4 shows
+    has no measurable displacement effect. Own calculation from
+    \textcite{ESTAT}.}
+    \label{fig:disp-var}
+\end{figure}
 
 \begin{center}
 \begin{tabular}{@{}lrrr@{}}
 \toprule
  & Coefficient & Std. err. & $p$ \\
 \midrule
-Dispatchable renewables ($\ln RE^{disp}$) & $-0.0221$ & 0.0138 & 0.110 \\
-Variable renewables ($\ln RE^{var}$)      & $-0.0047$ & 0.0147 & 0.749 \\
+Dispatchable renewables ($\ln RE^{disp}$) & $-0.0373$ & 0.0235 & 0.112 \\
+Variable renewables ($\ln RE^{var}$)      & $-0.0032$ & 0.0145 & 0.827 \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-Dispatchable renewables display a displacement effect roughly 4.7 times larger
+Dispatchable renewables display a displacement effect roughly 11.7 times larger
 than variable renewables, and the coefficient on solar and wind is
 indistinguishable from zero. Precisely the technologies at the centre of Taiwan's
 transition policy, and the ones that grew fifteen-fold and eight-fold

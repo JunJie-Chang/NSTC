@@ -14,7 +14,7 @@ College Student Research Scholarship, National Science and Technology Council (N
 > Bootstrap 95% CI: **[−0.075, −0.001]**.
 
 That is *fractional displacement*, not substitution — less than one twenty-fifth of one percent. And the
-mechanism is identifiable: **dispatchable** renewables displace imports about **4.7× more strongly** than
+mechanism is identifiable: **dispatchable** renewables displace imports about **11.7× more strongly** than
 **variable** solar and wind, whose effect is statistically indistinguishable from zero.
 
 The puzzle in one picture — renewable generation quadruples after 2016 while power-sector fossil imports
@@ -71,7 +71,7 @@ Balanced monthly panel, **2000-01 to 2026-01 — 313 observations × 30 variable
 |---|---|---|
 | `FFI_power` | Power-sector fossil imports, **TJ** — steam coal + sub-bituminous + LNG | MOEA E-STAT, countries-of-origin series |
 | `FFI_all` | All fossil imports, TJ — adds crude oil and coking coal (robustness only) | as above |
-| `RE` | Renewable generation, MWh — split into `RE_disp` (hydro + biomass) and `RE_var` (solar + wind) | MOEA E-STAT |
+| `RE` | Renewable generation, MWh — split into `RE_disp` (hydro + biomass + waste + geothermal) and `RE_var` (solar + wind) | MOEA E-STAT |
 | `EC` | Electricity consumption, MWh, total and industrial | MOEA E-STAT |
 | `nuc_share` | Nuclear generation ÷ electricity consumption | MOEA E-STAT |
 | `ER` | NTD/USD, monthly average | Central Bank of the Republic of China (Taiwan) |
@@ -173,10 +173,10 @@ inelastic. Consistent in sign with York (2012) and Karlilar Pata & Balcilar (202
 their frameworks predict.
 
 **2 — Intermittency is the mechanism.** This is the paper's strongest contribution. Splitting renewables
-(M4): dispatchable hydro + biomass carry $\beta = -0.0221$; variable solar + wind carry $\beta = -0.0047$
-(p = 0.75). Dispatchable displacement is **4.7×** larger, and variable renewables display essentially none.
-This replicates Marques et al. (2018) and extends it to the island-grid case the literature had not covered —
-the setting where the result should be sharpest, and is.
+(M4): dispatchable hydro + biomass + waste + geothermal carry $\beta = -0.0373$; variable solar + wind carry
+$\beta = -0.0032$ (p = 0.83). Dispatchable displacement is **11.7×** larger, and variable renewables display
+essentially none. This replicates Marques et al. (2018) and extends it to the island-grid case the literature
+had not covered — the setting where the result should be sharpest, and is.
 
 **3 — The displacement effect is recent.** The 96-month rolling window (M10, 218 windows) shows $\eta_{RE}$
 falling from **+0.1896** at its 2010–11 peak — when renewables were essentially rainfall, and expansion ran
@@ -202,7 +202,7 @@ $\eta_{RE}$ are negative.**
 | **M1** | **Main: `FFI_power`, `ln RE`, 2016+, Case III** | **−0.0391*** | 0.061 | **[−0.075, −0.001]** |
 | M2 | `FFI_all` (adds crude oil + coking coal) | −0.0375 | 0.221 | [−0.090, +0.016] |
 | M3 | Full sample from 2000-01 | −0.0422* | 0.075 | [−0.086, +0.003] |
-| M4 | RE split: dispatchable vs. variable | −0.0047 | 0.749 | [−0.030, +0.021] |
+| M4 | RE split: dispatchable vs. variable | −0.0032 | 0.827 | [−0.032, +0.025] |
 | M5 | Drop `nuc_share` (collinearity check) | −0.0228 | 0.374 | [−0.070, +0.023] |
 | M6 | Quarterly frequency (shipment lumpiness) | −0.0739** | 0.016 | [−0.123, −0.027] |
 | M7 | Fourier seasonality (order 3) vs. 11 dummies | −0.0403** | 0.044 | [−0.075, −0.003] |

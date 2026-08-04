@@ -582,6 +582,31 @@ def f7_cusum():
     savefig(fig, 'F7_cusum')
 
 
+def f8_re_disp_vs_var(panel):
+    """Dispatchable vs. variable renewables, the M4 decomposition.
+
+    Two lines, no shading or break marker -- consistent with F1-F7. The message
+    is entirely in the divergence: the line that has grown is the one the paper
+    shows has no measurable displacement effect.
+    """
+    fig, ax = plt.subplots(figsize=(6.4, 3.4))
+    t = panel.index.to_timestamp()
+    sns.lineplot(x=t, y=(panel.re_disp / 1e3).values, ax=ax,
+                 color=SERIES[2], lw=1.2,
+                 label='Dispatchable (hydro + biomass + waste + geothermal)')
+    sns.lineplot(x=t, y=(panel.re_var / 1e3).values, ax=ax,
+                 color=SERIES[3], lw=1.2, label='Variable (solar + wind)')
+    ax.set_ylabel('Generation (GWh per month)')
+    ax.set_xlabel('')
+    ax.set_title('Dispatchable versus variable renewables: '
+                 'the decomposition behind M4', color=INK['primary'], loc='left')
+    ax.set_xlim(t.min(), t.max())
+    ax.set_ylim(0, None)
+    legend(ax, loc='upper left')
+    sns.despine(ax=ax)
+    savefig(fig, 'F8_re_disp_vs_var')
+
+
 def main():
     panel = R.load_panel()
     with open(os.path.join(RES, 'summary.json')) as f:
@@ -604,6 +629,7 @@ def main():
     f5_multipliers(panel, S)
     f6_rolling(S)
     f7_cusum()
+    f8_re_disp_vs_var(panel)
 
     print(f'\n{len(os.listdir(TAB))} tables in {TAB}')
     print(f'{len(os.listdir(FIG))} files in {FIG}')

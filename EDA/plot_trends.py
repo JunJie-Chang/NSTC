@@ -239,7 +239,10 @@ def plot_prices(df):
     # Panel A — three raw benchmark series (each on own scale via z-scores
     # would hide magnitudes; keep in original units and use twin axes sparingly).
     # Simpler: plot as index=100 at 2016-01 so shapes are comparable.
-    base = df.loc['2016-01', ['p_coal', 'p_lng', 'p_oil']]
+    # .loc['2016-01', ...] returns a 1xN DataFrame (partial string slice); div
+    # would then align by row index and blank out everything except that one
+    # month. Extract as a Series so the division broadcasts column-wise.
+    base = df.loc['2016-01-01', ['p_coal', 'p_lng', 'p_oil']]
     idx = df[['p_coal', 'p_lng', 'p_oil']].div(base) * 100
     idx.columns = ['Coal, Newcastle', 'LNG, Japan cif', 'Crude oil, Dubai']
     for c in idx.columns:

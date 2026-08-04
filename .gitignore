@@ -21,6 +21,7 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+.vscode/
 
 # 圖檔：output/figures/F1–F7 為論文與 README 用圖，納入版控
 # eda_overview 為一次性 EDA 診斷圖，不進論文，可由 make_outputs.py 重生

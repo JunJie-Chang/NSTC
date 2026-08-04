@@ -100,6 +100,12 @@ nuc = pd.DataFrame({'ym': to_period(df[cols[0]]),
                     'nuc_mwh': num(df['Nationwide|Nuclear'])}).set_index('ym')
 
 # ---- RE ----
+# Column hierarchy in the source file (verified by identity checks):
+#   Total = Hydro + Geothermal + Solar PV + Wind + Biomass + Waste
+#   Wind  = Onshore + Offshore   (sub-items, not read here)
+#   Biomass = Solid + Biogas     (sub-items, not read here)
+# Waste is a SIBLING of Biomass, not a child. Missing it before this fix
+# excluded ~41% of dispatchable RE from re_disp (see issue #1).
 raw = pd.read_excel(D + 'RE/Renewable Energy Electricity Generation.xlsx', header=None)
 df = raw.iloc[5:].copy()
 df.columns = raw.iloc[4].tolist()
@@ -107,9 +113,11 @@ re_ = pd.DataFrame({
     'ym': to_period(df['Date']),
     're_mwh': num(df['Total']),
     'hydro': num(df['Hydro']),
+    'geothermal': num(df['Geothermal']),
     'solar': num(df['Solar PV']),
     'wind': num(df['Wind']),
     'biomass': num(df['Biomass']),
+    'waste': num(df['Waste']),
 }).set_index('ym')
 
 # ---- EC: two files spliced at 2017-12 / 2018-01 ----
@@ -170,8 +178,13 @@ panel['ffi_all_TJ'] = (panel.steam_t * GJ['steam'] + panel.subbit_t * GJ['subbit
 panel['ffi_pwr_TJ'] = (panel.steam_t * GJ['steam'] + panel.subbit_t * GJ['subbit']
                        + panel.lng_t * GJ['lng']) / 1000.0
 
-panel['re_disp'] = panel.hydro + panel.biomass        # dispatchable renewables
-panel['re_var'] = panel.solar + panel.wind           # variable renewables
+# Dispatchable = weather/policy-insensitive baseload: hydro (climate-driven but
+# reservoir-buffered), biomass (fuel-buffered), waste (municipal incinerators,
+# continuous), geothermal (baseload, ~0.1% share). Variable = solar + wind.
+# With this partition re_disp + re_var == re_mwh exactly.
+panel['re_disp'] = (panel.hydro + panel.biomass
+                    + panel.waste + panel.geothermal)  # dispatchable renewables
+panel['re_var'] = panel.solar + panel.wind             # variable renewables
 panel['nuc_share'] = panel.nuc_mwh / panel.ec_mwh    # ln-safe alternative to ln(NUC)
 
 
@@ -206,7 +219,8 @@ panel['w_lng'] = w_pwr['lng']
 
 order = ['coal_total_t', 'coking_t', 'steam_t', 'subbit_t', 'anthra_t',
          'oil_kbbl', 'lng_t', 'ffi_all_TJ', 'ffi_pwr_TJ',
-         're_mwh', 'hydro', 'solar', 'wind', 'biomass', 're_disp', 're_var',
+         're_mwh', 'hydro', 'geothermal', 'solar', 'wind', 'biomass', 'waste',
+         're_disp', 're_var',
          'ec_mwh', 'ec_ind', 'nuc_mwh', 'nuc_share', 'usd_twd',
          'p_coal', 'p_lng', 'p_oil', 'pf_index', 'pf_index_all', 'w_coal', 'w_lng',
          'dep_pct', 'valshare_pct']
