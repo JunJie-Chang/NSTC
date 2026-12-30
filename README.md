@@ -9,26 +9,27 @@ College Student Research Scholarship, National Science and Technology Council (N
 
 ## The headline
 
-> Over Taiwan's transition period (2016–2026), a **1% increase in renewable generation** is associated with a
-> **0.039% reduction** in power-sector fossil fuel imports.
-> Bootstrap 95% CI: **[−0.075, −0.001]**.
+> Over Taiwan's transition period (2016–2026), one additional MWh of renewable electricity is associated with
+> about **0.49 MWh** less fossil generation, inferred from power-type fuel imports.
+> 95% CI (delta method): **[−1.01, 0.02]** — the data exclude neither no displacement nor full displacement.
 
-That is *fractional displacement*, not substitution — less than one twenty-fifth of one percent. And the
-mechanism is identifiable: **dispatchable** renewables displace imports about **11.7× more strongly** than
-**variable** solar and wind, whose effect is statistically indistinguishable from zero.
+The underlying elasticity is −0.039 (bootstrap 95% CI [−0.080, 0.004]). It looks negligible only against the
+wrong benchmark. Renewable output is small relative to fossil generation, so full one-for-one displacement is
+an elasticity of about **−0.08**, not −1. On the same per-MWh scale, lower consumption (0.55) and more nuclear
+output (0.47) have effects of similar size. With a linear trend the renewable estimate rises to 0.96.
 
-The puzzle in one picture — renewable generation quadruples after 2016 while power-sector fossil imports
-show no downward turn:
+Renewable generation tripled between 2016 and 2025 while power-type fossil imports rose 6.3%. That is not
+evidence against displacement: between those two years annual consumption grew by 27.6 TWh and annual nuclear
+output fell by 28.4 TWh, against a 25.9 TWh rise in annual renewable output.
 
-![Power-sector fossil fuel imports and renewable generation, 2000-2026](output/figures/F2_ffi_re.png)
+![Power-type fossil fuel imports and renewable generation, 2000-2026](output/figures/F2_ffi_re.png)
 
-<sub>**Figure F2.** Deliberately drawn as separate panels on a shared time axis, not as a dual-axis chart. Two
-independent y-scales can be aligned arbitrarily, which manufactures apparent correlation; a paper arguing
-that renewables have *not* displaced fossil fuel should not open with a figure that fabricates the opposite
-impression.</sub>
+<sub>**Figure F2.** Drawn as separate panels on a shared time axis rather than with two y-axes, whose scales can be
+aligned arbitrarily and suggest correlation that is not in the data.</sub>
 
-Taiwan is an unusually clean setting for this question. It is an **isolated island grid** — no
-interconnectors, so no cross-border electricity trade can absorb intermittency (Jacobson, 2021) — and it
+Taiwan is a useful setting for this question. It is an **isolated island grid**, so no cross-border
+electricity trade can absorb intermittency. (Jacobson, 2021, finds that isolated grids can still be kept stable at
+low cost, though interconnection makes it cheaper.) Taiwan also
 simultaneously ran two large policy shocks: a renewable build-out from 2016 and a nuclear phase-out completed
 in May 2025.
 
@@ -38,7 +39,7 @@ in May 2025.
 
 Taiwan imported **95.7%** of its total energy supply in 2024. Reducing that dependence is the stated
 objective of the energy transition, and capacity targets are the policy instrument. But the link from
-*capacity* to *reduced imports* has never been tested for Taiwan.
+*capacity* to *reduced imports* has, to our knowledge, not been tested for Taiwan.
 
 ![Taiwan energy import dependence, 2000-2026](output/figures/F1_dependence.png)
 
@@ -49,15 +50,15 @@ published 95.8%, which cross-validates the series.</sub>
 The international literature does not settle it either. York (2012) finds that alternative energy largely
 adds to rather than displaces fossil fuel. Marques et al. (2018), covering ten European countries, find a
 substitution effect for hydropower and solar PV but not for wind, and stress that flexible, controllable
-capacity is what backs renewables up. Karlilar Pata & Balcilar (2024) report roughly 1.15 units of renewable
-capacity per unit of fossil capacity displaced across the OECD. None of these covers an island grid, which is
+capacity is what backs renewables up. Karlilar Pata & Balcilar (2024) find much stronger displacement in OECD
+countries: 1% more renewable capacity goes with 0.87% less fossil capacity, with weaker effects for solar and wind. None of these covers an island grid, which is
 precisely where intermittency should bite hardest.
 
 There is also a trap worth naming, because the obvious approach falls into it. Taiwan's official
 *"Imported Energy / Energy Supply (%)"* series looks exactly like the dependent variable this paper wants —
 and it correlates with `ln(RE)` at **−0.930**. That number is not a finding. Renewables *are* domestic
-supply, so they sit in the denominator: the correlation is an accounting identity. Regressing that ratio on
-renewable generation produces a large, significant, entirely tautological coefficient. This study therefore
+supply, so they sit in the denominator: the correlation is largely built in. Regressing that ratio on
+renewable generation would partly restate its definition. This study therefore
 measures imports in **physical energy-equivalent terms** and uses the official series only for descriptive
 figures and source cross-validation.
 
@@ -65,11 +66,11 @@ figures and source cross-validation.
 
 ## Data
 
-Balanced monthly panel, **2000-01 to 2026-01 — 313 observations × 30 variables**, no missing months, no NaNs.
+Balanced monthly panel, **2000-01 to 2026-01 — 313 observations × 32 variables**, no missing months, no NaNs.
 
 | Variable | Content | Source |
 |---|---|---|
-| `FFI_power` | Power-sector fossil imports, **TJ** — steam coal + sub-bituminous + LNG | MOEA E-STAT, countries-of-origin series |
+| `FFI_power` | Power-type fossil imports, **TJ** — steam coal + sub-bituminous + LNG | MOEA E-STAT, countries-of-origin series |
 | `FFI_all` | All fossil imports, TJ — adds crude oil and coking coal (robustness only) | as above |
 | `RE` | Renewable generation, MWh — split into `RE_disp` (hydro + biomass + waste + geothermal) and `RE_var` (solar + wind) | MOEA E-STAT |
 | `EC` | Electricity consumption, MWh, total and industrial | MOEA E-STAT |
@@ -87,9 +88,9 @@ the international convention of ~52 GJ/t.
 
 ![Renewable generation mix, 2000-2026](output/figures/F3_re_mix.png)
 
-<sub>**Figure F3.** The composition of `RE` changes completely within the sample: hydro falls from **71%** of
-renewable generation in 2000 to **15%** in 2025, while solar PV and wind rise from nothing to **75%** combined.
-Pre-2010 `ln(RE)` is essentially a rainfall series — dispatchable, climate-driven, policy-irrelevant. Running
+<sub>**Figure F3.** The composition of `RE` changes completely within the sample: hydro falls from **72%** of
+renewable generation in 2000 to **14%** in 2025, while solar PV and wind rise from nothing to **75%** combined.
+Pre-2010 `ln(RE)` is essentially a rainfall series. Running
 one elasticity across 2000–2026 would have `ln(RE)` standing for two different economic mechanisms, which is
 the substantive reason the main sample begins in 2016. Smoothed to a 12-month mean, stated on the axis, because
 the figure carries a slow structural change rather than monthly variation.</sub>
@@ -121,8 +122,8 @@ belongs to prices.</sub>
 
 An **ARDL bounds-testing** framework (Pesaran, Shin & Smith, 2001), estimated as an unrestricted error
 correction model. ARDL is the right tool here because the regressors are a genuine mix of I(0) and I(1):
-`ln(FFI_power)` is I(1) in every sample (the bounds test's one hard prerequisite), while the renewable series
-are trend-stationary over the transition period.
+the renewable series are trend-stationary over the transition period, and `ln(FFI_power)` itself gives mixed
+results (I(1) by the standard ADF test, trend-stationary once monthly means are removed).
 
 $$
 \begin{aligned}
@@ -137,142 +138,125 @@ long-run elasticity recovered as $\eta_{RE} = -\theta_{RE}/\lambda_y$.
 Choices that matter for credibility:
 
 - **Cointegration is confirmed by the three-test protocol** of McNown et al. (2018) — overall $F$, the
-  dependent-variable $t$, and the independent-variable $F$ — which rules out the degenerate cases a single
-  $F$-test cannot detect. Critical values are **simulated at the actual sample length, 100,000 replications**,
-  rather than borrowed from asymptotic tables.
-- **$\eta_{RE}$ is a ratio of estimates and its distribution is skewed**, so inference leads with a
-  **2,000-replication bootstrap CI** and reports the delta-method interval alongside.
+  dependent-variable $t$, and the independent-variable $F$ — with **bootstrap p-values**, because these
+  statistics are not t- or F-distributed. On unrelated random walks the protocol reports cointegration 3.6% of
+  the time (29% with ordinary p-values; `scripts/check_protocol_size.py`). The quarterly model M6 does not pass.
+- **Bootstrap intervals** use 2,000 replications with residuals rescaled for degrees of freedom; without that
+  they would be about 11% too narrow. Delta-method intervals are reported alongside.
 - **Lag orders are AIC-selected within the candidate set that passes Ljung–Box(12)**, so no specification is
   bought at the price of autocorrelated residuals. Maximum lag 2; M1 selects p=2, all q=1 — 25 parameters on
   119 observations.
-- **A structural break at 2022-11** (Chow F = 24.57, p = 2.0×10⁻¹⁰, matching the post-invasion energy shock)
-  is absorbed by a dummy. Zivot–Andrews puts the exchange-rate break at 2022-02 independently.
-- **Monthly import data are lumpy** — shipments, not economics: ACF(1) of Δln is −0.35, and it vanishes under
-  quarterly aggregation (−0.01). Monthly frequency is retained for the observation count, with the quarterly
+- **A break dummy at 2022-11.** The date comes from a search over the transition sample (sup-F = 6.80, bootstrap
+  p = 0.013). Without the dummy the elasticity is −0.058.
+- **Monthly import data are lumpy** — shipments, not economics: ACF(1) of Δln is −0.35, and it shrinks under
+  quarterly aggregation (−0.11). Monthly frequency is retained for the observation count, with the quarterly
   specification (M6) as the check.
 
 ```mermaid
 flowchart LR
     A["data/<br/>E-STAT · Central Bank<br/>World Bank Pink Sheet"] --> B["build_panel.py<br/><i>heat values, Divisia index</i>"]
-    B --> C["panel_monthly_2000_2026.csv<br/><b>313 × 30</b>"]
+    B --> C["panel_monthly_2000_2026.csv<br/><b>313 × 32</b>"]
     C --> D["run_specs.py<br/><i>ardl.py engine</i>"]
     D --> E["output/results/<br/>M1–M10, CUSUM, multipliers"]
     E --> F["make_outputs.py"]
-    F --> G["output/tables/ T1–T7<br/>output/figures/ F1–F8"]
-    G --> H["paper/main.tex<br/><i>no number typed by hand</i>"]
+    F --> G["output/tables/ T1–T10, numbers.tex<br/>output/figures/ F1–F8"]
+    G --> H["paper/main.tex<br/><i>estimates pulled from numbers.tex</i>"]
 ```
 
 ---
 
 ## Findings
 
-**1 — Fractional displacement is confirmed.** $\eta_{RE} \approx -0.039$: statistically supported, economically
-inelastic. Consistent in sign with York (2012) and Karlilar Pata & Balcilar (2024), and squarely in the range
-their frameworks predict.
+**1 — Partial displacement, imprecisely measured.** About half a MWh of fossil generation per MWh of renewables
+in the primary specification, with an interval from roughly zero to one. The estimate is at the low end of the
+sensitivity range (0.46–0.96 across 16 variants), and deterministic terms move it most.
 
-**2 — Intermittency is the mechanism.** This is the paper's strongest contribution. Splitting renewables
-(M4): dispatchable hydro + biomass + waste + geothermal carry $\beta = -0.0373$; variable solar + wind carry
-$\beta = -0.0032$ (p = 0.83). Dispatchable displacement is **11.7×** larger, and variable renewables display
-essentially none. This replicates Marques et al. (2018) and extends it to the island-grid case the literature
-had not covered — the setting where the result should be sharpest, and is.
+| Spec | 1 MWh more of | Coef. | One-for-one coef. | MWh | 95% CI |
+|---|---|---:|---:|---:|---|
+| M1 | Renewables | −0.039 | −0.079 | −0.49 | [−1.01, 0.02] |
+| M1 | Consumption | 0.555 | 1.013 | 0.55 | [0.18, 0.91] |
+| M1 | Nuclear | −0.480 | −1.013 | −0.47 | [−0.79, −0.15] |
+| M8 (trend) | Renewables | −0.075 | −0.079 | −0.96 | [−1.69, −0.22] |
+| M8 (trend) | Consumption | 0.366 | 1.013 | 0.36 | [−0.05, 0.78] |
+| M8 (trend) | Nuclear | −0.508 | −1.013 | −0.50 | [−0.81, −0.19] |
+| M4 (split) | Dispatchable renewables | −0.038 | −0.032 | −1.19 | [−2.40, 0.03] |
+| M4 (split) | Variable renewables | −0.002 | −0.047 | −0.05 | [−0.56, 0.46] |
+| M4 (split) | Consumption | 0.348 | 1.013 | 0.34 | [−0.09, 0.78] |
+| M4 (split) | Nuclear | −0.513 | −1.013 | −0.51 | [−0.84, −0.17] |
 
-**3 — The displacement effect is recent.** The 96-month rolling window (M10, 218 windows) shows $\eta_{RE}$
-falling from **+0.1896** at its 2010–11 peak — when renewables were essentially rainfall, and expansion ran
-*alongside* import growth in pure energy addition — to **−0.0506** at the end of the sample, with the
-confidence band clearing zero only after roughly 2022. This is empirical justification for focusing on the
-transition period, not a data-availability excuse.
+<sub>Change in fossil generation per additional MWh, assuming 8.5 TJ of fuel per GWh (7.5 and 9.5 are in table T8).</sub>
+
+**2 — Dispatchable versus variable: suggestive, not established.** Solar and wind have the smaller point estimate,
+but the difference is not significant at 5%, dispatchable output did not grow over the sample, and a linear trend
+widens the intervals until they exclude little.
+
+| | MWh per MWh | 95% CI | p |
+|---|---:|---|---:|
+| Dispatchable | −1.19 | [−2.40, 0.03] | |
+| Variable | −0.05 | [−0.56, 0.46] | |
+| Difference | −1.14 | [−2.38, 0.11] | 0.073 |
+| Dispatchable, with trend | −1.07 | [−2.44, 0.30] | |
+| Variable, with trend | 0.26 | [−1.45, 1.97] | |
+| Difference, with trend | −1.33 | [−2.93, 0.28] | 0.105 |
+
+**3 — The rolling estimate is negative since 2018, rarely significant.** Of 218 windows, none is significantly
+positive and 16 are significantly negative; the last is not.
 
 ![Rolling 96-month estimate of the long-run renewable elasticity](output/figures/F6_rolling_eta.png)
 
-<sub>**Figure F6.** The sign reversal is the point. An elasticity that is positive in windows ending around 2010
-and negative in windows ending after 2022 is not a stable structural parameter across the full period — it is a
-relationship that came into existence. Note also how the confidence band narrows as renewables grow: the early
-positive estimates rest on a period when there was barely any variation in renewable generation to identify
-from.</sub>
-
 ### Specification matrix
 
-All ten specifications pass the full cointegration and diagnostic battery. **All nine point estimates of
-$\eta_{RE}$ are negative.**
+| Spec | Variation | $\eta_{RE}$ | p | Bootstrap 95% CI |
+|---|---|---:|---:|---|
+| M1 | Main: power-type fuels, 2016+ | −0.0391 | 0.061 | [−0.080, 0.004] |
+| M2 | All fossil fuels | −0.0375 | 0.221 | [−0.096, 0.023] |
+| M3 | Full sample from 2000 | −0.0422 | 0.075 | [−0.088, 0.005] |
+| M4 | Split: variable renewables | −0.0024 | 0.844 | [−0.028, 0.022] |
+| | Split: dispatchable renewables | −0.0380 | 0.055 | [−0.077, 0.001] |
+| M5 | Drop nuclear share | −0.0241 | 0.284 | [−0.068, 0.022] |
+| M6 | Quarterly (not cointegrated) | −0.0598 | 0.099 | [−0.133, 0.024] |
+| M7 | Fourier seasonality | −0.0403 | 0.044 | [−0.079, 0.001] |
+| M8 | Linear trend added | −0.0754 | 0.010 | [−0.134, −0.018] |
+| M9 | Fuel-specific prices | −0.0377 | 0.084 | [−0.081, 0.007] |
 
-| | Variation | $\eta_{RE}$ | p | Bootstrap 95% CI |
-|---|---|---|---|---|
-| **M1** | **Main: `FFI_power`, `ln RE`, 2016+, Case III** | **−0.0391*** | 0.061 | **[−0.075, −0.001]** |
-| M2 | `FFI_all` (adds crude oil + coking coal) | −0.0375 | 0.221 | [−0.090, +0.016] |
-| M3 | Full sample from 2000-01 | −0.0422* | 0.075 | [−0.086, +0.003] |
-| M4 | RE split: dispatchable vs. variable | −0.0032 | 0.827 | [−0.032, +0.025] |
-| M5 | Drop `nuc_share` (collinearity check) | −0.0228 | 0.374 | [−0.070, +0.023] |
-| M6 | Quarterly frequency (shipment lumpiness) | −0.0739** | 0.016 | [−0.123, −0.027] |
-| M7 | Fourier seasonality (order 3) vs. 11 dummies | −0.0403** | 0.044 | [−0.075, −0.003] |
-| M8 | Case V (unrestricted intercept and trend) | −0.0754** | 0.010 | [−0.127, −0.025] |
-| M9 | Fuel-specific prices vs. the Divisia index | −0.0377* | 0.084 | [−0.076, +0.001] |
-| M10 | 96-month rolling window, 218 windows | +0.190 → −0.051 | — | see finding 3 |
-
-Bootstrap intervals exclude zero for M1, M6, M7, M8, M9. They include zero for M2 and M3, for M4 (variable
-renewables — which *is* the finding), and for M5.
+Only the M8 interval excludes zero.
 
 ### Long-run coefficients, M1
 
-$$
-\ln FFI_{power} = -0.039 \ln RE + 0.555 \ln EC - 0.480\, nuc\_share - 0.145 \ln ER + 0.047 \ln PF
-$$
-
-| | β | SE | p | Reading |
-|---|---|---|---|---|
-| `ln RE` | −0.0391* | 0.0209 | 0.061 | **the elasticity of interest** |
-| `ln EC` | +0.5551*** | 0.1888 | 0.003 | inelastic but firmly significant |
-| `nuc_share` | −0.4795*** | 0.1655 | 0.004 | semi-elasticity; sign as expected |
-| `ln ER` | −0.1452 | 0.1232 | 0.239 | depreciation dampens imports, not significant |
-| `ln PF` | +0.0466*** | 0.0116 | <0.001 | tiny magnitude, wrong sign — see below |
+| Regressor | β | SE | p |
+|---|---:|---:|---:|
+| $\ln RE$ | −0.0391 | 0.0209 | 0.061 |
+| $\ln EC$ | 0.5551 | 0.1888 | 0.003 |
+| $NUC^{share}$ | −0.4795 | 0.1655 | 0.004 |
+| $\ln ER$ | −0.1452 | 0.1232 | 0.239 |
+| $\ln PF$ | 0.0466 | 0.0116 | <0.001 |
 
 n = 119 · 25 parameters · adjusted R² = 0.776 · $\lambda_y$ = −1.653
 
 ![Cumulative dynamic multiplier of a renewable generation shock](output/figures/F5_multipliers.png)
 
-<sub>**Figure F5.** The cumulative response to a one-percent renewable generation shock is −0.0378 on impact and
-settles at −0.0391 by month 3. Adjustment is fast, and the convergence value reproduces the long-run
-coefficient from the table above through an entirely separate computation — a check on the estimator, not a
-restatement.</sub>
-
 ### Diagnostics
 
-Every specification clears serial correlation, ARCH, normality, functional form and parameter stability.
-Selected p-values for M1: Ljung–Box(12) 0.139 · ARCH(12) 0.271 · Jarque–Bera 0.898 · Ramsey RESET 0.652 ·
-CUSUM and CUSUMSQ both stable.
+M1 passes Ljung–Box(12) (0.139), ARCH(12) (0.271), Jarque–Bera (0.898), RESET (0.652), CUSUM and CUSUMSQ. M3 fails
+ARCH and CUSUMSQ, and M5 fails CUSUM. The maximum VIF among M1's lagged levels is 3.36.
 
 ![CUSUM and CUSUM-of-squares tests for specification M1](output/figures/F7_cusum.png)
-
-<sub>**Figure F7.** Brown–Durbin–Evans recursive-residual tests. Both statistics stay inside the 5% bands for the
-main specification, so the long-run relationship is not being held together by a single sub-period.</sub>
-
-The anticipated collinearity problem did not materialize: **maximum VIF is 3.38**, despite `ln RE` and
-`nuc_share` correlating at −0.767 (renewable expansion and nuclear retirement ran concurrently in opposite
-directions). Dropping `nuc_share` (M5) attenuates $\eta_{RE}$ from −0.039 toward zero — exactly the direction
-omitted-variable bias predicts — which is the argument for keeping it.
 
 ---
 
 ## Stated limitations
 
-Three results are reported rather than smoothed over, and the paper argues each one:
-
-**The adjustment speed exceeds unity** — $\lambda_y$ = −1.653 for M1, between −1.05 and −1.69 across
-specifications. This is overshooting, not instability: |1 + λ| = 0.653 < 1, so the system still converges,
-oscillating as it does. It is what the shipment-lumpiness evidence predicts, and the quarterly specification
-gives λ = −1.363, so it is not an artefact of monthly frequency.
-
-**The fuel-price coefficient is positive** (+0.047, p < 0.001). Literally, "fuel gets dearer, imports rise."
-Plausibly simultaneity — price and quantity both responding to demand — or long-term contract pricing
-decoupling the spot price from realized procurement cost. The magnitude is small enough not to threaten
-identification of $\eta_{RE}$, but it is stated openly.
-
-**`ln EC` is unstable across specifications** — +0.555*** in M1, around +1.35 in the full sample, insignificant
-in M2. The M2 failure is informative rather than troubling: `FFI_all` contains crude oil and coking coal,
-which have little to do with electricity demand. That is the exclusion argument, arriving as evidence.
-
-Two further constraints, deliberately accepted: **no temperature control** (seasonal dummies capture the
-average summer, not the unusually hot one), and **generation rather than capacity** as the renewable measure,
-which limits direct comparison with the capacity-based literature.
+- **Imports are not fuel burned.** The dependent variable includes stock changes and non-power use of steam coal
+  and LNG. Monthly fuel consumption for power generation (E-STAT) is the priority for further work.
+- **The MWh conversion is an assumption** (8.5 TJ/GWh), evaluated at sample means.
+- **The trend matters.** M1 and M8 give 0.49 and 0.96; renewables trend strongly, so the data cannot settle which
+  is right.
+- **The adjustment speed exceeds unity** ($\lambda_y$ = −1.653): overshooting, but stable (largest autoregressive
+  root 0.45).
+- **The fuel-price coefficient is positive** (+0.047), plausibly simultaneity or long-term contract pricing.
+- **`ln EC` is unstable** across specifications: 0.555 in M1, 0.366 in M8, 1.362 in the full sample.
+- **No temperature control**, and regressors may respond to the same shocks as imports: these are conditional
+  associations, not causal effects.
 
 ---
 
@@ -284,16 +268,17 @@ data/                   Raw sources, unmodified
 scripts/
   build_panel.py        Merge + derive -> panel (heat values and sample window are top-level constants)
   ardl.py               UECM engine; hand-built design matrix, self-validated against statsmodels
-  run_specs.py          Specification matrix M1-M10
+  run_specs.py          Specification matrix M1-M10, sensitivity, break search
+  check_protocol_size.py  Monte Carlo check of the cointegration protocol
   make_outputs.py       LaTeX tables + figures
 output/
-  panel_monthly_2000_2026.csv     313 x 30
+  panel_monthly_2000_2026.csv     313 x 32
   results/                        Unit roots, long/short-run coefficients, CUSUM, multipliers, summary.json
   figures/ F1-F8.png              300 dpi, print-ready
-  tables/  T1-T7.tex              booktabs + threeparttable
+  tables/  T1-T10.tex, numbers.tex  tables and the estimates quoted in the text
 paper/
   main.tex                        Full report; tables \input from ../output/tables/
-  reference.bib                   28 entries, every one cited
+  reference.bib                   29 entries, every one cited
 C802/                   Original NSTC research proposal (folder named after the
                         NSTC C802 application form it contains)
 EDA/                    Exploratory figures produced from the panel
@@ -302,7 +287,7 @@ EDA/                    Exploratory figures produced from the panel
 ### Reproduce
 
 ```bash
-python3 scripts/build_panel.py    # rebuild the panel (313 x 30)
+python3 scripts/build_panel.py    # rebuild the panel (313 x 32)
 python3 scripts/run_specs.py      # estimate M1-M10 -> output/results/
 python3 scripts/make_outputs.py   # tables + figures -> output/{tables,figures}/
 cd paper && latexmk -pdf main.tex
@@ -315,7 +300,7 @@ LaTeX requires `biblatex` + `biber` (APA style).
 
 ## References
 
-Works cited above. The full bibliography — 28 entries, every one cited in the report — is
+Works cited above. The full bibliography — 29 entries, every one cited in the report — is
 [`paper/reference.bib`](paper/reference.bib).
 
 **Substitution and displacement**
@@ -345,6 +330,9 @@ Works cited above. The full bibliography — 28 entries, every one cited in the 
   [doi:10.1111/j.2517-6161.1975.tb01532.x](https://doi.org/10.1111/j.2517-6161.1975.tb01532.x)
 - Diewert, W. E. (1976). Exact and superlative index numbers. *Journal of Econometrics, 4*(2), 115–145.
   [doi:10.1016/0304-4076(76)90009-9](https://doi.org/10.1016/0304-4076(76)90009-9)
+- Edgerton, D., & Wells, C. (1994). Critical values for the CUSUMSQ statistic in medium and large sized samples.
+  *Oxford Bulletin of Economics and Statistics, 56*(3), 355–365.
+  [doi:10.1111/j.1468-0084.1994.mp56003007.x](https://doi.org/10.1111/j.1468-0084.1994.mp56003007.x)
 - Efron, B. (1979). Bootstrap methods: Another look at the jackknife. *The Annals of Statistics, 7*(1), 1–26.
   [doi:10.1214/aos/1176344552](https://doi.org/10.1214/aos/1176344552)
 - Kwiatkowski, D., Phillips, P. C. B., Schmidt, P., & Shin, Y. (1992). Testing the null hypothesis of
