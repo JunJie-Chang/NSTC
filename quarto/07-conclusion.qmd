@@ -8,8 +8,9 @@ correct benchmark, this is not negligible: it corresponds to about
 {{< var m1-lnRE-mwh >}} MWh of fossil generation displaced per MWh of renewable output,
 similar to the estimated effect of an equal increase in nuclear output.
 
-The size of the effect is uncertain. The interval runs from almost no displacement to full
-displacement, and the estimate rises to {{< var m8-lnRE-mwh >}} when a trend is included. Fuel
+The evidence for an effect is on the margin of significance and its size is uncertain. The interval
+runs from no displacement to full displacement, so the study cannot say whether displacement is
+partial or complete, and the estimate rises to {{< var m8-lnRE-mwh >}} when a trend is included. Fuel
 actually burned for power gives a similar {{< var b1-lnRE-mwh >}} MWh ({{< var b1-lnRE-mwh-ci >}}). Both
 models, however, find a weaker response to consumption than an isolated grid should show,
 and correcting for that could change the renewable estimate substantially. Solar and wind appear to

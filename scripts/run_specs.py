@@ -20,6 +20,7 @@ for _v in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS'):
 
 import numpy as np
 import pandas as pd
+from scipy import stats
 import statsmodels.api as sm
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -158,7 +159,7 @@ def make_vars(panel, spec, brk=BREAK):
     return y, X, fixed
 
 
-def displacement(fit, panel, start, freq, dv='ffi_pwr_TJ'):
+def displacement(fit, panel, start, freq, dv='ffi_pwr_TJ', boot=True):
     """Convert long-run coefficients to fossil MWh displaced per MWh.
 
     An elasticity depends on the size of the regressor. One-for-one displacement
@@ -166,8 +167,10 @@ def displacement(fit, panel, start, freq, dv='ffi_pwr_TJ'):
     -h*S/F (h = heat rate, F = mean fossil imports), not -1, so elasticities of
     sources of different size cannot be compared directly. The ratio is
     evaluated at sample means; for the nuclear share the derivative is
-    d ln F / d(NUC/EC), so S is mean consumption.
+    d ln F / d(NUC/EC), so S is mean consumption. Intervals are bootstrap
+    percentiles, as for the elasticities, or NaN with ``boot=False``.
     """
+    bc = ardl.bootstrap_long_run_all(fit, nboot=NBOOT, seed=SEED) if boot else None
     p = to_quarterly(panel) if freq == 'Q' else panel
     p = p.loc[start:]
     F = p[dv].mean()
@@ -182,8 +185,35 @@ def displacement(fit, panel, start, freq, dv='ffi_pwr_TJ'):
             unit = h * gen.mean() / 1e3 / F      # elasticity equal to one-for-one
             out[f'{c}@{h}'] = {'one_for_one': float(unit),
                                'ratio': float(r.beta / unit),
-                               'lo': float(r.ci_lo / unit), 'hi': float(r.ci_hi / unit)}
+                               'lo': float(bc.lo[c] / unit) if boot else np.nan,
+                               'hi': float(bc.hi[c] / unit) if boot else np.nan}
     return out
+
+
+def wald_tests(fit, disp):
+    """Delta-method Wald tests on the per-MWh responses, all in absolute size.
+
+    On an isolated grid each response should be one. The tests ask whether
+    renewables displace fully, whether the three responses are equal (as under
+    a common attenuation), and whether all three are one.
+    """
+    names = ['lnRE', 'lnEC', 'nucsh']
+    unit = np.array([(1 if c == 'lnEC' else -1) * disp[f'{c}@{HEAT_RATE}']['one_for_one']
+                     for c in names])
+    cols = [f'{fit.y_name}.L1'] + [f'{c}.L1' for c in names]
+    th = fit.ols.params[cols].values
+    r = -th[1:] / th[0] / unit
+    J = np.column_stack([th[1:] / th[0] ** 2 / unit, np.diag(-1 / th[0] / unit)])
+    C = J @ fit.ols.cov_params().loc[cols, cols].values @ J.T
+
+    def p(A, c):
+        A = np.atleast_2d(A)
+        d = A @ r - c
+        return float(stats.chi2.sf(d @ np.linalg.solve(A @ C @ A.T, d), len(d)))
+    return {'size': dict(zip(names, map(float, r))),
+            'p_re_full': p([1, 0, 0], 1.0),
+            'p_equal': p([[1, -1, 0], [0, 1, -1]], 0.0),
+            'p_all_one': p(np.eye(3), 1.0)}
 
 
 def split_lag_range(cands, panel, start, dv, width=2.0):
@@ -195,7 +225,7 @@ def split_lag_range(cands, panel, start, dv, width=2.0):
     best = cands[0]['aic']
     rows = []
     for c in (c for c in cands if c['aic'] - best < width):
-        d = displacement(c['fit'], panel, start, 'M', dv)
+        d = displacement(c['fit'], panel, start, 'M', dv, boot=False)
         a, b = d[f'lnRE_disp@{HEAT_RATE}'], d[f'lnRE_var@{HEAT_RATE}']
         m = ardl.coef_difference(c['fit'], 'lnRE_disp', 'lnRE_var',
                                  1 / a['one_for_one'], 1 / b['one_for_one'])
@@ -276,10 +306,12 @@ def run_one(name, spec, panel):
     if spec['dv'] in ('ffi_pwr_TJ', 'fuel_pwr_TJ'):
         summary['displacement'] = displacement(fit, panel, spec['start'], spec['freq'],
                                                spec['dv'])
+        if {'lnRE', 'lnEC', 'nucsh'} <= set(spec['regs']):
+            summary['wald'] = wald_tests(fit, summary['displacement'])
     if re_var == 'lnRE_var':
         t = panel.loc[spec['start']:]
         bd = ardl.bootstrap_long_run(fit, 'lnRE_disp', nboot=NBOOT, seed=SEED)
-        one = displacement(fit, panel, spec['start'], spec['freq'], spec['dv'])
+        one = summary['displacement']
         summary['split'] = {
             'disp_ci_boot': [bd['lo'], bd['hi']],
             'diff_elasticity': ardl.coef_difference(fit, 'lnRE_disp', 'lnRE_var'),
@@ -416,9 +448,10 @@ def run_consumption_checks(panel):
 
         def add(case, f, ec, p_r=np.nan):
             r = f.lr.loc['lnRE']
+            bc = ardl.bootstrap_long_run_all(f, nboot=NBOOT, seed=SEED).loc['lnRE']
             rows.append({'spec': name, 'case': case, 'beta': r.beta, 'p': r.p,
-                         'ratio': r.beta / one['lnRE'], 'ratio_lo': r.ci_lo / one['lnRE'],
-                         'ratio_hi': r.ci_hi / one['lnRE'], 'ec_ratio': ec, 'p_restriction': p_r})
+                         'ratio': r.beta / one['lnRE'], 'ratio_lo': bc.lo / one['lnRE'],
+                         'ratio_hi': bc.hi / one['lnRE'], 'ec_ratio': ec, 'p_restriction': p_r})
         add('unrestricted', fit, fit.lr.loc['lnEC', 'beta'] / one['lnEC'])
 
         # beta_EC = e: the lagged level of y becomes (y - e lnEC), same dynamics
@@ -443,8 +476,7 @@ def run_consumption_checks(panel):
             r = fw.lr.loc['lnRE']
             wins.append({'spec': name, 'window': label, 'nobs': fw.nobs,
                          'ec_ratio': fw.lr.loc['lnEC', 'beta'] / one['lnEC'],
-                         'ratio': r.beta / one['lnRE'], 'ratio_lo': r.ci_lo / one['lnRE'],
-                         'ratio_hi': r.ci_hi / one['lnRE'], 'p': r.p})
+                         'ratio': r.beta / one['lnRE'], 'p': r.p})
     pd.DataFrame(wins).to_csv(os.path.join(RES, 'consumption_windows.csv'), index=False)
     out = pd.DataFrame(rows)
     out.to_csv(os.path.join(RES, 'consumption_checks.csv'), index=False)

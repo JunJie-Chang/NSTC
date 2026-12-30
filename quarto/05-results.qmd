@@ -53,8 +53,8 @@ described as being on the margin of significance.
 @tbl-displacement converts the coefficients to MWh. The one-for-one
 benchmark for renewables is −{{< var m1-lnRE-one >}}, so the estimate corresponds to
 {{< var m1-lnRE-mwh >}} MWh of fossil generation displaced per MWh of renewable output,
-with a 95% interval of {{< var m1-lnRE-mwh-ci >}}. The point estimate is somewhat more than half of
-full displacement. Full displacement lies inside the interval, and zero lies at its edge. With a linear trend (M8)
+with a bootstrap 95% interval of {{< var m1-lnRE-mwh-ci >}}. Per-MWh intervals are bootstrap intervals
+throughout, as for the elasticity. Both full displacement and zero lie inside this one. With a linear trend (M8)
 the ratio is {{< var m8-lnRE-mwh >}}, with an interval of {{< var m8-lnRE-mwh-ci >}} that excludes
 zero. Renewable generation is itself strongly trending over this period, so the two
 specifications identify the effect from different variation, and the choice between
@@ -66,15 +66,30 @@ them moves the estimate by more than one standard error.
 Fossil generation displaced per MWh, at 7.75 TJ/GWh
 :::
 
+::: {#tbl-wald}
+{{< include _tables/_wald.md >}}
+
+Tests on the per-MWh responses, in absolute size: renewables (RE), consumption (EC) and nuclear
+:::
+
 On the same scale, one MWh of additional consumption raises fossil generation by
 {{< var m1-lnEC-mwh >}} MWh and one MWh of nuclear output lowers it by {{< var m1-nucsh-mwh >}}
 MWh. The three point estimates are similar in size. The much larger elasticity of
 consumption ({{< var m1-lnEC >}} against {{< var m1-eta >}}) reflects the fact that consumption is
 about thirteen times larger than renewable generation, not a stronger response per
 unit. All three point estimates are below one, even for consumption and nuclear
-output, where a value near one would be expected on an isolated grid. This
-suggests that the estimates are attenuated generally, a point taken up in
-@sec-fuel. The exchange rate coefficient is insignificant.
+output, where a value near one would be expected on an isolated grid.
+
+@tbl-wald tests what can be said about these sizes. Full displacement is not rejected
+in M1 (*p* {{< var m1-wald-full >}}) or M8 (*p* {{< var m8-wald-full >}}). Of the four models only B1, which uses
+fuel burned (@sec-fuel), rejects it (*p* {{< var b1-wald-full >}}), but its response to
+consumption is itself implausible. That all three responses equal one is rejected in every model, so
+at least one of them is estimated too low. Equality of the three is not rejected in M1
+(*p* {{< var m1-wald-equal >}}). The {{< var m1-lnRE-mwh >}} for renewables may therefore reflect an attenuation
+that affects all three coefficients rather than incomplete displacement. This is a possibility, not a
+finding: the test has little power, since it does not reject equality in B1 either, where the
+estimates range from {{< var b1-lnEC-mwh >}} to {{< var b1-nucsh-mwh >}}, and in M8 the renewable estimate is about
+one while the other two stay well below it. The exchange rate coefficient is insignificant.
 
 The error correction coefficient is $\lambda_1$ = {{< var m1-lam >}}. Its absolute value
 exceeds unity, which is addressed in @sec-caution.

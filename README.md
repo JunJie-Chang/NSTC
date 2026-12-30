@@ -11,7 +11,7 @@ College Student Research Scholarship, National Science and Technology Council (N
 
 > Over Taiwan's transition period (2016–2026), one additional MWh of renewable electricity is associated with
 > about **0.57 MWh** less fossil generation, inferred from power-type fuel imports.
-> 95% CI (delta method): **[−1.13, −0.01]** — consistent with anything from almost no displacement to full displacement.
+> Bootstrap 95% CI: **[−1.13, 0.02]** — consistent with anything from no displacement to full displacement.
 
 The underlying elasticity is −0.042. Its bootstrap 95% CI, [−0.084, 0.001], just includes zero, while the
 delta-method interval just excludes it, so the evidence against zero is borderline. The elasticity looks negligible only against the
@@ -19,9 +19,10 @@ wrong benchmark. Renewable output is small relative to fossil generation, so ful
 an elasticity of about **−0.07**, not −1. On the same per-MWh scale, lower consumption (0.55) and more nuclear
 output (0.47) have effects of similar size. With a linear trend the renewable estimate rises to 1.03.
 
-Using **fuel actually burned by power companies** instead of fuel imported gives **0.49 MWh [−0.93, −0.04]**.
+Using **fuel actually burned by power companies** instead of fuel imported gives **0.49 MWh [−0.98, −0.04]**.
 However, that model implies that one more MWh of consumption raises fossil generation by only 0.19 MWh, which is
-implausible on an island grid. The sign of the renewable effect is therefore better supported than its size.
+implausible on an island grid. The renewable estimate may be too low as well. The data cannot
+tell partial from full displacement.
 
 Renewable generation tripled between 2016 and 2025 while power-type fossil imports rose 5.0%. That is not
 evidence against displacement: between those two years annual consumption grew by 27.6 TWh and annual nuclear
@@ -165,7 +166,7 @@ flowchart LR
     C --> D["run_specs.py<br/><i>ardl.py engine</i>"]
     D --> E["output/results/<br/>M1–M10, CUSUM, multipliers"]
     E --> F["make_outputs.py"]
-    F --> G["output/tables/ T1–T13, numbers.tex<br/>output/figures/ F1–F8"]
+    F --> G["output/tables/ T1–T14, numbers.tex<br/>output/figures/ F1–F8"]
     G --> H["paper/main.tex<br/><i>estimates pulled from numbers.tex</i>"]
 ```
 
@@ -173,44 +174,57 @@ flowchart LR
 
 ## Findings
 
-**1 — Partial displacement, imprecisely measured.** A little over half a MWh of fossil generation per MWh of renewables
+**1 — Displacement, but partial or full cannot be told apart.** A little over half a MWh of fossil generation per MWh of renewables
 in the primary specification, with an interval from roughly zero to just above one. The estimate is at the low end of the
 sensitivity range (0.52–1.03 across 16 variants), and deterministic terms move it most.
 
 | Spec | 1 MWh more of | Coef. | One-for-one coef. | MWh | 95% CI |
 |---|---|---:|---:|---:|---|
-| M1 | Renewables | −0.042 | −0.074 | −0.57 | [−1.13, −0.01] |
-| M1 | Consumption | 0.523 | 0.954 | 0.55 | [0.15, 0.95] |
-| M1 | Nuclear | −0.451 | −0.954 | −0.47 | [−0.82, −0.12] |
-| M8 (trend) | Renewables | −0.077 | −0.074 | −1.03 | [−1.83, −0.23] |
-| M8 (trend) | Consumption | 0.345 | 0.954 | 0.36 | [−0.09, 0.82] |
-| M8 (trend) | Nuclear | −0.478 | −0.954 | −0.50 | [−0.84, −0.16] |
-| M4 (split) | Dispatchable renewables | −0.039 | −0.030 | −1.29 | [−2.62, 0.04] |
-| M4 (split) | Variable renewables | −0.004 | −0.044 | −0.09 | [−0.65, 0.47] |
-| M4 (split) | Consumption | 0.320 | 0.954 | 0.34 | [−0.14, 0.81] |
-| M4 (split) | Nuclear | −0.482 | −0.954 | −0.50 | [−0.87, −0.14] |
+| M1 | Renewables | −0.042 | −0.074 | −0.57 | [−1.13, 0.02] |
+| M1 | Consumption | 0.523 | 0.954 | 0.55 | [0.14, 0.94] |
+| M1 | Nuclear | −0.451 | −0.954 | −0.47 | [−0.84, −0.13] |
+| M8 (trend) | Renewables | −0.077 | −0.074 | −1.03 | [−1.83, −0.24] |
+| M8 (trend) | Consumption | 0.345 | 0.954 | 0.36 | [−0.11, 0.82] |
+| M8 (trend) | Nuclear | −0.478 | −0.954 | −0.50 | [−0.88, −0.17] |
+| M4 (split) | Dispatchable renewables | −0.039 | −0.030 | −1.29 | [−2.63, 0.05] |
+| M4 (split) | Variable renewables | −0.004 | −0.044 | −0.09 | [−0.68, 0.48] |
+| M4 (split) | Consumption | 0.320 | 0.954 | 0.34 | [−0.15, 0.81] |
+| M4 (split) | Nuclear | −0.482 | −0.954 | −0.50 | [−0.91, −0.13] |
 
 <sub>Change in fossil generation per additional MWh, at the observed average heat rate of 7.75 TJ of fuel per GWh. If renewables displaced only
 gas (6.83) or only coal (8.83), M1 would be 0.65 or 0.50; see table T8.</sub>
+
+Responses in absolute size, with p-values for three hypotheses (RE = renewables, EC = consumption):
+
+| Specification | RE | EC | Nuclear | p: RE = 1 | p: all equal | p: all = 1 |
+|---|---:|---:|---:|---:|---:|---:|
+| Fuel imported (M1) | 0.57 | 0.55 | 0.47 | 0.135 | 0.945 | 0.003 |
+| Fuel imported, trend (M8) | 1.03 | 0.36 | 0.50 | 0.937 | 0.365 | <0.001 |
+| Fuel burned (B1) | 0.49 | 0.19 | 0.54 | 0.024 | 0.167 | <0.001 |
+| Fuel burned, trend (B8) | 0.64 | 0.10 | 0.55 | 0.260 | 0.214 | <0.001 |
+
+Only B1 rejects full displacement, and its consumption response is itself implausible. In M1 all three responses are
+similar and well below one, so 0.57 may reflect a general attenuation rather than incomplete displacement. That is a
+possibility, not a finding: the equality test has little power.
 
 **1b — Fuel burned instead of fuel imported.** Imports exceed the fuel burned by power companies by about half, so
 the main models were re-run on monthly fuel consumption (E-STAT, `scripts/fetch_fuel.py`).
 
 | Dependent variable | 1 MWh more of | Coef. | p | MWh | 95% CI |
 |---|---|---:|---:|---:|---|
-| Fuel imported (M1) | Renewables | −0.042 | 0.048 | −0.57 | [−1.13, −0.01] |
-| Fuel imported (M1) | Consumption | 0.523 | 0.007 | 0.55 | [0.15, 0.95] |
-| Fuel imported (M1) | Nuclear | −0.451 | 0.008 | −0.47 | [−0.82, −0.12] |
-| Fuel burned (B1) | Renewables | −0.053 | 0.033 | −0.49 | [−0.93, −0.04] |
-| Fuel burned (B1) | Consumption | 0.269 | 0.288 | 0.19 | [−0.16, 0.54] |
-| Fuel burned (B1) | Nuclear | −0.761 | <0.001 | −0.54 | [−0.82, −0.26] |
-| Fuel burned, with trend (B8) | Renewables | −0.070 | 0.045 | −0.64 | [−1.27, −0.01] |
-| Fuel burned, with trend (B8) | Consumption | 0.147 | 0.632 | 0.10 | [−0.32, 0.53] |
-| Fuel burned, with trend (B8) | Nuclear | −0.767 | <0.001 | −0.55 | [−0.82, −0.27] |
-| Fuel burned, split (B4) | Dispatchable renewables | −0.049 | 0.020 | −1.11 | [−2.05, −0.18] |
-| Fuel burned, split (B4) | Variable renewables | 0.002 | 0.901 | 0.03 | [−0.37, 0.42] |
-| Fuel burned, split (B4) | Consumption | −0.209 | 0.404 | −0.15 | [−0.50, 0.20] |
-| Fuel burned, split (B4) | Nuclear | −0.795 | <0.001 | −0.56 | [−0.83, −0.30] |
+| Fuel imported (M1) | Renewables | −0.042 | 0.048 | −0.57 | [−1.13, 0.02] |
+| Fuel imported (M1) | Consumption | 0.523 | 0.007 | 0.55 | [0.14, 0.94] |
+| Fuel imported (M1) | Nuclear | −0.451 | 0.008 | −0.47 | [−0.84, −0.13] |
+| Fuel burned (B1) | Renewables | −0.053 | 0.033 | −0.49 | [−0.98, −0.04] |
+| Fuel burned (B1) | Consumption | 0.269 | 0.288 | 0.19 | [−0.15, 0.55] |
+| Fuel burned (B1) | Nuclear | −0.761 | <0.001 | −0.54 | [−0.84, −0.25] |
+| Fuel burned, with trend (B8) | Renewables | −0.070 | 0.045 | −0.64 | [−1.29, 0.01] |
+| Fuel burned, with trend (B8) | Consumption | 0.147 | 0.632 | 0.10 | [−0.32, 0.57] |
+| Fuel burned, with trend (B8) | Nuclear | −0.767 | <0.001 | −0.55 | [−0.83, −0.25] |
+| Fuel burned, split (B4) | Dispatchable renewables | −0.049 | 0.020 | −1.11 | [−2.16, −0.19] |
+| Fuel burned, split (B4) | Variable renewables | 0.002 | 0.901 | 0.03 | [−0.38, 0.41] |
+| Fuel burned, split (B4) | Consumption | −0.209 | 0.404 | −0.15 | [−0.51, 0.20] |
+| Fuel burned, split (B4) | Nuclear | −0.795 | <0.001 | −0.56 | [−0.84, −0.29] |
 
 The renewable estimate is similar, but with a trend (B8) its bootstrap interval just includes zero. Adding oil products
 raises it to 0.95, while oil plants were being retired.
@@ -222,14 +236,14 @@ restriction in every specification.
 
 | Dependent variable | Treatment of consumption | Consumption MWh | Renewables MWh | 95% CI |
 |---|---|---:|---:|---|
-| M1 | Unrestricted | 0.55 | −0.57 | [−1.13, −0.01] |
-| M1 | Consumption one-for-one | 1.00 | −0.90 | [−1.41, −0.40] |
-| M8 | Unrestricted | 0.36 | −1.03 | [−1.83, −0.23] |
-| M8 | Consumption one-for-one | 1.00 | −0.91 | [−1.79, −0.04] |
-| B1 | Unrestricted | 0.19 | −0.49 | [−0.93, −0.04] |
-| B1 | Consumption one-for-one | 1.00 | −1.09 | [−1.63, −0.55] |
-| B8 | Unrestricted | 0.10 | −0.64 | [−1.27, −0.01] |
-| B8 | Consumption one-for-one | 1.00 | −0.49 | [−1.38, 0.40] |
+| M1 | Unrestricted | 0.55 | −0.57 | [−1.13, 0.02] |
+| M1 | Consumption one-for-one | 1.00 | −0.90 | [−1.40, −0.39] |
+| M8 | Unrestricted | 0.36 | −1.03 | [−1.83, −0.24] |
+| M8 | Consumption one-for-one | 1.00 | −0.91 | [−1.76, −0.01] |
+| B1 | Unrestricted | 0.19 | −0.49 | [−0.98, −0.04] |
+| B1 | Consumption one-for-one | 1.00 | −1.09 | [−1.65, −0.52] |
+| B8 | Unrestricted | 0.10 | −0.64 | [−1.29, 0.01] |
+| B8 | Consumption one-for-one | 1.00 | −0.49 | [−1.40, 0.45] |
 
 Taipower reads most small customers' meters every two months, so use is recorded up to three months late. Averaging
 consumption forward raises the response steadily for imports, but for fuel burned it jumps between 0.16 and 0.48 with no
@@ -251,11 +265,11 @@ with a trend the models imply that solar and wind *raise* fossil generation, whi
 
 | | MWh per MWh | 95% CI | p |
 |---|---:|---|---:|
-| Dispatchable | −1.29 | [−2.62, 0.04] | |
-| Variable | −0.09 | [−0.65, 0.47] | |
+| Dispatchable | −1.29 | [−2.63, 0.05] | |
+| Variable | −0.09 | [−0.68, 0.48] | |
 | Difference | −1.20 | [−2.57, 0.16] | 0.085 |
-| Dispatchable, with trend | −1.14 | [−2.61, 0.34] | |
-| Variable, with trend | 1.01 | [−1.01, 3.03] | |
+| Dispatchable, with trend | −1.14 | [−2.59, 0.38] | |
+| Variable, with trend | 1.01 | [−0.92, 3.15] | |
 | Difference, with trend | −2.15 | [−4.08, −0.21] | 0.030 |
 
 Across all lag orders within 2 AIC points of the best:
@@ -350,7 +364,7 @@ output/
   panel_monthly_2000_2026.csv     313 x 36
   results/                        Unit roots, long/short-run coefficients, CUSUM, multipliers, summary.json
   figures/ F1-F8.png              300 dpi, print-ready
-  tables/  T1-T13.tex, numbers.tex  tables and the estimates quoted in the text
+  tables/  T1-T14.tex, numbers.tex  tables and the estimates quoted in the text
 paper/
   main.tex                        Full report; tables \input from ../output/tables/
   reference.bib                   30 entries, every one cited

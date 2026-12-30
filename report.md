@@ -11,7 +11,7 @@
 
 資料階段已完成：**平衡月頻面板，2000-01 ～ 2026-01，313 筆，36 個變數，無缺月、無 NaN**（含 World Bank Pink Sheet 燃料價格、Divisia 價格指數、能源署官方熱值表）。
 
-估計階段已完成（M1–M10）。**主要結果 η_RE = −0.042**（bootstrap 95% CI [−0.084, 0.001]，勉強包含 0；delta 區間則勉強不含 0）。一比一替代對應的彈性約為 −0.07，因此約等於每 MWh 再生能源替代 **0.57 MWh** 火力發電，95% CI 為 [−1.13, −0.01]；加入趨勢項後為 1.03。用電係數偏低，所以方向比大小可靠。詳見 §7。
+估計階段已完成（M1–M10）。**主要結果 η_RE = −0.042**（bootstrap 95% CI [−0.084, 0.001]，勉強包含 0；delta 區間則勉強不含 0）。一比一替代對應的彈性約為 −0.07，因此約等於每 MWh 再生能源替代 **0.57 MWh** 火力發電，bootstrap 95% CI 為 [−1.13, 0.02]；加入趨勢項後為 1.03。估計方向為替代，但處於顯著邊緣，也**無法區分部分替代與完全替代**。詳見 §7。
 
 **2026-12-30 更新**：修正估計錯誤並改寫結論，修改清單見 §7.7。
 
@@ -394,7 +394,7 @@ ADF（H₀: 有單根，level 含常數與趨勢、diff 含常數）／KPSS（H�
 | `output/panel_monthly_2000_2026.csv` | 平衡月頻面板，**313 × 36**，含價格與衍生變數 |
 | `output/eda_overview.png` | 6 張診斷圖（FFI 序列、RE 組成、NUC 零值、EC 接續、季節輪廓、匯率覆蓋） |
 | `output/results/` | 單位根表、M1–M9 與 B1／B4／B8 長短期係數／CUSUM／動態乘數、M10 滾動估計、敏感度、用電檢查、`summary.json` |
-| `output/tables/T1`–`T13.tex`、`numbers.tex` | 論文用 LaTeX 表格與內文數字 |
+| `output/tables/T1`–`T14.tex`、`numbers.tex` | 論文用 LaTeX 表格與內文數字 |
 | `output/figures/F1`–`F8.png` | 論文用圖檔（PNG, 300 dpi），seaborn ＋ 經驗證的類別配色（見 §7.9） |
 | `scripts/build_panel.py` | 資料整併（改熱值或樣本期只需改頂端常數） |
 | `scripts/ardl.py` | UECM 估計引擎（自建設計矩陣，附對 statsmodels 的自我驗證） |
@@ -505,16 +505,31 @@ ADF（H₀: 有單根，level 含常數與趨勢、diff 含常數）／KPSS（H�
 
 | Spec | 1 MWh more of | Coef. | One-for-one coef. | MWh | 95% CI |
 |---|---|---:|---:|---:|---|
-| M1 | Renewables | −0.042 | −0.074 | −0.57 | [−1.13, −0.01] |
-| M1 | Consumption | 0.523 | 0.954 | 0.55 | [0.15, 0.95] |
-| M1 | Nuclear | −0.451 | −0.954 | −0.47 | [−0.82, −0.12] |
-| M8 (trend) | Renewables | −0.077 | −0.074 | −1.03 | [−1.83, −0.23] |
-| M8 (trend) | Consumption | 0.345 | 0.954 | 0.36 | [−0.09, 0.82] |
-| M8 (trend) | Nuclear | −0.478 | −0.954 | −0.50 | [−0.84, −0.16] |
-| M4 (split) | Dispatchable renewables | −0.039 | −0.030 | −1.29 | [−2.62, 0.04] |
-| M4 (split) | Variable renewables | −0.004 | −0.044 | −0.09 | [−0.65, 0.47] |
-| M4 (split) | Consumption | 0.320 | 0.954 | 0.34 | [−0.14, 0.81] |
-| M4 (split) | Nuclear | −0.482 | −0.954 | −0.50 | [−0.87, −0.14] |
+| M1 | Renewables | −0.042 | −0.074 | −0.57 | [−1.13, 0.02] |
+| M1 | Consumption | 0.523 | 0.954 | 0.55 | [0.14, 0.94] |
+| M1 | Nuclear | −0.451 | −0.954 | −0.47 | [−0.84, −0.13] |
+| M8 (trend) | Renewables | −0.077 | −0.074 | −1.03 | [−1.83, −0.24] |
+| M8 (trend) | Consumption | 0.345 | 0.954 | 0.36 | [−0.11, 0.82] |
+| M8 (trend) | Nuclear | −0.478 | −0.954 | −0.50 | [−0.88, −0.17] |
+| M4 (split) | Dispatchable renewables | −0.039 | −0.030 | −1.29 | [−2.63, 0.05] |
+| M4 (split) | Variable renewables | −0.004 | −0.044 | −0.09 | [−0.68, 0.48] |
+| M4 (split) | Consumption | 0.320 | 0.954 | 0.34 | [−0.15, 0.81] |
+| M4 (split) | Nuclear | −0.482 | −0.954 | −0.50 | [−0.91, −0.13] |
+
+本節與 T9、T11、T12 的每 MWh 區間一律為 bootstrap 區間（2,000 次），與彈性一致；p 值仍為 delta method。
+
+**能否區分部分與完全替代？**（三個係數取絕對值，Wald 檢定，見 T14）
+
+| Specification | RE | EC | Nuclear | p: RE = 1 | p: all equal | p: all = 1 |
+|---|---:|---:|---:|---:|---:|---:|
+| Fuel imported (M1) | 0.57 | 0.55 | 0.47 | 0.135 | 0.945 | 0.003 |
+| Fuel imported, trend (M8) | 1.03 | 0.36 | 0.50 | 0.937 | 0.365 | <0.001 |
+| Fuel burned (B1) | 0.49 | 0.19 | 0.54 | 0.024 | 0.167 | <0.001 |
+| Fuel burned, trend (B8) | 0.64 | 0.10 | 0.55 | 0.260 | 0.214 | <0.001 |
+
+- M1 不拒絕完全替代（p = 0.135）。只有 B1 拒絕，但 B1 的用電係數本身不合理。
+- 四個模型都拒絕「三者皆為 1」，所以至少有一個係數偏低。
+- M1 三者大小相近，0.57 可能反映係數普遍偏低，而非只替代一半。這只是可能：檢定力很弱（B1 的 0.19 與 0.54 也拒絕不了相等），且 M8 的再生能源係數約為 1，另外兩個仍偏低。
 
 ### 7.3a 以發電燃料耗用取代進口量
 
@@ -522,22 +537,22 @@ ADF（H₀: 有單根，level 含常數與趨勢、diff 含常數）／KPSS（H�
 
 | Dependent variable | 1 MWh more of | Coef. | p | MWh | 95% CI |
 |---|---|---:|---:|---:|---|
-| Fuel imported (M1) | Renewables | −0.042 | 0.048 | −0.57 | [−1.13, −0.01] |
-| Fuel imported (M1) | Consumption | 0.523 | 0.007 | 0.55 | [0.15, 0.95] |
-| Fuel imported (M1) | Nuclear | −0.451 | 0.008 | −0.47 | [−0.82, −0.12] |
-| Fuel burned (B1) | Renewables | −0.053 | 0.033 | −0.49 | [−0.93, −0.04] |
-| Fuel burned (B1) | Consumption | 0.269 | 0.288 | 0.19 | [−0.16, 0.54] |
-| Fuel burned (B1) | Nuclear | −0.761 | <0.001 | −0.54 | [−0.82, −0.26] |
-| Fuel burned, with trend (B8) | Renewables | −0.070 | 0.045 | −0.64 | [−1.27, −0.01] |
-| Fuel burned, with trend (B8) | Consumption | 0.147 | 0.632 | 0.10 | [−0.32, 0.53] |
-| Fuel burned, with trend (B8) | Nuclear | −0.767 | <0.001 | −0.55 | [−0.82, −0.27] |
-| Fuel burned, split (B4) | Dispatchable renewables | −0.049 | 0.020 | −1.11 | [−2.05, −0.18] |
-| Fuel burned, split (B4) | Variable renewables | 0.002 | 0.901 | 0.03 | [−0.37, 0.42] |
-| Fuel burned, split (B4) | Consumption | −0.209 | 0.404 | −0.15 | [−0.50, 0.20] |
-| Fuel burned, split (B4) | Nuclear | −0.795 | <0.001 | −0.56 | [−0.83, −0.30] |
+| Fuel imported (M1) | Renewables | −0.042 | 0.048 | −0.57 | [−1.13, 0.02] |
+| Fuel imported (M1) | Consumption | 0.523 | 0.007 | 0.55 | [0.14, 0.94] |
+| Fuel imported (M1) | Nuclear | −0.451 | 0.008 | −0.47 | [−0.84, −0.13] |
+| Fuel burned (B1) | Renewables | −0.053 | 0.033 | −0.49 | [−0.98, −0.04] |
+| Fuel burned (B1) | Consumption | 0.269 | 0.288 | 0.19 | [−0.15, 0.55] |
+| Fuel burned (B1) | Nuclear | −0.761 | <0.001 | −0.54 | [−0.84, −0.25] |
+| Fuel burned, with trend (B8) | Renewables | −0.070 | 0.045 | −0.64 | [−1.29, 0.01] |
+| Fuel burned, with trend (B8) | Consumption | 0.147 | 0.632 | 0.10 | [−0.32, 0.57] |
+| Fuel burned, with trend (B8) | Nuclear | −0.767 | <0.001 | −0.55 | [−0.83, −0.25] |
+| Fuel burned, split (B4) | Dispatchable renewables | −0.049 | 0.020 | −1.11 | [−2.16, −0.19] |
+| Fuel burned, split (B4) | Variable renewables | 0.002 | 0.901 | 0.03 | [−0.38, 0.41] |
+| Fuel burned, split (B4) | Consumption | −0.209 | 0.404 | −0.15 | [−0.51, 0.20] |
+| Fuel burned, split (B4) | Nuclear | −0.795 | <0.001 | −0.56 | [−0.84, −0.29] |
 
 - 規格 B1、B4、B8 原名 F1、F4、F8，因與圖號相同而改名。
-- 再生能源的估計與進口版相近，B1 的區間不含 0；加入趨勢後（B8）delta 區間不含 0，bootstrap 區間 [−0.142, 0.001] 則勉強包含 0。
+- 再生能源的估計與進口版相近，B1 的 bootstrap 區間不含 0；加入趨勢後（B8）則勉強包含 0。
 - 調整係數為 −0.71，M1 的 −1.64 反映的是船期與庫存，不是燃料使用。
 - 納入油品後為 0.95，全國口徑為 0.74–1.22；同期燃油機組正在退場，不宜全歸因於再生能源。
 - 用電的反應只有 0.19 且不顯著，在孤立電網上不合理，見 §7.3b。
@@ -549,14 +564,14 @@ ADF（H₀: 有單根，level 含常數與趨勢、diff 含常數）／KPSS（H�
 
 | Dependent variable | Treatment of consumption | Consumption MWh | Renewables MWh | 95% CI |
 |---|---|---:|---:|---|
-| M1 | Unrestricted | 0.55 | −0.57 | [−1.13, −0.01] |
-| M1 | Consumption one-for-one | 1.00 | −0.90 | [−1.41, −0.40] |
-| M8 | Unrestricted | 0.36 | −1.03 | [−1.83, −0.23] |
-| M8 | Consumption one-for-one | 1.00 | −0.91 | [−1.79, −0.04] |
-| B1 | Unrestricted | 0.19 | −0.49 | [−0.93, −0.04] |
-| B1 | Consumption one-for-one | 1.00 | −1.09 | [−1.63, −0.55] |
-| B8 | Unrestricted | 0.10 | −0.64 | [−1.27, −0.01] |
-| B8 | Consumption one-for-one | 1.00 | −0.49 | [−1.38, 0.40] |
+| M1 | Unrestricted | 0.55 | −0.57 | [−1.13, 0.02] |
+| M1 | Consumption one-for-one | 1.00 | −0.90 | [−1.40, −0.39] |
+| M8 | Unrestricted | 0.36 | −1.03 | [−1.83, −0.24] |
+| M8 | Consumption one-for-one | 1.00 | −0.91 | [−1.76, −0.01] |
+| B1 | Unrestricted | 0.19 | −0.49 | [−0.98, −0.04] |
+| B1 | Consumption one-for-one | 1.00 | −1.09 | [−1.65, −0.52] |
+| B8 | Unrestricted | 0.10 | −0.64 | [−1.29, 0.01] |
+| B8 | Consumption one-for-one | 1.00 | −0.49 | [−1.40, 0.45] |
 
 - 強制一比一後，替代量為 0.49–1.09。但**資料在四個規格中都拒絕這個限制**（p 依序為 0.030、0.009、<0.001、<0.001），所以只能當敏感度分析。
 - **往後平均用電**：抄表最多落後三個月，本月用電會記在之後的月份，所以往後平均。確切權重不明，因此列出所有長度（同一段樣本，到 2025-10；單位為每 MWh）：
@@ -597,11 +612,11 @@ M3、M7、M8 的 bootstrap 區間不含 0，M1 勉強包含 0。M6 的樣本從 
 
 | | MWh per MWh | 95% CI | p |
 |---|---:|---|---:|
-| Dispatchable | −1.29 | [−2.62, 0.04] | |
-| Variable | −0.09 | [−0.65, 0.47] | |
+| Dispatchable | −1.29 | [−2.63, 0.05] | |
+| Variable | −0.09 | [−0.68, 0.48] | |
 | Difference | −1.20 | [−2.57, 0.16] | 0.085 |
-| Dispatchable, with trend | −1.14 | [−2.61, 0.34] | |
-| Variable, with trend | 1.01 | [−1.01, 3.03] | |
+| Dispatchable, with trend | −1.14 | [−2.59, 0.38] | |
+| Variable, with trend | 1.01 | [−0.92, 3.15] | |
 | Difference, with trend | −2.15 | [−4.08, −0.21] | 0.030 |
 
 AIC 差距在 2 以內的所有落後期：
@@ -643,6 +658,8 @@ AIC 差距在 2 以內的所有落後期：
 | 單根敘述有選擇性 | 補上 `lnRE_disp` 去季節後不拒絕單根 | 不影響 ARDL 適用性 |
 | 規格與圖號同名 | F1／F4／F8 改為 B1／B4／B8 | 僅名稱 |
 | York、Marques、Jacobson 原本只依摘要引用 | 對照三篇全文 | 數字皆正確。刪除 York 原文沒有的「fractional displacement」引號用語，以及誤歸給他的「被用電成長吸收」解釋；補上 Marques 的長期係數（太陽能 −0.05、風力 +0.18，皆為裝置容量彈性） |
+| 結論寫成「部分替代」 | 新增 Wald 檢定（T14） | M1 不拒絕完全替代；結論改為「無法區分部分與完全替代」 |
+| 彈性用 bootstrap 區間，每 MWh 用 delta 區間，且未標明 | 每 MWh 區間一律改用 bootstrap | M1 由 [−1.13, −0.01] 變為 [−1.13, 0.02]，B8 也變為包含 0；估計值不變 |
 | 三個月平均用電方向錯誤（平均了前兩個月），且只試一種長度 | 改為往後平均，並列出五種長度（T13） | 進口模型的用電係數隨長度上升，發電耗用則沒有規律；抄表落差只能說「可能有影響」。M1 主結果不變 |
 
 ### 7.8 官方熱值表對結果的影響（歷史紀錄，2026-07-30）

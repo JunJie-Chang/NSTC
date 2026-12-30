@@ -23,7 +23,7 @@ been absorbed by rising demand?
   </div>
   <div class="stat">
     <div class="num">0 to 1</div>
-    <div class="label">Approximate 95% confidence interval: from almost no displacement to full displacement</div>
+    <div class="label">Approximate 95% confidence interval: from no displacement to full displacement</div>
   </div>
   <div class="stat">
     <div class="num">313</div>
@@ -42,7 +42,8 @@ consumption ({{< var m1-lnEC-mwh >}}) or one MWh more nuclear output
 ({{< var m1-nucsh-mwh >}}). The estimate is imprecise, and rises to
 {{< var m8-lnRE-mwh >}} when a linear trend is included. Using fuel burned by power companies instead of fuel imported gives a similar {{< var b1-lnRE-mwh >}} MWh, with an
 interval of {{< var b1-lnRE-mwh-ci >}}. Both models imply too small a response of fossil generation to
-consumption, so the direction of the effect is better supported than its size. Solar and wind appear to displace
+consumption, so the renewable estimate may be too low as well. The data point towards displacement, on the margin of
+significance, but cannot tell partial from full displacement. Solar and wind appear to displace
 less than dispatchable sources, but whether the difference is significant depends on the specification.
 
 ## How this book is organized

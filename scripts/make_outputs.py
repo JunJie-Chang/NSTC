@@ -417,6 +417,10 @@ def _ci(d, k=2):
     return f"[{d['lo']:.{k}f}, {d['hi']:.{k}f}]"
 
 
+WALD = (('M1', 'Fuel imported (M1)'), ('M8', 'Fuel imported, trend (M8)'),
+        ('B1', 'Fuel burned (B1)'), ('B8', 'Fuel burned, trend (B8)'))
+
+
 def t8_displacement(S):
     """Long-run coefficients as fossil MWh per MWh, comparable across sources."""
     names = {'lnRE': 'Renewables', 'lnRE_disp': 'Dispatchable renewables',
@@ -446,10 +450,31 @@ def t8_displacement(S):
              r'coefficient would take under full displacement. The heat rate is the 2016--2025 average '
              r'for power companies; the last two columns use the averages for gas (6.83) and coal '
              r'(8.83) alone, since the plant that responds need not be average. Uncertainty in the '
-             r'heat rate is not included in the delta-method intervals. The intervals are '
-             r'not adjusted for the choice of specification.',
+             r'heat rate is not included in the intervals, which are bootstrap percentiles and '
+             r'are not adjusted for the choice of specification.',
              r'\end{tablenotes}', r'\end{table}', '']
     write('T8_displacement.tex', '\n'.join(body))
+
+
+def t14_wald(S):
+    """Can the per-MWh responses be told apart from one, and from each other?"""
+    body = [r'\begin{table}[htbp]', r'\centering',
+            r'\caption{Tests on the per-MWh responses}', r'\label{tab:wald}',
+            r'\footnotesize', r'\setlength{\tabcolsep}{4pt}',
+            r'\begin{tabular}{@{}lrrrrrr@{}}', r'\toprule',
+            r' & \multicolumn{3}{c}{Response (MWh)} & \multicolumn{3}{c}{$p$-value of $H_0$} \\',
+            r'\cmidrule(lr){2-4}\cmidrule(lr){5-7}',
+            r'Specification & $RE$ & $EC$ & Nuclear & $RE=1$ & All equal & All $=1$ \\', r'\midrule']
+    for k, lab in WALD:
+        w = S[k]['wald']
+        body.append(lab + ''.join(f' & {x:.2f}' for x in w['size'].values()) + ''.join(
+            ' & ' + ('$<0.001$' if w[c] < 0.001 else fmt(w[c]))
+            for c in ('p_re_full', 'p_equal', 'p_all_one')) + r' \\')
+    body += [r'\bottomrule', r'\end{tabular}', r'\begin{tablenotes}\footnotesize',
+             r'\item Responses in absolute size, at 7.75 TJ/GWh. Delta-method Wald tests. $RE=1$ is full '
+             r'displacement. Failure to reject equality does not show that the responses are equal.',
+             r'\end{tablenotes}', r'\end{table}', '']
+    write('T14_wald.tex', '\n'.join(body))
 
 
 def t9_sensitivity():
@@ -504,7 +529,8 @@ def t10_split(S):
             body.append(f"{lab} & \\multicolumn{{2}}{{r}}{{{rng(rg['p_mwh'])}}} & "
                         f"\\multicolumn{{2}}{{r}}{{{rg['n_sig_mwh']} of {rg['n']}}}" + r' \\')
     body += [r'\bottomrule', r'\end{tabular}', r'\begin{tablenotes}\footnotesize',
-             r'\item Delta-method inference; conversion at 7.75 TJ/GWh. Lag orders are selected by AIC '
+             r'\item Intervals for each source are bootstrap percentiles; $p$-values and intervals for '
+             r'differences use the delta method. Conversion at 7.75 TJ/GWh. Lag orders are selected by AIC '
              r'in each case. Orders within 2 AIC points use the same data, so the counts are not '
              r'independent tests.',
              r'\end{tablenotes}', r'\end{table}', '']
@@ -550,7 +576,7 @@ def t11_fuel(S):
              r'\item Fuel burned is steam coal, sub-bituminous coal and LNG used by Taipower and '
              r"independent power producers. ``All fuels, official toe'' adds oil products and uses "
              r"the source's own energy conversion. MWh as in Table~\ref{tab:displacement} at 7.75 "
-             r'TJ/GWh; delta-method intervals. Every variant estimated is shown. '
+             r'TJ/GWh; bootstrap intervals, delta-method $p$-values. Every variant estimated is shown. '
              r'$^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.',
              r'\end{tablenotes}', r'\end{table}', '']
     write('T11_fuel.tex', '\n'.join(body))
@@ -580,7 +606,7 @@ def t12_consumption():
     body += [r'\bottomrule', r'\end{tabular}', r'\begin{tablenotes}\footnotesize',
              r'\item Change in fossil generation (MWh) per additional MWh, at 7.75 TJ/GWh. '
              r"``Fixed at one'' imposes a one-for-one long-run response to consumption; the last "
-             r'column is the $F$-test of that restriction. Delta-method intervals.',
+             r'column is the $F$-test of that restriction. Bootstrap intervals.',
              r'\end{tablenotes}', r'\end{table}', '']
     write('T12_consumption.tex', '\n'.join(body))
 
@@ -644,6 +670,9 @@ def numbers(panel, S):
         for c, r in v['long_run'].items():
             N[f"{n}-{c.replace('_', '')}"] = f"{r['beta']:.3f}"
             N[f"{n}-{c.replace('_', '')}-p"] = pv(r['p'])
+        if 'wald' in v:
+            for c, tag in (('p_re_full', 'full'), ('p_equal', 'equal'), ('p_all_one', 'one')):
+                N[f'{n}-wald-{tag}'] = pv(v['wald'][c])
         for h, tag in ((R.HEAT_GAS, 'gas'), (R.HEAT_COAL, 'coal')):       # renewables only
             r = v.get('displacement', {}).get(f'lnRE@{h}')
             if r:
@@ -844,7 +873,13 @@ def book_tables(S):
            '|---|' + '---:|' * 8]
     for w, v in window_rows():
         win.append(f'| {w} | ' + ' | '.join(est(f'{a:.2f}', f'{b:.2f}') for a, b in v) + ' |')
-    for name, rows in (('windows', win), ('consumption', cons), ('lagrange', lagt), ('fuel', fuel), ('longrun', lr), ('displacement', disp), ('robustness', rob),
+    wald = ['| Specification | RE | EC | Nuclear | p: RE = 1 | p: all equal | p: all = 1 |',
+            '|---|' + '---:|' * 6]
+    for k, lab in WALD:
+        w = S[k]['wald']
+        wald.append(f'| {lab} | ' + ' | '.join(f'{x:.2f}' for x in w['size'].values()) + ' | '
+                    + ' | '.join(pv(w[c]) for c in ('p_re_full', 'p_equal', 'p_all_one')) + ' |')
+    for name, rows in (('wald', wald), ('windows', win), ('consumption', cons), ('lagrange', lagt), ('fuel', fuel), ('longrun', lr), ('displacement', disp), ('robustness', rob),
                        ('split', split)):
         path = os.path.join(out, f'_{name}.md')
         with open(path, 'w') as fh:
@@ -1076,6 +1111,7 @@ def main():
     t6_diagnostics(S)
     t7_robustness(S)
     t8_displacement(S)
+    t14_wald(S)
     t9_sensitivity()
     t10_split(S)
     t11_fuel(S)

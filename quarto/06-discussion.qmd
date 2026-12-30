@@ -2,12 +2,13 @@
 
 ## Interpretation
 
-The estimates point to partial displacement. In the primary specification one MWh of
-renewable electricity displaces {{< var m1-lnRE-mwh >}} MWh of fossil generation, with an
-interval from roughly zero to one; allowing for a trend moves the estimate to about
-one. The direction is more secure than the size: every specification gives a
-negative coefficient for total renewable output, but the weak consumption response shows that the magnitude depends on how
-demand is measured. This is larger than the displacement coefficient below one-tenth that
+The estimates point towards displacement but cannot distinguish partial from full displacement. In
+the primary specification one MWh of renewable electricity displaces {{< var m1-lnRE-mwh >}} MWh of fossil
+generation, with an interval from roughly zero to one; allowing for a trend moves the estimate to
+about one. Every specification gives a negative coefficient for total renewable output, although in
+the primary one it is only on the margin of significance. The responses to consumption and nuclear
+output are also well below one, so the primary estimate may reflect a general attenuation rather than
+incomplete displacement (@tbl-wald). The point estimate is larger than the displacement coefficient below one-tenth that
 @York2012 reports for electricity, and compatible with the favourable
 results of @KarlilarPata2024, although the latter are elasticities of
 capacity and cannot be compared numerically.
