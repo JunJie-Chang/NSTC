@@ -560,8 +560,7 @@ def t12_consumption():
     """Sensitivity of the renewable estimate to the consumption coefficient."""
     d = pd.read_csv(os.path.join(RES, 'consumption_checks.csv'))
     names = {'unrestricted': 'As estimated', 'consumption one-for-one': 'Fixed at one',
-             'current month, shorter sample': 'Current month, to 2025:11',
-             'three-month forward mean': 'Forward mean, to 2025:11'}
+             }
     lab = {'M1': 'Fuel imported (M1)', 'M8': 'Fuel imported, trend (M8)',
            'B1': 'Fuel burned (B1)', 'B8': 'Fuel burned, trend (B8)'}
     body = [r'\begin{table}[htbp]', r'\centering',
@@ -581,11 +580,37 @@ def t12_consumption():
     body += [r'\bottomrule', r'\end{tabular}', r'\begin{tablenotes}\footnotesize',
              r'\item Change in fossil generation (MWh) per additional MWh, at 7.75 TJ/GWh. '
              r"``Fixed at one'' imposes a one-for-one long-run response to consumption; the last "
-             r'column is the $F$-test of that restriction. The forward mean covers the current and next '
-             r'two months, so its sample ends two months earlier; the current-month row uses the same '
-             r'sample. Delta-method intervals.',
+             r'column is the $F$-test of that restriction. Delta-method intervals.',
              r'\end{tablenotes}', r'\end{table}', '']
     write('T12_consumption.tex', '\n'.join(body))
+
+
+def window_rows():
+    """[(window, [(consumption, renewables) for M1, M8, B1, B8])]."""
+    d = pd.read_csv(os.path.join(RES, 'consumption_windows.csv')).set_index(['window', 'spec'])
+    return [(w, [(d.ec_ratio[w, k], d.ratio[w, k]) for k in ('M1', 'M8', 'B1', 'B8')])
+            for w, _ in R.WINDOWS]
+
+
+def t13_windows():
+    """Consumption averaged forward over windows of different length."""
+    body = [r'\begin{table}[htbp]', r'\centering',
+            r'\caption{Consumption averaged over the current and later months}',
+            r'\label{tab:windows}', r'\footnotesize', r'\setlength{\tabcolsep}{4pt}',
+            r'\begin{tabular}{@{}lrrrrrrrr@{}}', r'\toprule',
+            r' & \multicolumn{4}{c}{Fuel imported} & \multicolumn{4}{c}{Fuel burned} \\',
+            r'\cmidrule(lr){2-5}\cmidrule(lr){6-9}',
+            r' & \multicolumn{2}{c}{M1} & \multicolumn{2}{c}{M8 (trend)} & '
+            r'\multicolumn{2}{c}{B1} & \multicolumn{2}{c}{B8 (trend)} \\',
+            r'Window' + r' & $EC$ & $RE$' * 4 + r' \\', r'\midrule']
+    for w, v in window_rows():
+        body.append(w + ''.join(f' & {a:.2f} & {b:.2f}' for a, b in v) + r' \\')
+    body += [r'\bottomrule', r'\end{tabular}', r'\begin{tablenotes}\footnotesize',
+             r'\item Change in fossil generation (MWh) per additional MWh of consumption ($EC$) and '
+             r'renewables ($RE$), at 7.75 TJ/GWh. All rows use the same sample, ending in 2025:10. '
+             r'Windows weight months equally unless stated.',
+             r'\end{tablenotes}', r'\end{table}', '']
+    write('T13_windows.tex', '\n'.join(body))
 
 
 # ================================================================ numbers quoted in text
@@ -685,12 +710,12 @@ def numbers(panel, S):
         N[f'{k.lower()}-ec1-mwh'] = f'{abs(r.ratio):.2f}'
         N[f'{k.lower()}-ec1-mwh-ci'] = ci(r.ratio_lo, r.ratio_hi, 2)
         N[f'{k.lower()}-ec1-p'] = pv(r.p_restriction)
-        N[f'{k.lower()}-ec0-ec'] = f"{cc.loc[(k, 'current month, shorter sample'), 'ec_ratio']:.2f}"
-        N[f'{k.lower()}-ec0-mwh'] = f"{abs(cc.loc[(k, 'current month, shorter sample'), 'ratio']):.2f}"
-        r = cc.loc[k, 'three-month forward mean']
-        N[f'{k.lower()}-ec3-ec'] = f'{r.ec_ratio:.2f}'
-        N[f'{k.lower()}-ec3-mwh'] = f'{abs(r.ratio):.2f}'
-        N[f'{k.lower()}-ec3-mwh-ci'] = ci(r.ratio_lo, r.ratio_hi, 2)
+    for k, v in zip(('m1', 'm8', 'b1', 'b8'), zip(*[v for _, v in window_rows()])):
+        ec, re_ = [a for a, _ in v], [abs(b) for _, b in v]
+        N[f'{k}-win0-ec'], N[f'{k}-win3-ec'] = f'{ec[0]:.2f}', f'{ec[3]:.2f}'
+        N[f'{k}-win0-re'], N[f'{k}-win3-re'] = f'{re_[0]:.2f}', f'{re_[3]:.2f}'
+        for tag, z in (('ec', ec), ('re', re_)):
+            N[f'{k}-win-{tag}-lo'], N[f'{k}-win-{tag}-hi'] = f'{min(z):.2f}', f'{max(z):.2f}'
     N['ec-aux-r2'] = f"{100 * S['consumption_aux']['ec_aux_r2']:.0f}"
     N['ec-aux-sd'] = f"{100 * S['consumption_aux']['ec_resid_sd']:.1f}"
     fv = pd.read_csv(os.path.join(RES, 'fuel_variants.csv')).set_index('case')
@@ -815,7 +840,11 @@ def book_tables(S):
             a, b = g['p_mwh']
             lagt.append(f"| {lab} | {g['n']} | {'<0.001' if b < 0.001 else f'{a:.3f}–{b:.3f}'} | "
                         f"{g['n_sig_mwh']} |")
-    for name, rows in (('consumption', cons), ('lagrange', lagt), ('fuel', fuel), ('longrun', lr), ('displacement', disp), ('robustness', rob),
+    win = ['| Window | M1 EC | M1 RE | M8 EC | M8 RE | B1 EC | B1 RE | B8 EC | B8 RE |',
+           '|---|' + '---:|' * 8]
+    for w, v in window_rows():
+        win.append(f'| {w} | ' + ' | '.join(est(f'{a:.2f}', f'{b:.2f}') for a, b in v) + ' |')
+    for name, rows in (('windows', win), ('consumption', cons), ('lagrange', lagt), ('fuel', fuel), ('longrun', lr), ('displacement', disp), ('robustness', rob),
                        ('split', split)):
         path = os.path.join(out, f'_{name}.md')
         with open(path, 'w') as fh:
@@ -1051,6 +1080,7 @@ def main():
     t10_split(S)
     t11_fuel(S)
     t12_consumption()
+    t13_windows()
     numbers(panel, S)
 
     print('Figures:')

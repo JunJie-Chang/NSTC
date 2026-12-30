@@ -165,7 +165,7 @@ flowchart LR
     C --> D["run_specs.py<br/><i>ardl.py engine</i>"]
     D --> E["output/results/<br/>M1–M10, CUSUM, multipliers"]
     E --> F["make_outputs.py"]
-    F --> G["output/tables/ T1–T12, numbers.tex<br/>output/figures/ F1–F8"]
+    F --> G["output/tables/ T1–T13, numbers.tex<br/>output/figures/ F1–F8"]
     G --> H["paper/main.tex<br/><i>estimates pulled from numbers.tex</i>"]
 ```
 
@@ -218,29 +218,32 @@ raises it to 0.95, while oil plants were being retired.
 **1c — The consumption response is a warning about size.** It should be close to one on an island grid but is 0.55 in
 M1 and 0.19 in B1. Possible reasons are late recording of use and little independent variation: the other regressors
 explain 95% of consumption. Imposing a one-for-one response gives the estimates below. The data reject that
-restriction in every specification. Because Taipower reads most small customers' meters every two months, use is recorded late. Averaging consumption over the current and next two months
-aligns it better: on the same sample the response rises from 0.55 to 0.83 in M1 and from 0.19 to 0.50 in B1, and the
-renewable estimates rise to 0.78 and 0.74. So 0.57 may understate displacement. Both checks were added after the main
-results and are sensitivity checks, not preferred estimates.
+restriction in every specification.
 
 | Dependent variable | Treatment of consumption | Consumption MWh | Renewables MWh | 95% CI |
 |---|---|---:|---:|---|
 | M1 | Unrestricted | 0.55 | −0.57 | [−1.13, −0.01] |
 | M1 | Consumption one-for-one | 1.00 | −0.90 | [−1.41, −0.40] |
-| M1 | Current month, shorter sample | 0.55 | −0.54 | [−1.12, 0.04] |
-| M1 | Three-month forward mean | 0.83 | −0.78 | [−1.38, −0.18] |
 | M8 | Unrestricted | 0.36 | −1.03 | [−1.83, −0.23] |
 | M8 | Consumption one-for-one | 1.00 | −0.91 | [−1.79, −0.04] |
-| M8 | Current month, shorter sample | 0.36 | −1.01 | [−1.83, −0.20] |
-| M8 | Three-month forward mean | 0.64 | −1.07 | [−1.87, −0.27] |
 | B1 | Unrestricted | 0.19 | −0.49 | [−0.93, −0.04] |
 | B1 | Consumption one-for-one | 1.00 | −1.09 | [−1.63, −0.55] |
-| B1 | Current month, shorter sample | 0.19 | −0.46 | [−0.92, −0.01] |
-| B1 | Three-month forward mean | 0.50 | −0.74 | [−1.24, −0.23] |
 | B8 | Unrestricted | 0.10 | −0.64 | [−1.27, −0.01] |
 | B8 | Consumption one-for-one | 1.00 | −0.49 | [−1.38, 0.40] |
-| B8 | Current month, shorter sample | 0.11 | −0.62 | [−1.25, 0.02] |
-| B8 | Three-month forward mean | 0.47 | −0.77 | [−1.42, −0.11] |
+
+Taipower reads most small customers' meters every two months, so use is recorded up to three months late. Averaging
+consumption forward raises the response steadily for imports, but for fuel burned it jumps between 0.16 and 0.48 with no
+clear pattern. Recording lags may contribute, but the evidence is not robust and the cause remains open. Both checks were
+added after the main results and are sensitivity checks, not preferred estimates. (EC = consumption, RE = renewables, MWh
+per MWh; same sample to 2025-10.)
+
+| Window | M1 EC | M1 RE | M8 EC | M8 RE | B1 EC | B1 RE | B8 EC | B8 RE |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Current month | 0.56 | −0.52 | 0.38 | −0.97 | 0.20 | −0.42 | 0.13 | −0.55 |
+| Current and next month | 0.70 | −0.62 | 0.52 | −0.96 | 0.16 | −0.40 | 0.03 | −0.59 |
+| Current and next two | 0.83 | −0.75 | 0.66 | −1.03 | 0.48 | −0.67 | 0.47 | −0.69 |
+| Current and next three | 0.97 | −0.88 | 0.82 | −1.08 | 0.32 | −0.53 | 0.22 | −0.64 |
+| Next three, weights 1:2:2:1 | 0.90 | −0.81 | 0.74 | −1.05 | 0.18 | −0.42 | 0.01 | −0.59 |
 
 **2 — Dispatchable versus variable: suggestive, not established.** Solar and wind have the smaller point estimate,
 but significance depends on the lag order, the scale and the trend. Dispatchable output did not grow over the sample, and
@@ -347,7 +350,7 @@ output/
   panel_monthly_2000_2026.csv     313 x 36
   results/                        Unit roots, long/short-run coefficients, CUSUM, multipliers, summary.json
   figures/ F1-F8.png              300 dpi, print-ready
-  tables/  T1-T12.tex, numbers.tex  tables and the estimates quoted in the text
+  tables/  T1-T13.tex, numbers.tex  tables and the estimates quoted in the text
 paper/
   main.tex                        Full report; tables \input from ../output/tables/
   reference.bib                   30 entries, every one cited

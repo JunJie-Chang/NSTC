@@ -389,16 +389,21 @@ def run_fuel_variants(panel):
     return out
 
 
+WINDOWS = [('Current month', (1,)), ('Current and next month', (1, 1)),
+           ('Current and next two', (1, 1, 1)), ('Current and next three', (1, 1, 1, 1)),
+           ('Next three, weights 1:2:2:1', (1, 2, 2, 1))]
+
+
 def run_consumption_checks(panel):
     """How far the renewable estimate depends on the consumption coefficient.
 
     On an isolated grid fuel use should rise about one for one with demand, but
     the estimated response is lower. Two checks: impose the one-for-one long-run
-    response, and replace consumption with the mean of the current and next two
-    months. Use in month t is billed in t to t+2 when meters are read late, so the
-    window looks forward. It loses the last two months; the current-month model is
-    therefore repeated on the same shorter sample.
+    response, and average consumption forward over several windows, because meters
+    read late record use in month t in later months. Taipower's cycle implies a lag
+    of up to three months but not the exact weights, so every window is reported.
     """
+    wins = []
     rows = []
     for name in ('M1', 'M8', 'B1', 'B8'):
         spec = {**SPECS, **FUEL_SPECS}[name]
@@ -427,14 +432,20 @@ def run_consumption_checks(panel):
         rf.lr = ardl.long_run(rf)
         add('consumption one-for-one', rf, 1.0, float(fit.ols.compare_f_test(ols)[1]))
 
-        ec = np.log(panel.ec_mwh.rolling(3).mean().shift(-2)).loc[spec['start']:]
-        keep = ec.notna().values                         # drops the last two months
-        X3 = X.copy()
-        X3['lnEC'] = ec.values
-        for case, Xs in (('current month, shorter sample', X),
-                         ('three-month forward mean', X3)):
-            f3 = ardl.fit_uecm(y[keep], Xs[keep], fixed[keep], info['p'], info['q'])
-            add(case, f3, f3.lr.loc['lnEC', 'beta'] / one['lnEC'])
+        # every window on the sample of the longest one, which loses three months
+        leads = pd.concat([panel.ec_mwh.shift(-k) for k in range(4)], axis=1)
+        keep = leads.loc[spec['start']:].notna().all(axis=1).values
+        for label, w in WINDOWS:
+            Xw = X.copy()
+            Xw['lnEC'] = np.log(leads.iloc[:, :len(w)] @ np.array(w) / sum(w)
+                                ).loc[spec['start']:].values
+            fw = ardl.fit_uecm(y[keep], Xw[keep], fixed[keep], info['p'], info['q'])
+            r = fw.lr.loc['lnRE']
+            wins.append({'spec': name, 'window': label, 'nobs': fw.nobs,
+                         'ec_ratio': fw.lr.loc['lnEC', 'beta'] / one['lnEC'],
+                         'ratio': r.beta / one['lnRE'], 'ratio_lo': r.ci_lo / one['lnRE'],
+                         'ratio_hi': r.ci_hi / one['lnRE'], 'p': r.p})
+    pd.DataFrame(wins).to_csv(os.path.join(RES, 'consumption_windows.csv'), index=False)
     out = pd.DataFrame(rows)
     out.to_csv(os.path.join(RES, 'consumption_checks.csv'), index=False)
     y, X, fixed = make_vars(panel, SPECS['M1'])

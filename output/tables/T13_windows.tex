@@ -1,0 +1,26 @@
+\begin{table}[htbp]
+\centering
+\caption{Consumption averaged over the current and later months}
+\label{tab:windows}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{threeparttable}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & \multicolumn{4}{c}{Fuel imported} & \multicolumn{4}{c}{Fuel burned} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+ & \multicolumn{2}{c}{M1} & \multicolumn{2}{c}{M8 (trend)} & \multicolumn{2}{c}{B1} & \multicolumn{2}{c}{B8 (trend)} \\
+Window & $EC$ & $RE$ & $EC$ & $RE$ & $EC$ & $RE$ & $EC$ & $RE$ \\
+\midrule
+Current month & 0.56 & -0.52 & 0.38 & -0.97 & 0.20 & -0.42 & 0.13 & -0.55 \\
+Current and next month & 0.70 & -0.62 & 0.52 & -0.96 & 0.16 & -0.40 & 0.03 & -0.59 \\
+Current and next two & 0.83 & -0.75 & 0.66 & -1.03 & 0.48 & -0.67 & 0.47 & -0.69 \\
+Current and next three & 0.97 & -0.88 & 0.82 & -1.08 & 0.32 & -0.53 & 0.22 & -0.64 \\
+Next three, weights 1:2:2:1 & 0.90 & -0.81 & 0.74 & -1.05 & 0.18 & -0.42 & 0.01 & -0.59 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item Change in fossil generation (MWh) per additional MWh of consumption ($EC$) and renewables ($RE$), at 7.75 TJ/GWh. All rows use the same sample, ending in 2025:10. Windows weight months equally unless stated.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}

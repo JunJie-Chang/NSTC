@@ -242,14 +242,20 @@ restriction is, however, rejected by the data in all four models (*p* {{< var m1
 and with a trend it lowers the fuel-burned estimate to {{< var b8-ec1-mwh >}} with an interval that includes zero.
 It is therefore a sensitivity check, not a correction.
 
-The second check concerns timing. Because use is recorded late, it appears in the figures of
-later months, so consumption is averaged over the current and next two months. On the same
-sample, the consumption response rises from {{< var m1-ec0-ec >}} to {{< var m1-ec3-ec >}} for imports and from
-{{< var b1-ec0-ec >}} to {{< var b1-ec3-ec >}} for fuel burned, and the renewable estimate rises from
-{{< var m1-ec0-mwh >}} to {{< var m1-ec3-mwh >}} and from {{< var b1-ec0-mwh >}} to {{< var b1-ec3-mwh >}}. Recording lags may
-therefore account for much of the weak response, though not all of it for fuel burned. This is
-further reason to think that the primary estimate understates displacement. The check was added
-after the main results were known, however, so it does not replace them. Total generation was not used as a control, because fossil generation is by
+The second check concerns timing. Because use is recorded late, by up to three months, it appears
+in the figures of later months. @tbl-windows therefore averages consumption forward over
+windows of different length. For imports the response rises steadily with the length of the window,
+from {{< var m1-win0-ec >}} to {{< var m1-win3-ec >}} in M1, and the M1 renewable estimate rises from
+{{< var m1-win0-re >}} to {{< var m1-win3-re >}}; in M8 the renewable estimate hardly moves
+({{< var m8-win-re-lo >}} to {{< var m8-win-re-hi >}}). For fuel burned, however, the response varies between
+{{< var b1-win-ec-lo >}} and {{< var b1-win-ec-hi >}} in B1 with no clear pattern, although a recording lag
+should show most clearly there, since fuel burned is not affected by shipments and stocks. Recording
+lags may therefore contribute to the weak response, but the evidence is not robust, and the cause of
+the weak response remains open. In the import model alone, the check suggests that the primary
+estimate may understate displacement; the fuel-burned model does not support this. The check was
+added after the main results were known and does not replace them.
+
+Total generation was not used as a control, because fossil generation is by
 definition total generation less nuclear and renewable output, and the regression would
 largely restate that identity.
 
@@ -257,6 +263,12 @@ largely restate that identity.
 {{< include _tables/_consumption.md >}}
 
 Renewable displacement and the consumption response, at 7.75 TJ/GWh
+:::
+
+::: {#tbl-windows}
+{{< include _tables/_windows.md >}}
+
+Consumption averaged over the current and later months: response to consumption (EC) and renewables (RE), MWh per MWh
 :::
 
 **The dispatchable–variable contrast** is stronger here without a trend: it is
