@@ -216,24 +216,31 @@ The renewable estimate is similar, but with a trend (B8) its bootstrap interval 
 raises it to 0.95, while oil plants were being retired.
 
 **1c — The consumption response is a warning about size.** It should be close to one on an island grid but is 0.55 in
-M1 and 0.19 in B1. Likely reasons are billing-cycle timing and little independent variation: the other regressors
+M1 and 0.19 in B1. Possible reasons are late recording of use and little independent variation: the other regressors
 explain 95% of consumption. Imposing a one-for-one response gives the estimates below. The data reject that
-restriction in every specification, so these are a sensitivity check, not preferred estimates.
+restriction in every specification. Because Taipower reads most small customers' meters every two months, use is recorded late. Averaging consumption over the current and next two months
+aligns it better: on the same sample the response rises from 0.55 to 0.83 in M1 and from 0.19 to 0.50 in B1, and the
+renewable estimates rise to 0.78 and 0.74. So 0.57 may understate displacement. Both checks were added after the main
+results and are sensitivity checks, not preferred estimates.
 
 | Dependent variable | Treatment of consumption | Consumption MWh | Renewables MWh | 95% CI |
 |---|---|---:|---:|---|
 | M1 | Unrestricted | 0.55 | −0.57 | [−1.13, −0.01] |
 | M1 | Consumption one-for-one | 1.00 | −0.90 | [−1.41, −0.40] |
-| M1 | Three-month mean consumption | 0.46 | −0.50 | [−1.09, 0.10] |
+| M1 | Current month, shorter sample | 0.55 | −0.54 | [−1.12, 0.04] |
+| M1 | Three-month forward mean | 0.83 | −0.78 | [−1.38, −0.18] |
 | M8 | Unrestricted | 0.36 | −1.03 | [−1.83, −0.23] |
 | M8 | Consumption one-for-one | 1.00 | −0.91 | [−1.79, −0.04] |
-| M8 | Three-month mean consumption | 0.16 | −1.03 | [−1.82, −0.24] |
+| M8 | Current month, shorter sample | 0.36 | −1.01 | [−1.83, −0.20] |
+| M8 | Three-month forward mean | 0.64 | −1.07 | [−1.87, −0.27] |
 | B1 | Unrestricted | 0.19 | −0.49 | [−0.93, −0.04] |
 | B1 | Consumption one-for-one | 1.00 | −1.09 | [−1.63, −0.55] |
-| B1 | Three-month mean consumption | 0.41 | −0.70 | [−1.14, −0.26] |
+| B1 | Current month, shorter sample | 0.19 | −0.46 | [−0.92, −0.01] |
+| B1 | Three-month forward mean | 0.50 | −0.74 | [−1.24, −0.23] |
 | B8 | Unrestricted | 0.10 | −0.64 | [−1.27, −0.01] |
 | B8 | Consumption one-for-one | 1.00 | −0.49 | [−1.38, 0.40] |
-| B8 | Three-month mean consumption | 0.37 | −0.74 | [−1.32, −0.17] |
+| B8 | Current month, shorter sample | 0.11 | −0.62 | [−1.25, 0.02] |
+| B8 | Three-month forward mean | 0.47 | −0.77 | [−1.42, −0.11] |
 
 **2 — Dispatchable versus variable: suggestive, not established.** Solar and wind have the smaller point estimate,
 but significance depends on the lag order, the scale and the trend. Dispatchable output did not grow over the sample, and
@@ -343,7 +350,7 @@ output/
   tables/  T1-T12.tex, numbers.tex  tables and the estimates quoted in the text
 paper/
   main.tex                        Full report; tables \input from ../output/tables/
-  reference.bib                   29 entries, every one cited
+  reference.bib                   30 entries, every one cited
 C802/                   Original NSTC research proposal (folder named after the
                         NSTC C802 application form it contains)
 EDA/                    Exploratory figures produced from the panel
@@ -365,7 +372,7 @@ LaTeX requires `biblatex` + `biber` (APA style).
 
 ## References
 
-Works cited above. The full bibliography — 29 entries, every one cited in the report — is
+Works cited above. The full bibliography — 30 entries, every one cited in the report — is
 [`paper/reference.bib`](paper/reference.bib).
 
 **Substitution and displacement**

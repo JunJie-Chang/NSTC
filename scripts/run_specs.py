@@ -394,8 +394,10 @@ def run_consumption_checks(panel):
 
     On an isolated grid fuel use should rise about one for one with demand, but
     the estimated response is lower. Two checks: impose the one-for-one long-run
-    response, and replace consumption with its three-month mean to allow for
-    billing lags.
+    response, and replace consumption with the mean of the current and next two
+    months. Use in month t is billed in t to t+2 when meters are read late, so the
+    window looks forward. It loses the last two months; the current-month model is
+    therefore repeated on the same shorter sample.
     """
     rows = []
     for name in ('M1', 'M8', 'B1', 'B8'):
@@ -425,11 +427,14 @@ def run_consumption_checks(panel):
         rf.lr = ardl.long_run(rf)
         add('consumption one-for-one', rf, 1.0, float(fit.ols.compare_f_test(ols)[1]))
 
+        ec = np.log(panel.ec_mwh.rolling(3).mean().shift(-2)).loc[spec['start']:]
+        keep = ec.notna().values                         # drops the last two months
         X3 = X.copy()
-        ec = np.log(panel.ec_mwh.rolling(3).mean())
-        X3['lnEC'] = ec.loc[spec['start']:].values
-        f3 = ardl.fit_uecm(y, X3, fixed, info['p'], info['q'])
-        add('three-month mean consumption', f3, f3.lr.loc['lnEC', 'beta'] / one['lnEC'])
+        X3['lnEC'] = ec.values
+        for case, Xs in (('current month, shorter sample', X),
+                         ('three-month forward mean', X3)):
+            f3 = ardl.fit_uecm(y[keep], Xs[keep], fixed[keep], info['p'], info['q'])
+            add(case, f3, f3.lr.loc['lnEC', 'beta'] / one['lnEC'])
     out = pd.DataFrame(rows)
     out.to_csv(os.path.join(RES, 'consumption_checks.csv'), index=False)
     y, X, fixed = make_vars(panel, SPECS['M1'])

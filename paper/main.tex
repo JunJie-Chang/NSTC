@@ -828,8 +828,10 @@ this larger figure may reflect plant retirement rather than displacement by rene
 \textbf{The consumption response is too weak.} Fuel burned rises by only \res{b1-lnEC-mwh} MWh per MWh
 of consumption, although on an isolated grid the response should be close to one. This
 matters because an error in the consumption coefficient carries over to the renewable one.
-Several causes are plausible. Consumption is compiled from meter readings, and residential
-customers are generally read every two months, so the monthly series lags actual use. It also covers the whole
+Several causes are plausible. Taipower, whose sales make up most of national consumption, reads the meters of residential and
+small commercial customers on standard tariffs every two months, in sixteen staggered groups
+\parencite{TaipowerMonthly202508}. Sales to these customers
+recorded for August 2025 cover use from May to August. The consumption series also covers the whole
 country, whereas fuel burned covers coal and gas at power companies only. And little
 independent variation remains: the other regressors explain \res{ec-aux-r2}\% of the
 variance of $\ln EC$, leaving a residual standard deviation of \res{ec-aux-sd}\%, so small errors
@@ -840,9 +842,16 @@ raises the renewable estimate to \res{m1-ec1-mwh} for imports and \res{b1-ec1-mw
 burned, which suggests that the unrestricted estimates may understate displacement. The
 restriction is, however, rejected by the data in all four models ($p \res{m1-ec1-p}$ for M1),
 and with a trend it lowers the fuel-burned estimate to \res{b8-ec1-mwh} with an interval that includes zero.
-It is therefore a sensitivity check, not a correction. Three-month mean consumption
-raises the fuel-burned response only to \res{b1-ec3-ec}, so billing lags are not the whole
-explanation. Total generation was not used as a control, because fossil generation is by
+It is therefore a sensitivity check, not a correction.
+
+The second check concerns timing. Because use is recorded late, it appears in the figures of
+later months, so consumption is averaged over the current and next two months. On the same
+sample, the consumption response rises from \res{m1-ec0-ec} to \res{m1-ec3-ec} for imports and from
+\res{b1-ec0-ec} to \res{b1-ec3-ec} for fuel burned, and the renewable estimate rises from
+\res{m1-ec0-mwh} to \res{m1-ec3-mwh} and from \res{b1-ec0-mwh} to \res{b1-ec3-mwh}. Recording lags may
+therefore account for much of the weak response, though not all of it for fuel burned. This is
+further reason to think that the primary estimate understates displacement. The check was added
+after the main results were known, however, so it does not replace them. Total generation was not used as a control, because fossil generation is by
 definition total generation less nuclear and renewable output, and the regression would
 largely restate that identity.
 
@@ -913,7 +922,7 @@ The results support cautious conclusions only. First, they give no reason to reg
 renewable expansion as ineffective in limiting fuel imports. Without the growth in
 renewable output, the point
 estimates imply that imports would have been higher, although for the
-primary specification an absence of any effect is only marginally rejected.
+primary specification whether an absence of any effect is rejected depends on the inference method.
 
 Second, in the import model the estimated effects per MWh of renewable generation, lower
 consumption and nuclear output are of similar size, and the consumption effect is probably

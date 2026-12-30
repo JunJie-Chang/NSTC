@@ -560,7 +560,8 @@ def t12_consumption():
     """Sensitivity of the renewable estimate to the consumption coefficient."""
     d = pd.read_csv(os.path.join(RES, 'consumption_checks.csv'))
     names = {'unrestricted': 'As estimated', 'consumption one-for-one': 'Fixed at one',
-             'three-month mean consumption': 'Three-month mean'}
+             'current month, shorter sample': 'Current month, to 2025:11',
+             'three-month forward mean': 'Forward mean, to 2025:11'}
     lab = {'M1': 'Fuel imported (M1)', 'M8': 'Fuel imported, trend (M8)',
            'B1': 'Fuel burned (B1)', 'B8': 'Fuel burned, trend (B8)'}
     body = [r'\begin{table}[htbp]', r'\centering',
@@ -580,7 +581,9 @@ def t12_consumption():
     body += [r'\bottomrule', r'\end{tabular}', r'\begin{tablenotes}\footnotesize',
              r'\item Change in fossil generation (MWh) per additional MWh, at 7.75 TJ/GWh. '
              r"``Fixed at one'' imposes a one-for-one long-run response to consumption; the last "
-             r'column is the $F$-test of that restriction. Delta-method intervals.',
+             r'column is the $F$-test of that restriction. The forward mean covers the current and next '
+             r'two months, so its sample ends two months earlier; the current-month row uses the same '
+             r'sample. Delta-method intervals.',
              r'\end{tablenotes}', r'\end{table}', '']
     write('T12_consumption.tex', '\n'.join(body))
 
@@ -682,9 +685,13 @@ def numbers(panel, S):
         N[f'{k.lower()}-ec1-mwh'] = f'{abs(r.ratio):.2f}'
         N[f'{k.lower()}-ec1-mwh-ci'] = ci(r.ratio_lo, r.ratio_hi, 2)
         N[f'{k.lower()}-ec1-p'] = pv(r.p_restriction)
-        r = cc.loc[k, 'three-month mean consumption']
+        N[f'{k.lower()}-ec0-ec'] = f"{cc.loc[(k, 'current month, shorter sample'), 'ec_ratio']:.2f}"
+        N[f'{k.lower()}-ec0-mwh'] = f"{abs(cc.loc[(k, 'current month, shorter sample'), 'ratio']):.2f}"
+        r = cc.loc[k, 'three-month forward mean']
         N[f'{k.lower()}-ec3-ec'] = f'{r.ec_ratio:.2f}'
         N[f'{k.lower()}-ec3-mwh'] = f'{abs(r.ratio):.2f}'
+        N[f'{k.lower()}-ec3-mwh-ci'] = ci(r.ratio_lo, r.ratio_hi, 2)
+        N[f'{k.lower()}-ec3-mwh-ci'] = ci(r.ratio_lo, r.ratio_hi, 2)
     N['ec-aux-r2'] = f"{100 * S['consumption_aux']['ec_aux_r2']:.0f}"
     N['ec-aux-sd'] = f"{100 * S['consumption_aux']['ec_resid_sd']:.1f}"
     fv = pd.read_csv(os.path.join(RES, 'fuel_variants.csv')).set_index('case')

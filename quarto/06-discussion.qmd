@@ -33,7 +33,7 @@ The results support cautious conclusions only. First, they give no reason to reg
 renewable expansion as ineffective in limiting fuel imports. Without the growth in
 renewable output, the point
 estimates imply that imports would have been higher, although for the
-primary specification an absence of any effect is only marginally rejected.
+primary specification whether an absence of any effect is rejected depends on the inference method.
 
 Second, in the import model the estimated effects per MWh of renewable generation, lower
 consumption and nuclear output are of similar size, and the consumption effect is probably

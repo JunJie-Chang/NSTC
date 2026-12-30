@@ -25,7 +25,7 @@ cd paper && latexmk -pdf main.tex
 
 `reference.bib` extends the original proposal bibliography with the
 methodological and data-source references added for the final report
-(29 entries; every entry is cited).
+(30 entries; every entry is cited).
 
 ## Documentation of data decisions
 
