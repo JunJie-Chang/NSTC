@@ -691,7 +691,6 @@ def numbers(panel, S):
         N[f'{k.lower()}-ec3-ec'] = f'{r.ec_ratio:.2f}'
         N[f'{k.lower()}-ec3-mwh'] = f'{abs(r.ratio):.2f}'
         N[f'{k.lower()}-ec3-mwh-ci'] = ci(r.ratio_lo, r.ratio_hi, 2)
-        N[f'{k.lower()}-ec3-mwh-ci'] = ci(r.ratio_lo, r.ratio_hi, 2)
     N['ec-aux-r2'] = f"{100 * S['consumption_aux']['ec_aux_r2']:.0f}"
     N['ec-aux-sd'] = f"{100 * S['consumption_aux']['ec_resid_sd']:.1f}"
     fv = pd.read_csv(os.path.join(RES, 'fuel_variants.csv')).set_index('case')
