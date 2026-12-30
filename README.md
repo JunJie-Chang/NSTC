@@ -52,8 +52,8 @@ objective of the energy transition, and capacity targets are the policy instrume
 percentage points across a quarter century. The 2024 annual mean reproduces the Energy Administration's
 published 95.8%, which cross-validates the series.</sub>
 
-The international literature does not settle it either. York (2012) finds that alternative energy largely
-adds to rather than displaces fossil fuel. Marques et al. (2018), covering ten European countries, find a
+The international literature does not settle it either. York (2012) finds that one kWh of non-fossil
+electricity displaced less than 0.1 kWh of fossil electricity across most countries in 1960–2009. Marques et al. (2018), covering ten European countries, find a
 substitution effect for hydropower and solar PV but not for wind, and stress that flexible, controllable
 capacity is what backs renewables up. Karlilar Pata & Balcilar (2024) find much stronger displacement in OECD
 countries: 1% more renewable capacity goes with 0.87% less fossil capacity, with weaker effects for solar and wind. None of these covers an island grid, which is

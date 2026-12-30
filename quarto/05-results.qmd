@@ -193,7 +193,8 @@ intermittency. A ratio of the two coefficients would be uninformative, because i
 denominator is indistinguishable from zero.
 
 The comparison with @MARQUES2018257 is also limited. They find substitution
-for solar but not for wind, whereas M4 combines the two. Estimating solar and wind
+for solar but not for wind, and measure both by installed capacity, whereas M4 combines the two
+and uses generation. Estimating solar and wind
 separately on 121 months would strain the data further and is left for future work.
 
 ## Fuel burned for power generation {#sec-fuel}

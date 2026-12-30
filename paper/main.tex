@@ -201,7 +201,7 @@ This global persistence of fossil fuel dependence highlights a critical gap
 between policy ambition and empirical reality. If global markets with their
 diverse resource endowments struggle to achieve a substitution effect, the
 challenge is likely more acute for isolated, import-dependent economies. Indeed,
-\textcite{JACOBSON20211065}, modelling Western European countries, finds that
+\textcite{JACOBSON20211065}, simulating fully renewable energy systems for Western European countries, finds that
 interconnection reduces costs and the overbuilding of generation and storage in most
 cases, and that interconnecting Western Europe as a whole may lower annual energy costs
 by about 13\%, although isolated grids can also be kept stable at low cost. Isolation therefore raises the cost of
@@ -213,13 +213,12 @@ fossil fuel imports in national contexts such as Taiwan.
 
 Theoretically, the near-zero marginal cost of renewables prioritizes them in the
 dispatch order, potentially displacing fossil fuel generation. Seminal empirical
-work by \textcite{York2012} investigated this assumption and revealed a
-\enquote{fractional displacement} reality in which one unit of non-fossil
-electricity displaces significantly less than one unit of fossil-fuel-based
-electricity. York's findings indicate that the displacement coefficient is often
-far below unity, implying that the majority of renewable capacity is absorbed by
-consumption growth or system inefficiency rather than by retiring fossil fuel
-plants.
+work by \textcite{York2012} tested this assumption on national data for 1960--2009 and
+found that one kWh of non-fossil electricity displaced only 0.08 to 0.09 kWh of
+fossil-fuel electricity. Non-fossil sources there include nuclear power and hydropower. For
+non-hydro renewables alone the coefficient did not differ significantly from zero, although
+York cautions that their small share at the time makes this hard to assess. York attributes the
+weak displacement partly to lock-in to existing fossil-fuel infrastructure.
 
 \textcite{KarlilarPata2024} reach a considerably more favourable result for 36 OECD
 countries over 2000--2020. In a log-log model of generating capacity, a one percent
@@ -238,7 +237,9 @@ comparable. Section~\ref{sec:benchmark} returns to this point.
 A likely reason for differences between technologies is the intermittency of
 variable renewable energy. \textcite{MARQUES2018257}, using an ARDL model for ten
 European countries over 1990--2014, find a substitution effect for hydropower and
-for solar photovoltaics but not for wind, and point to the need for flexible output
+for solar photovoltaics but not for wind. In the long run, one percent more solar capacity is
+associated with 0.05 percent less fossil generation, and one percent more wind capacity with
+0.18 percent more. They point to the need for flexible output
 from natural gas and hydropower to back up renewable sources. Weather dependence
 alone therefore does not predict the outcome, since solar and wind differ in their
 results.
@@ -800,7 +801,8 @@ intermittency. A ratio of the two coefficients would be uninformative, because i
 denominator is indistinguishable from zero.
 
 The comparison with \textcite{MARQUES2018257} is also limited. They find substitution
-for solar but not for wind, whereas M4 combines the two. Estimating solar and wind
+for solar but not for wind, and measure both by installed capacity, whereas M4 combines the two
+and uses generation. Estimating solar and wind
 separately on 121 months would strain the data further and is left for future work.
 
 \subsection{Fuel burned for power generation}\label{sec:fuel}
