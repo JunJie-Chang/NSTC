@@ -65,7 +65,7 @@ div.csl-indent {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-d79633d909b62c44e4685296e98b915f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-a185268111f662e8260a0de04d8380b1.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -94,35 +94,6 @@ div.csl-indent {
   }
 }</script>
 
-  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
-  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
-
-<script type="text/javascript">
-const typesetMath = (el) => {
-  if (window.MathJax) {
-    // MathJax Typeset
-    window.MathJax.typeset([el]);
-  } else if (window.katex) {
-    // KaTeX Render
-    var mathElements = el.getElementsByClassName("math");
-    var macros = [];
-    for (var i = 0; i < mathElements.length; i++) {
-      var texText = mathElements[i].firstChild;
-      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
-        window.katex.render(texText.data, mathElements[i], {
-          displayMode: mathElements[i].classList.contains('display'),
-          throwOnError: false,
-          macros: macros,
-          fleqn: false
-        });
-      }
-    }
-  }
-}
-window.Quarto = {
-  typesetMath
-};
-</script>
 
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -245,9 +216,9 @@ window.Quarto = {
 </header>
 
 
-<p>This study asked whether renewable energy development has reduced Taiwan’s fossil fuel import dependence. Using monthly data from 2000 to 2026 and an ARDL bounds testing framework, it finds a stable long-run relationship in which the elasticity of power-sector fossil fuel imports with respect to renewable generation is <span class="math inline">\(-0.039\)</span>. The sign is correct and consistent across every specification estimated, but the magnitude is negligible: renewable generation tripled over the transition period while power-sector fossil fuel imports rose by 6.3%.</p>
-<p>The decomposition identifies why. Dispatchable renewables displace imported fossil fuel; variable solar and wind, the technologies driving Taiwan’s transition, show no measurable displacement effect. In an island grid without cross-border balancing, intermittent output must be backed by fossil-fuelled reserve capacity, and that reserve requires imported fuel regardless of how much solar and wind capacity is installed. The rolling-window evidence shows displacement emerging only after approximately 2022, with renewable expansion before then representing energy addition rather than substitution.</p>
-<p>Taiwan’s transition is therefore not on the trajectory its capacity targets imply. The gap is not primarily a shortfall in renewable deployment but a shortfall in the demand-side and flexibility infrastructure required to convert that deployment into displaced imports. Capacity targets measure inputs; import dependence measures outcomes, and the two have not yet been connected.</p>
+<p>This study asked whether renewable energy development has reduced Taiwan’s fossil fuel import dependence. Using monthly data and an ARDL bounds testing framework, it finds a long-run elasticity of power-type fossil fuel imports with respect to renewable generation of −0.042 over the transition period. Judged against the correct benchmark, this is not negligible: it corresponds to about 0.57 MWh of fossil generation displaced per MWh of renewable output, similar to the estimated effect of an equal increase in nuclear output.</p>
+<p>The evidence for an effect is on the margin of significance and its size is uncertain. The interval runs from no displacement to full displacement, so the primary model cannot say whether displacement is partial or complete, and the estimate rises to 1.03 when a trend is included. Fuel actually burned for power gives a similar 0.49 MWh ([−0.98, −0.04]). That interval excludes full displacement, but the model’s consumption response is too implausible to rely on this. Both models find a weaker response to consumption than an isolated grid should show, and correcting for that could change the renewable estimate substantially. Solar and wind appear to displace less than dispatchable sources, but the significance of that difference varies with lag order and measurement, and the models behave implausibly once trends are allowed for.</p>
+<p>The increase in fossil fuel imports since 2016 does not show that the renewable build-out failed. It occurred while consumption grew and nuclear generation was phased out, each by about as much as renewable output rose. A more precise answer requires better measures of demand and data on how the grid operates when renewable output is high.</p>
 <div class="callout callout-style-simple callout-note no-icon">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
@@ -285,6 +256,12 @@ zero roadmap: Taiwan 2050 net-zero</em>. <a href="https://www.cca.gov.tw/en/clim
 <div id="ref-Diewert1976" class="csl-entry" role="listitem">
 Diewert, W. E. (1976). Exact and superlative index numbers. <em>Journal
 of Econometrics</em>, <em>4</em>(2), 115–145. <a href="https://doi.org/10.1016/0304-4076(76)90009-9">https://doi.org/10.1016/0304-4076(76)90009-9</a>
+</div>
+<div id="ref-EdgertonWells1994" class="csl-entry" role="listitem">
+Edgerton, D., &amp; Wells, C. (1994). Critical values for the
+<span>CUSUMSQ</span> statistic in medium and large sized samples.
+<em>Oxford Bulletin of Economics and Statistics</em>, <em>56</em>(3),
+355–365. <a href="https://doi.org/10.1111/j.1468-0084.1994.mp56003007.x">https://doi.org/10.1111/j.1468-0084.1994.mp56003007.x</a>
 </div>
 <div id="ref-Efron1979" class="csl-entry" role="listitem">
 Efron, B. (1979). Bootstrap methods: Another look at the jackknife.
@@ -367,6 +344,10 @@ World in Data</em>. <a href="https://ourworldindata.org/grapher/electricity-prod
 Seabold, S., &amp; Perktold, J. (2010). Statsmodels: Econometric and
 statistical modeling with python. <em>Proceedings of the 9th Python in
 Science Conference</em>, 92–96. <a href="https://doi.org/10.25080/Majora-92bf1922-011">https://doi.org/10.25080/Majora-92bf1922-011</a>
+</div>
+<div id="ref-TaipowerMonthly202508" class="csl-entry" role="listitem">
+Taiwan Power Company. (2025). <em>Concise monthly report,
+<span>August</span> 2025</em>. Taiwan Power Company. <a href="https://www.taipower.com.tw/2289/2345/50429/54971/57690/">https://www.taipower.com.tw/2289/2345/50429/54971/57690/</a>
 </div>
 <div id="ref-taipower2025wind" class="csl-entry" role="listitem">
 Taiwan Power Company (Taipower). (2025). <em>Wind power generation</em>.

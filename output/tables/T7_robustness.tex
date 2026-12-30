@@ -9,22 +9,23 @@
 \toprule
 Spec. & Variation & $\eta_{RE}$ & Std. err. & $p$ & Bootstrap 95\% CI \\
 \midrule
-M1 & Main: FFI\_power, lnRE, 2016+, Case III & -0.0391* & 0.0209 & 0.061 & [-0.075, -0.001] \\
-M2 & FFI\_all (incl. crude oil and coking coal) & -0.0375 & 0.0307 & 0.221 & [-0.090, 0.016] \\
-M3 & Full sample 2000-01 onward & -0.0422* & 0.0237 & 0.075 & [-0.086, 0.003] \\
-M4 & RE split: dispatchable vs variable & -0.0032 & 0.0145 & 0.827 & [-0.029, 0.022] \\
-M5 & Drop nuc\_share (collinearity check) & -0.0228 & 0.0257 & 0.374 & [-0.070, 0.023] \\
-M6 & Quarterly frequency (shipment-lumpiness check) & -0.0739** & 0.0306 & 0.016 & [-0.123, -0.027] \\
-M7 & Fourier seasonality (order 3) instead of 11 dummies & -0.0403** & 0.0200 & 0.044 & [-0.075, -0.003] \\
-M8 & Case V (unrestricted intercept and trend) & -0.0754** & 0.0294 & 0.010 & [-0.127, -0.025] \\
-M9 & Fuel-specific prices instead of the Divisia index & -0.0377* & 0.0218 & 0.084 & [-0.076, 0.001] \\
+M1 & Main: FFI\_power, lnRE, 2016+, Case III & -0.0424** & 0.0214 & 0.048 & [-0.084, 0.001] \\
+M2 & FFI\_all (incl. crude oil and coking coal) & -0.0391 & 0.0312 & 0.210 & [-0.099, 0.022] \\
+M3 & Full sample 2000-01 onward & -0.0478** & 0.0239 & 0.045 & [-0.094, -0.001] \\
+M4 & RE split: dispatchable vs variable & -0.0039 & 0.0127 & 0.756 & [-0.030, 0.021] \\
+ & \quad dispatchable term & -0.0389* & 0.0205 & 0.058 & [-0.079, 0.001] \\
+M5 & Drop nuc\_share (collinearity check) & -0.0285 & 0.0227 & 0.210 & [-0.073, 0.018] \\
+M6 & Quarterly frequency (break from 2023Q1) & -0.0665* & 0.0376 & 0.077 & [-0.142, 0.019] \\
+M7 & Fourier seasonality (order 3) instead of 11 dummies & -0.0438** & 0.0205 & 0.033 & [-0.083, -0.001] \\
+M8 & Case V (unrestricted intercept and trend) & -0.0767** & 0.0304 & 0.012 & [-0.136, -0.018] \\
+M9 & Fuel-specific prices instead of the Divisia index & -0.0407* & 0.0223 & 0.069 & [-0.084, 0.005] \\
 \midrule
 \multicolumn{6}{@{}l}{\textit{M10: rolling $\eta_{RE}$, 96-month window}} \\
-\multicolumn{6}{@{}l}{218 windows; $\eta_{RE}$ ranges -0.0662 to 0.1896, ending at -0.0506} \\
+\multicolumn{6}{@{}l}{218 windows; $\eta_{RE}$ ranges -0.0653 to 0.1895, ending at -0.0541} \\
 \bottomrule
 \end{tabular}
 \begin{tablenotes}\footnotesize
-\item In M4 the reported coefficient is on $\ln RE^{var}$ (variable renewables). Bootstrap confidence intervals use 2{,}000 residual resamples and are preferred to the delta method because $\eta_{RE}$ is a ratio of estimates. $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.
+\item The M4 row is the coefficient on $\ln RE^{var}$ (variable renewables), followed by the dispatchable term. M6 does not pass the cointegration protocol. Bootstrap confidence intervals use 2{,}000 residual resamples, rescaled for degrees of freedom. $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}

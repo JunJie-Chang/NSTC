@@ -18,12 +18,12 @@ been absorbed by rising demand?
 ```{=html}
 <div class="stat-block">
   <div class="stat">
-    <div class="num">&minus;0.039</div>
-    <div class="label">Long-run elasticity of power-sector fossil fuel imports with respect to renewable generation</div>
+    <div class="num">about 0.6 MWh</div>
+    <div class="label">Fossil generation displaced per MWh of renewable generation, primary estimate</div>
   </div>
   <div class="stat">
-    <div class="num">11.7&times;</div>
-    <div class="label">Dispatchable renewables displace imports more strongly than variable solar and wind</div>
+    <div class="num">0 to 1</div>
+    <div class="label">Approximate 95% confidence interval: from no displacement to full displacement</div>
   </div>
   <div class="stat">
     <div class="num">313</div>
@@ -32,22 +32,28 @@ been absorbed by rising demand?
 </div>
 ```
 
-A one percent increase in renewable generation is associated with a 0.039 percent
-reduction in power-sector fossil fuel imports over Taiwan's transition period
-(2016–2026) — bootstrap 95% confidence interval [−0.075, −0.001]. That is *fractional
-displacement*, not substitution: less than one twenty-fifth of one percent. Splitting
-renewables by dispatch profile shows why — dispatchable sources (hydropower, biomass,
-waste incineration, geothermal) carry a displacement effect roughly twelve times
-stronger than variable sources (solar and wind), whose effect on imports is
-statistically indistinguishable from zero.
+Over Taiwan's transition period (2016–2026) the long-run elasticity of power-type fossil
+fuel imports with respect to renewable generation is {{< var m1-eta >}}, with a bootstrap
+95% confidence interval of {{< var m1-ci >}}. The number looks small because renewable
+output is small relative to fossil generation: full one-for-one displacement would be an
+elasticity of only about −0.07. In energy terms, one MWh of renewable electricity
+displaces about {{< var m1-lnRE-mwh >}} MWh of fossil generation, similar to one MWh less
+consumption ({{< var m1-lnEC-mwh >}}) or one MWh more nuclear output
+({{< var m1-nucsh-mwh >}}). The estimate is imprecise, and rises to
+{{< var m8-lnRE-mwh >}} when a linear trend is included. Using fuel burned by power companies instead of fuel imported gives a similar {{< var b1-lnRE-mwh >}} MWh, with an
+interval of {{< var b1-lnRE-mwh-ci >}}. Both models imply too small a response of fossil generation to
+consumption, so the renewable estimate may be too low as well. The data point towards displacement, on the margin of
+significance. The primary model cannot tell partial from full displacement; the fuel-burned model rejects full
+displacement, but its implausible consumption response makes that rejection unreliable. Solar and wind appear to displace
+less than dispatchable sources, but whether the difference is significant depends on the specification.
 
 ## How this book is organized
 
 The chapters follow the structure of the underlying paper: motivation, the international
 literature on renewable displacement, the construction of the data, the econometric
 method, the results, a discussion of what the findings mean and where they should be
-read with caution, and a conclusion. Every figure and every reported number in this
-book is generated directly from Taiwan's official energy statistics; the estimation and
+read with caution, and a conclusion. The figures and estimates in this
+book are generated from Taiwan's official energy statistics; the estimation and
 figure-generation pipeline is not reproduced here, since this page is meant to be read
 as a research result rather than as a codebase.
 

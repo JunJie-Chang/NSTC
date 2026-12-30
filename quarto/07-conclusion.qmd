@@ -1,27 +1,28 @@
 # Conclusion
 
-This study asked whether renewable energy development has reduced Taiwan's fossil fuel
-import dependence. Using monthly data from 2000 to 2026 and an ARDL bounds testing
-framework, it finds a stable long-run relationship in which the elasticity of
-power-sector fossil fuel imports with respect to renewable generation is $-0.039$. The
-sign is correct and consistent across every specification estimated, but the
-magnitude is negligible: renewable generation tripled over the transition period while
-power-sector fossil fuel imports rose by 6.3%.
+This study asked whether renewable energy development has reduced Taiwan's fossil
+fuel import dependence. Using monthly data and an ARDL bounds testing framework, it
+finds a long-run elasticity of power-type fossil fuel imports with respect to
+renewable generation of {{< var m1-eta >}} over the transition period. Judged against the
+correct benchmark, this is not negligible: it corresponds to about
+{{< var m1-lnRE-mwh >}} MWh of fossil generation displaced per MWh of renewable output,
+similar to the estimated effect of an equal increase in nuclear output.
 
-The decomposition identifies why. Dispatchable renewables displace imported fossil
-fuel; variable solar and wind, the technologies driving Taiwan's transition, show no
-measurable displacement effect. In an island grid without cross-border balancing,
-intermittent output must be backed by fossil-fuelled reserve capacity, and that
-reserve requires imported fuel regardless of how much solar and wind capacity is
-installed. The rolling-window evidence shows displacement emerging only after
-approximately 2022, with renewable expansion before then representing energy addition
-rather than substitution.
+The evidence for an effect is on the margin of significance and its size is uncertain. The interval
+runs from no displacement to full displacement, so the primary model cannot say whether displacement is
+partial or complete, and the estimate rises to {{< var m8-lnRE-mwh >}} when a trend is included. Fuel
+actually burned for power gives a similar {{< var b1-lnRE-mwh >}} MWh ({{< var b1-lnRE-mwh-ci >}}). That interval excludes full
+displacement, but the model's consumption response is too implausible to rely on this. Both
+models find a weaker response to consumption than an isolated grid should show,
+and correcting for that could change the renewable estimate substantially. Solar and wind appear to
+displace less than dispatchable sources, but the significance of that difference varies with
+lag order and measurement, and the models behave implausibly once trends are allowed for.
 
-Taiwan's transition is therefore not on the trajectory its capacity targets imply. The
-gap is not primarily a shortfall in renewable deployment but a shortfall in the
-demand-side and flexibility infrastructure required to convert that deployment into
-displaced imports. Capacity targets measure inputs; import dependence measures
-outcomes, and the two have not yet been connected.
+The increase in fossil fuel imports since 2016 does not show that the renewable
+build-out failed. It occurred while consumption grew and nuclear generation was phased
+out, each by about as much as renewable output rose. A more precise answer
+requires better measures of demand and data on how the grid operates when renewable
+output is high.
 
 ::: {.callout-note appearance="minimal"}
 The full methodological detail, the complete diagnostic battery, and the bibliography
