@@ -18,7 +18,7 @@ them too. Descriptive statistics of the raw data (Section 3) are typed by hand:
 
 ```bash
 python3 ../scripts/build_panel.py    # rebuild the panel (313 x 36)
-python3 ../scripts/run_specs.py      # estimate M1-M10  -> ../output/results/
+python3 ../scripts/run_specs.py      # estimate M1-M10, B1/B4/B8  -> ../output/results/
 python3 ../scripts/make_outputs.py   # tables + figures -> ../output/{tables,figures}/
 cd paper && latexmk -pdf main.tex
 ```
@@ -30,4 +30,4 @@ methodological and data-source references added for the final report
 ## Documentation of data decisions
 
 `../report.md` records every data decision, including the ones that were
-rejected and why. The report cites it for reproducibility.
+rejected and why. The paper itself does not cite it.

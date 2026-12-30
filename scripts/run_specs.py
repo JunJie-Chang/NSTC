@@ -20,6 +20,7 @@ for _v in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS'):
 
 import numpy as np
 import pandas as pd
+import statsmodels.api as sm
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ardl  # noqa: E402
@@ -40,11 +41,13 @@ NBOOT_COINT = 2000
 SEED = 20260730
 WORKERS = min(6, os.cpu_count() or 1)
 
-# Fuel energy imported per GWh of coal- and gas-fired electricity, TJ. This is
-# an assumption, not an estimate: 8.5 TJ/GWh is a 42% net thermal efficiency.
-# The range spans 48% (7.5) to 38% (9.5).
-HEAT_RATES = [7.5, 8.5, 9.5]
-HEAT_RATE = 8.5
+# Fuel burned per GWh of coal- and gas-fired output, TJ: observed averages for
+# power companies, 2016-2025 (data/FUEL; make_outputs.py asserts they still match).
+# The central value is the average over both fuels; the range is gas alone to coal
+# alone. The plant that responds at the margin need not be the average one.
+HEAT_GAS, HEAT_RATE, HEAT_COAL = 6.83, 7.75, 8.83
+HEAT_RATES = [HEAT_GAS, HEAT_RATE, HEAT_COAL]
+GJ_LNG = 48.1364                       # as in build_panel.py
 
 FLOWS = ['ffi_all_TJ', 'ffi_pwr_TJ', 're_mwh', 'hydro', 'solar', 'wind', 'biomass',
          're_disp', 're_var', 'ec_mwh', 'ec_ind', 'nuc_mwh', 'steam_t', 'subbit_t',
@@ -90,7 +93,7 @@ SPECS = {
     'M5': dict(label='Drop nuc_share (collinearity check)',
                dv='ffi_pwr_TJ', regs=['lnRE', 'lnEC', 'lnER', 'lnPF'],
                start=TRANS_START, freq='M', seasonal='dummy', case=3, price='pf_index'),
-    'M6': dict(label='Quarterly frequency (shipment-lumpiness check)',
+    'M6': dict(label='Quarterly frequency (break from 2023Q1)',
                dv='ffi_pwr_TJ', regs=['lnRE', 'lnEC', 'nucsh', 'lnER', 'lnPF'],
                start=TRANS_START, freq='Q', seasonal='dummy', case=3, price='pf_index'),
     'M7': dict(label='Fourier seasonality (order 3) instead of 11 dummies',
@@ -108,7 +111,7 @@ SPECS = {
 # Mechanism check: M1, M8 and M4 with fuel burned by power companies in place of
 # fuel imported. Everything else is unchanged. The set was fixed before
 # estimation; the variants are in run_fuel_variants.
-FUEL_SPECS = {f'F{k[1]}': dict(SPECS[k], dv='fuel_pwr_TJ', label=f'{k} with fuel burned for power')
+FUEL_SPECS = {f'B{k[1]}': dict(SPECS[k], dv='fuel_pwr_TJ', label=f'{k} with fuel burned for power')
               for k in ('M1', 'M8', 'M4')}
 
 
@@ -183,15 +186,40 @@ def displacement(fit, panel, start, freq, dv='ffi_pwr_TJ'):
     return out
 
 
+def split_lag_range(cands, panel, start, dv, width=2.0):
+    """Dispatchable-variable difference over all clean orders near the AIC optimum.
+
+    Orders whose AIC is within ``width`` of the best are hardly distinguishable,
+    so a p-value that moves across 5% among them is not a robust finding.
+    """
+    best = cands[0]['aic']
+    rows = []
+    for c in (c for c in cands if c['aic'] - best < width):
+        d = displacement(c['fit'], panel, start, 'M', dv)
+        a, b = d[f'lnRE_disp@{HEAT_RATE}'], d[f'lnRE_var@{HEAT_RATE}']
+        m = ardl.coef_difference(c['fit'], 'lnRE_disp', 'lnRE_var',
+                                 1 / a['one_for_one'], 1 / b['one_for_one'])
+        e = ardl.coef_difference(c['fit'], 'lnRE_disp', 'lnRE_var')
+        rows.append((m['p'], e['p'], b['ratio']))
+    pm, pe, var = (np.array(x) for x in zip(*rows))
+    return {'n': len(rows), 'p_mwh': [float(pm.min()), float(pm.max())],
+            'n_sig_mwh': int((pm < 0.05).sum()),
+            'p_elast': [float(pe.min()), float(pe.max())],
+            'n_sig_elast': int((pe < 0.05).sum()),
+            'var_ratio': [float(var.min()), float(var.max())]}
+
+
 def split_with_trend(panel, dv='ffi_pwr_TJ'):
     """M4 plus a linear trend: does the contrast survive detrending?"""
     spec = dict(SPECS['M4'], case=5, dv=dv)
     y, X, fixed = make_vars(panel, spec)
-    fit = ardl.fit_uecm(y, X, fixed, 2, {c: 1 for c in X.columns})
+    fit, info = ardl.grid_select(y, X, fixed, maxlag=2, maxorder=2)
     d = displacement(fit, panel, spec['start'], 'M', dv)
     a, b = d[f'lnRE_disp@{HEAT_RATE}'], d[f'lnRE_var@{HEAT_RATE}']
-    return {'disp': a, 'var': b, 'diff_per_mwh': ardl.coef_difference(
-        fit, 'lnRE_disp', 'lnRE_var', 1 / a['one_for_one'], 1 / b['one_for_one'])}
+    return {'disp': a, 'var': b, 'order': {'p': info['p'], 'q': info['q']},
+            'diff_per_mwh': ardl.coef_difference(
+                fit, 'lnRE_disp', 'lnRE_var', 1 / a['one_for_one'], 1 / b['one_for_one']),
+            'lag_range': split_lag_range(info['clean_candidates'], panel, spec['start'], dv)}
 
 
 def run_one(name, spec, panel):
@@ -259,6 +287,8 @@ def run_one(name, spec, panel):
                 fit, 'lnRE_disp', 'lnRE_var',
                 1 / one[f'lnRE_disp@{HEAT_RATE}']['one_for_one'],
                 1 / one[f'lnRE_var@{HEAT_RATE}']['one_for_one']),
+            'lag_range': split_lag_range(info['clean_candidates'], panel, spec['start'],
+                                         spec['dv']),
             'with_trend': split_with_trend(panel, spec['dv']),
             'disp_growth_2016_2025': float(
                 t.re_disp.loc['2025'].sum() / t.re_disp.loc['2016'].sum() - 1)}
@@ -302,9 +332,9 @@ def run_sensitivity(panel):
     """
     base = dict(SPECS['M1'])
     lng = {}
-    for gj in (48.0, 49.5, 54.4):
+    for gj in (50.0, 52.0, 54.4):
         p2 = panel.copy()
-        p2['ffi_pwr_TJ'] = panel.ffi_pwr_TJ + panel.lng_t * (gj - 52.0) / 1000.0
+        p2['ffi_pwr_TJ'] = panel.ffi_pwr_TJ + panel.lng_t * (gj - GJ_LNG) / 1000.0
         lng[gj] = p2
     cases = [('Baseline (M1)', '', panel, base, BREAK),
              ('Linear trend added', 'Deterministics', panel, dict(base, case=5), BREAK),
@@ -332,16 +362,16 @@ def run_sensitivity(panel):
 
 
 def run_fuel_variants(panel):
-    """F1 under a wider sector, a wider fuel set and other deterministics."""
+    """B1 under a wider sector, a wider fuel set and other deterministics."""
     p = panel.copy()
     p['fuel_pwr_toe'] *= 41.868 / 1000.0              # toe -> TJ
     p['fuel_nat_toe'] *= 41.868 / 1000.0
     base = SPECS['M1']
     cases = [('Fuel imported (M1)', 'ffi_pwr_TJ', 3, BREAK),
-             ('Fuel burned, power companies (F1)', 'fuel_pwr_TJ', 3, BREAK),
-             ('F1 with linear trend (F8)', 'fuel_pwr_TJ', 5, BREAK),
-             ('F1 without break dummy', 'fuel_pwr_TJ', 3, None),
-             ('F1 with trend, no break dummy', 'fuel_pwr_TJ', 5, None),
+             ('Fuel burned, power companies (B1)', 'fuel_pwr_TJ', 3, BREAK),
+             ('B1 with linear trend (B8)', 'fuel_pwr_TJ', 5, BREAK),
+             ('B1 without break dummy', 'fuel_pwr_TJ', 3, None),
+             ('B1 with trend, no break dummy', 'fuel_pwr_TJ', 5, None),
              ('All fuels, official toe', 'fuel_pwr_toe', 3, BREAK),
              ('Nationwide incl. autoproducers', 'fuel_nat_TJ', 3, BREAK),
              ('Nationwide, all fuels, official toe', 'fuel_nat_toe', 3, BREAK)]
@@ -357,6 +387,54 @@ def run_fuel_variants(panel):
     out = pd.DataFrame(rows)
     out.to_csv(os.path.join(RES, 'fuel_variants.csv'), index=False)
     return out
+
+
+def run_consumption_checks(panel):
+    """How far the renewable estimate depends on the consumption coefficient.
+
+    On an isolated grid fuel use should rise about one for one with demand, but
+    the estimated response is lower. Two checks: impose the one-for-one long-run
+    response, and replace consumption with its three-month mean to allow for
+    billing lags.
+    """
+    rows = []
+    for name in ('M1', 'M8', 'B1', 'B8'):
+        spec = {**SPECS, **FUEL_SPECS}[name]
+        y, X, fixed = make_vars(panel, spec)
+        fit, info = ardl.grid_select(y, X, fixed, maxlag=2, maxorder=2)
+        t = panel.loc[spec['start']:]
+        F = t[spec['dv']].mean()
+        one = {c: HEAT_RATE * g.mean() / 1e3 / F for c, g in
+               (('lnRE', t.re_mwh), ('lnEC', t.ec_mwh))}
+
+        def add(case, f, ec, p_r=np.nan):
+            r = f.lr.loc['lnRE']
+            rows.append({'spec': name, 'case': case, 'beta': r.beta, 'p': r.p,
+                         'ratio': r.beta / one['lnRE'], 'ratio_lo': r.ci_lo / one['lnRE'],
+                         'ratio_hi': r.ci_hi / one['lnRE'], 'ec_ratio': ec, 'p_restriction': p_r})
+        add('unrestricted', fit, fit.lr.loc['lnEC', 'beta'] / one['lnEC'])
+
+        # beta_EC = e: the lagged level of y becomes (y - e lnEC), same dynamics
+        dy, Z = ardl.build_design(y, X, fixed, info['p'], info['q'])
+        Z = Z.copy()
+        Z['lnFFI.L1'] = Z['lnFFI.L1'] - one['lnEC'] * Z['lnEC.L1']
+        Z = Z.drop(columns='lnEC.L1')
+        ols = sm.OLS(dy, Z).fit()
+        rf = ardl.UECMFit(y.name, [c for c in X.columns if c != 'lnEC'], info['p'],
+                          {k: v for k, v in info['q'].items() if k != 'lnEC'}, ols, dy, Z)
+        rf.lr = ardl.long_run(rf)
+        add('consumption one-for-one', rf, 1.0, float(fit.ols.compare_f_test(ols)[1]))
+
+        X3 = X.copy()
+        ec = np.log(panel.ec_mwh.rolling(3).mean())
+        X3['lnEC'] = ec.loc[spec['start']:].values
+        f3 = ardl.fit_uecm(y, X3, fixed, info['p'], info['q'])
+        add('three-month mean consumption', f3, f3.lr.loc['lnEC', 'beta'] / one['lnEC'])
+    out = pd.DataFrame(rows)
+    out.to_csv(os.path.join(RES, 'consumption_checks.csv'), index=False)
+    y, X, fixed = make_vars(panel, SPECS['M1'])
+    aux = sm.OLS(X.lnEC, sm.add_constant(X.drop(columns='lnEC').join(fixed))).fit()
+    return out, {'ec_aux_r2': float(aux.rsquared), 'ec_resid_sd': float(aux.resid.std())}
 
 
 def break_search(panel, start=TRANS_START, trim=0.15, nboot=999, seed=SEED):
@@ -495,6 +573,11 @@ def main():
 
     print('\n=== fuel burned instead of fuel imported ===')
     print(run_fuel_variants(panel).round(4).to_string(index=False))
+
+    cc, summaries['consumption_aux'] = run_consumption_checks(panel)
+    print('\n=== consumption checks ===')
+    print(cc.round(3).to_string(index=False))
+    print(' ', summaries['consumption_aux'])
 
     summaries['break_search'] = [break_search(panel, st) for st in (TRANS_START, FULL_START)]
     print('\n=== break search ===')

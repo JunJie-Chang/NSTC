@@ -21,7 +21,7 @@ SAMPLE_START, SAMPLE_END = '2000-01', '2026-01'
 PF_BASE = '2015-12'      # Divisia fuel-price index base period (= 100)
 GJ_PER_MMBTU = 1.055056  # unit conversion for the LNG cost share
 
-# Gross calorific values used to put coal / oil / LNG on a common energy basis.
+# Net calorific values used to put coal / oil / LNG on a common energy basis.
 # Source (coal, crude oil): 經濟部能源署《能源產品單位熱值表》(自113年起),
 # data/HEATVALUE/m_能源產品單位熱值.pdf -- net calorific values in kcal, converted
 # to GJ with the IT calorie (1 kcal = 4.1868e-6 GJ; consistent with the table's
@@ -34,14 +34,14 @@ GJ_PER_MMBTU = 1.055056  # unit conversion for the LNG cost share
 #   anthra <- 無煙煤(其他)                7,415 kcal/kg  (anthracite imports are a
 #             residual <0.2% of FFI and are not steel-tied, see report.md §3.1)
 #
-# LNG is NOT from this table: the source only gives 進口液化天然氣 8,710 kcal per
-# cubic metre of regasified gas, i.e. a volume basis, while lng_t here is the
-# imported LNG mass (tonnes). Converting tonnes of liquid LNG to cubic metres of
-# gas needs a regasification factor this table does not provide, so LNG keeps
-# the international mass-basis convention (~52 GJ/t, within the standard
-# 48-54 GJ/t HHV range for LNG). See report.md §5.1 for the open item.
+# LNG: the table gives 8,710 kcal per cubic metre of regasified gas, while lng_t
+# is a mass. The density comes from the E-STAT fuel consumption table, which
+# reports the same gas in tonnes and in cubic metres: 1,320 m3/t in every
+# transition-sample month up to 2023 (1,313 from 2024). 8,710 kcal/m3 x 1,320
+# m3/t = 48.14 GJ/t, on the same net basis as coal. Until 2026-12-30 a gross-basis
+# 52 GJ/t was used, which overstated LNG relative to coal.
 GJ = {'steam': 24.4760, 'subbit': 19.7198, 'coking': 29.3495, 'anthra': 31.0451,
-      'oil_bbl': 5.7332, 'lng': 52.0}
+      'oil_bbl': 5.7332, 'lng': 48.1364}
 GJ_LNG_KM3 = 36.4670     # regasified LNG, 8,710 kcal/m3 (official table), GJ per 1,000 m3
 
 

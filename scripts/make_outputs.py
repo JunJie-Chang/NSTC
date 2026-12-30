@@ -239,7 +239,7 @@ def t4_longrun(S):
     body = [r'\begin{table}[htbp]', r'\centering',
             r'\caption{Long-run coefficients}', r'\label{tab:longrun}',
             r'\footnotesize',
-            r'\setlength{\tabcolsep}{2.5pt}',
+            r'\setlength{\tabcolsep}{2.2pt}',
             r'\begin{tabular}{@{}l' + 'r' * len(cols) + r'@{}}', r'\toprule',
             'Variable & ' + ' & '.join(cols) + r' \\', r'\midrule']
     for var in order:
@@ -425,27 +425,28 @@ def t8_displacement(S):
             r'\caption{Fossil generation displaced per MWh}', r'\label{tab:displacement}',
             r'\footnotesize', r'\setlength{\tabcolsep}{4pt}',
             r'\begin{tabular}{@{}llrrrlrr@{}}', r'\toprule',
-            r'& & & One-for-one & \multicolumn{2}{c}{Central (8.5 TJ/GWh)} & '
-            r'\multicolumn{2}{c}{Alternative} \\',
+            r'& & & One-for-one & \multicolumn{2}{c}{Average (7.75 TJ/GWh)} & '
+            r'\multicolumn{2}{c}{Single fuel} \\',
             r'\cmidrule(lr){5-6}\cmidrule(lr){7-8}',
-            r'Spec. & 1 MWh more of & Coef. & coef. & MWh & 95\% CI & 7.5 & 9.5 \\', r'\midrule']
+            r'Spec. & 1 MWh more of & Coef. & coef. & MWh & 95\% CI & Gas & Coal \\', r'\midrule']
     for k, lab in (('M1', 'M1'), ('M8', 'M8 (trend)'), ('M4', 'M4 (split)')):
         d = S[k]['displacement']
-        for i, v in enumerate([v for v in names if f'{v}@8.5' in d]):
+        for i, v in enumerate([v for v in names if f'{v}@{R.HEAT_RATE}' in d]):
             c = d[f'{v}@{R.HEAT_RATE}']
             sign = 1 if v == 'lnEC' else -1
             body.append(' & '.join([
                 lab if i == 0 else '', names[v],
                 f"{S[k]['long_run'][v]['beta']:.3f}", f"{sign * c['one_for_one']:.3f}",
-                f"{c['ratio']:.2f}", _ci(c), f"{d[f'{v}@7.5']['ratio']:.2f}",
-                f"{d[f'{v}@9.5']['ratio']:.2f}"]) + r' \\')
+                f"{c['ratio']:.2f}", _ci(c), f"{d[f'{v}@{R.HEAT_GAS}']['ratio']:.2f}",
+                f"{d[f'{v}@{R.HEAT_COAL}']['ratio']:.2f}"]) + r' \\')
         body.append(r'\addlinespace')
     body += [r'\bottomrule', r'\end{tabular}', r'\begin{tablenotes}\footnotesize',
              r'\item Change in coal- and gas-fired generation (MWh) per additional MWh, '
              'evaluated at transition-sample means. ``One-for-one coef.\u0027\u0027 is the value the '
-             r'coefficient would take under full displacement. The fuel-to-power conversion '
-             r'(7.5, 8.5 and 9.5 TJ/GWh; 48, 42 and 38\% efficiency) is an assumption, and its '
-             r'uncertainty is not included in the delta-method intervals. The intervals are '
+             r'coefficient would take under full displacement. The heat rate is the 2016--2025 average '
+             r'for power companies; the last two columns use the averages for gas (6.83) and coal '
+             r'(8.83) alone, since the plant that responds need not be average. Uncertainty in the '
+             r'heat rate is not included in the delta-method intervals. The intervals are '
              r'not adjusted for the choice of specification.',
              r'\end{tablenotes}', r'\end{table}', '']
     write('T8_displacement.tex', '\n'.join(body))
@@ -465,7 +466,7 @@ def t9_sensitivity():
         prev = r.group
     body += [r'\bottomrule', r'\end{tabular}', r'\begin{tablenotes}\footnotesize',
              r'\item Each row changes one element of M1 (lag order fixed at $p=2$, $q=1$). '
-             r'MWh per MWh as in Table~\ref{tab:displacement} at 8.5 TJ/GWh. Every variant '
+             r'MWh per MWh as in Table~\ref{tab:displacement} at 7.75 TJ/GWh. Every variant '
              r'estimated is shown. $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.',
              r'\end{tablenotes}', r'\end{table}', '']
     write('T9_sensitivity.tex', '\n'.join(body))
@@ -485,6 +486,7 @@ def t10_split(S):
         c = d[f'{v}@{R.HEAT_RATE}']
         body.append(row(lab, f"{lr[v]['beta']:.4f}", fmt(lr[v]['p']), f"{c['ratio']:.2f}", _ci(c)))
     e, q = sp['diff_elasticity'], sp['diff_per_mwh']
+    rng = lambda q: '$<0.001$' if q[1] < 0.001 else f'{q[0]:.3f}--{q[1]:.3f}'
     z = lambda x: f"[{x['diff'] - 1.96 * x['se']:.2f}, {x['diff'] + 1.96 * x['se']:.2f}]"
     body += [row('Difference, elasticities', f"{e['diff']:.4f}", fmt(e['p']), '', ''),
              row('Difference, per MWh', '', fmt(q['p']), f"{q['diff']:.2f}", z(q)),
@@ -493,8 +495,18 @@ def t10_split(S):
              row('Variable', '', '', f"{tr['var']['ratio']:.2f}", _ci(tr['var'])),
              row('Difference, per MWh', '', fmt(tr['diff_per_mwh']['p']),
                  f"{tr['diff_per_mwh']['diff']:.2f}", z(tr['diff_per_mwh'])),
-             r'\bottomrule', r'\end{tabular}', r'\begin{tablenotes}\footnotesize',
-             r'\item Delta-method inference; conversion at 8.5 TJ/GWh.',
+             r'\midrule', r'\multicolumn{5}{@{}l}{\textit{Difference across lag orders within '
+             r'2 AIC points of the best}} \\',
+             r' & \multicolumn{2}{r}{Range of $p$} & \multicolumn{2}{r}{$p<0.05$, per MWh} \\']
+    for k, base in (('M4', 'Imports'), ('B4', 'Fuel burned')):
+        for lab, rg in ((base, S[k]['split']['lag_range']),
+                        (base + ', trend', S[k]['split']['with_trend']['lag_range'])):
+            body.append(f"{lab} & \\multicolumn{{2}}{{r}}{{{rng(rg['p_mwh'])}}} & "
+                        f"\\multicolumn{{2}}{{r}}{{{rg['n_sig_mwh']} of {rg['n']}}}" + r' \\')
+    body += [r'\bottomrule', r'\end{tabular}', r'\begin{tablenotes}\footnotesize',
+             r'\item Delta-method inference; conversion at 7.75 TJ/GWh. Lag orders are selected by AIC '
+             r'in each case. Orders within 2 AIC points use the same data, so the counts are not '
+             r'independent tests.',
              r'\end{tablenotes}', r'\end{table}', '']
     write('T10_split.tex', '\n'.join(body))
 
@@ -503,8 +515,8 @@ def fuel_rows(S):
     """(label, coef, p, MWh, CI) for the fuel-burned estimates, shared by both outputs."""
     c8 = f'@{R.HEAT_RATE}'
     out = []
-    for k, title in (('M1', 'Fuel imported (M1)'), ('F1', 'Fuel burned (F1)'),
-                     ('F8', 'Fuel burned, with trend (F8)'), ('F4', 'Fuel burned, split (F4)')):
+    for k, title in (('M1', 'Fuel imported (M1)'), ('B1', 'Fuel burned (B1)'),
+                     ('B8', 'Fuel burned, with trend (B8)'), ('B4', 'Fuel burned, split (B4)')):
         for v, nm in (('lnRE', 'Renewables'), ('lnRE_disp', 'Dispatchable renewables'),
                       ('lnRE_var', 'Variable renewables'), ('lnEC', 'Consumption'),
                       ('nucsh', 'Nuclear')):
@@ -519,7 +531,7 @@ def t11_fuel(S):
     """Fuel burned for power in place of fuel imported, and its variants."""
     body = [r'\begin{table}[htbp]', r'\centering',
             r'\caption{Fuel burned for power generation}', r'\label{tab:fuel}',
-            r'\footnotesize', r'\setlength{\tabcolsep}{4pt}',
+            r'\footnotesize', r'\setlength{\tabcolsep}{3pt}',
             r'\begin{tabular}{@{}llrrrl@{}}', r'\toprule',
             r'Dependent variable & 1 MWh more of & Coef. & $p$ & MWh & 95\% CI \\', r'\midrule']
     prev = None
@@ -536,12 +548,41 @@ def t11_fuel(S):
                     f'{fmt(r.p)} & {r.ratio:.2f} & [{r.ratio_lo:.2f}, {r.ratio_hi:.2f}]' + r' \\')
     body += [r'\bottomrule', r'\end{tabular}', r'\begin{tablenotes}\footnotesize',
              r'\item Fuel burned is steam coal, sub-bituminous coal and LNG used by Taipower and '
-             r'independent power producers. ``All fuels, official toe'' adds oil products and uses '
-             r"the source's own energy conversion. MWh as in Table~\ref{tab:displacement} at 8.5 "
+             r"independent power producers. ``All fuels, official toe'' adds oil products and uses "
+             r"the source's own energy conversion. MWh as in Table~\ref{tab:displacement} at 7.75 "
              r'TJ/GWh; delta-method intervals. Every variant estimated is shown. '
              r'$^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.',
              r'\end{tablenotes}', r'\end{table}', '']
     write('T11_fuel.tex', '\n'.join(body))
+
+
+def t12_consumption():
+    """Sensitivity of the renewable estimate to the consumption coefficient."""
+    d = pd.read_csv(os.path.join(RES, 'consumption_checks.csv'))
+    names = {'unrestricted': 'As estimated', 'consumption one-for-one': 'Fixed at one',
+             'three-month mean consumption': 'Three-month mean'}
+    lab = {'M1': 'Fuel imported (M1)', 'M8': 'Fuel imported, trend (M8)',
+           'B1': 'Fuel burned (B1)', 'B8': 'Fuel burned, trend (B8)'}
+    body = [r'\begin{table}[htbp]', r'\centering',
+            r'\caption{Renewable displacement and the consumption response}',
+            r'\label{tab:consumption}', r'\footnotesize', r'\setlength{\tabcolsep}{3pt}',
+            r'\begin{tabular}{@{}llrrlr@{}}', r'\toprule',
+            r' & & Consumption & \multicolumn{2}{c}{Renewables} & $p$ of \\',
+            r'Dependent variable & Consumption term & MWh & MWh & 95\% CI & restriction \\',
+            r'\midrule']
+    for k in lab:
+        for i, (_, r) in enumerate(d[d.spec == k].iterrows()):
+            p = r.p_restriction
+            body.append(f"{lab[k] if i == 0 else ''} & {names[r.case]} & {r.ec_ratio:.2f} & "
+                        f'{r.ratio:.2f} & [{r.ratio_lo:.2f}, {r.ratio_hi:.2f}] & '
+                        + ('' if np.isnan(p) else '$<0.001$' if p < 0.001 else fmt(p)) + r' \\')
+        body.append(r'\addlinespace')
+    body += [r'\bottomrule', r'\end{tabular}', r'\begin{tablenotes}\footnotesize',
+             r'\item Change in fossil generation (MWh) per additional MWh, at 7.75 TJ/GWh. '
+             r"``Fixed at one'' imposes a one-for-one long-run response to consumption; the last "
+             r'column is the $F$-test of that restriction. Delta-method intervals.',
+             r'\end{tablenotes}', r'\end{table}', '']
+    write('T12_consumption.tex', '\n'.join(body))
 
 
 # ================================================================ numbers quoted in text
@@ -575,10 +616,10 @@ def numbers(panel, S):
         for c, r in v['long_run'].items():
             N[f"{n}-{c.replace('_', '')}"] = f"{r['beta']:.3f}"
             N[f"{n}-{c.replace('_', '')}-p"] = pv(r['p'])
-        for h in ('7.5', '9.5'):                    # alternative heat rates, renewables only
+        for h, tag in ((R.HEAT_GAS, 'gas'), (R.HEAT_COAL, 'coal')):       # renewables only
             r = v.get('displacement', {}).get(f'lnRE@{h}')
             if r:
-                N[f"{n}-lnRE-mwh-h{h.replace('.', '')}"] = f"{abs(r['ratio']):.2f}"
+                N[f'{n}-lnRE-mwh-{tag}'] = f"{abs(r['ratio']):.2f}"
         for key, r in v.get('displacement', {}).items():
             c, h = key.split('@')
             if float(h) == R.HEAT_RATE:
@@ -609,11 +650,12 @@ def numbers(panel, S):
     N['sens-n'] = str(len(d) - 1)
     N['sens-nobreak'] = f"{d.beta['No break dummy']:.3f}"
     N['sens-nobreak-p'] = pv(d.p['No break dummy'])
-    N['sens-lng-hi'] = f"{d.beta['LNG at 48.0 GJ/t']:.3f}"
-    N['sens-lng-lo'] = f"{d.beta['LNG at 54.4 GJ/t']:.3f}"
+    N['sens-lng-52'] = f"{d.beta['LNG at 52.0 GJ/t']:.3f}"
+    N['sens-lng-54'] = f"{d.beta['LNG at 54.4 GJ/t']:.3f}"
     ur = pd.read_csv(os.path.join(RES, 'unit_root.csv')).set_index(['sample', 'var'])
     N['adf-ffi'] = pv(ur.adf_level_p['transition', 'lnFFI_power'])
     N['adf-ffi-sa'] = pv(ur.adf_sa_p['transition', 'lnFFI_power'])
+    N['adf-redisp-sa'] = pv(ur.adf_sa_p['transition', 'lnRE_disp'])
     y = panel.groupby(panel.index.year).sum(numeric_only=True)
     chg = lambda c: (y[c][2025] - y[c][2016]) / 1e6
     N.update({'d-re': f"{chg('re_mwh'):.1f}", 'd-ec': f"{chg('ec_mwh'):.1f}",
@@ -621,22 +663,56 @@ def numbers(panel, S):
               'ffi-growth': f"{100 * (y.ffi_pwr_TJ[2025] / y.ffi_pwr_TJ[2016] - 1):.1f}",
               'boot-shrink': f"{100 * (1 - np.sqrt(1 - S['M1']['n_params'] / S['M1']['nobs'])):.0f}"})
 
-    f4 = S['F4']['split']
-    N['f4-split-p'] = pv(f4['diff_per_mwh']['p'])
-    N['f4-var-trend'] = f"{f4['with_trend']['var']['ratio']:.2f}"
-    N['f4-var-trend-ci'] = ci(f4['with_trend']['var']['lo'], f4['with_trend']['var']['hi'], 2)
+    f4 = S['B4']['split']
+    N['b4-split-p'] = pv(f4['diff_per_mwh']['p'])
+    N['b4-var-trend'] = f"{f4['with_trend']['var']['ratio']:.2f}"
+    N['b4-var-trend-ci'] = ci(f4['with_trend']['var']['lo'], f4['with_trend']['var']['hi'], 2)
+    for k in ('M4', 'B4'):
+        for tag, g in (('', S[k]['split']['lag_range']),
+                       ('-trend', S[k]['split']['with_trend']['lag_range'])):
+            N[f'{k.lower()}-lag{tag}-n'] = str(g['n'])
+            N[f'{k.lower()}-lag{tag}-sig'] = str(g['n_sig_mwh'])
+            N[f'{k.lower()}-lag{tag}-sig-e'] = str(g['n_sig_elast'])
+            N[f'{k.lower()}-lag{tag}-lo'] = f"{g['p_mwh'][0]:.3f}"
+            N[f'{k.lower()}-lag{tag}-hi'] = f"{g['p_mwh'][1]:.3f}"
+    N['split-var-trend'] = f"{sp['with_trend']['var']['ratio']:.2f}"
+    cc = pd.read_csv(os.path.join(RES, 'consumption_checks.csv')).set_index(['spec', 'case'])
+    for k in ('M1', 'M8', 'B1', 'B8'):
+        r = cc.loc[k, 'consumption one-for-one']
+        N[f'{k.lower()}-ec1-mwh'] = f'{abs(r.ratio):.2f}'
+        N[f'{k.lower()}-ec1-mwh-ci'] = ci(r.ratio_lo, r.ratio_hi, 2)
+        N[f'{k.lower()}-ec1-p'] = pv(r.p_restriction)
+        r = cc.loc[k, 'three-month mean consumption']
+        N[f'{k.lower()}-ec3-ec'] = f'{r.ec_ratio:.2f}'
+        N[f'{k.lower()}-ec3-mwh'] = f'{abs(r.ratio):.2f}'
+    N['ec-aux-r2'] = f"{100 * S['consumption_aux']['ec_aux_r2']:.0f}"
+    N['ec-aux-sd'] = f"{100 * S['consumption_aux']['ec_resid_sd']:.1f}"
     fv = pd.read_csv(os.path.join(RES, 'fuel_variants.csv')).set_index('case')
     N['fuel-toe-mwh'] = f"{abs(fv.ratio['All fuels, official toe']):.2f}"
     N['fuel-nat-mwh'] = f"{abs(fv.ratio['Nationwide incl. autoproducers']):.2f}"
     N['fuel-nat-toe-mwh'] = f"{abs(fv.ratio['Nationwide, all fuels, official toe']):.2f}"
+    oil = (y.oil_kbbl * 5.7332 / y.ffi_all_TJ).loc[:2025]
     N['fuel-growth'] = f"{100 * (y.fuel_pwr_TJ[2025] / y.fuel_pwr_TJ[2016] - 1):.1f}"
     tg = pd.read_csv(os.path.join(ROOT, 'data', 'FUEL', 'thermal_generation_annual.csv'),
                      index_col=0).loc[2016:2025].sum(axis=1)
     hr = y.fuel_pwr_TJ.loc[2016:2025] / tg
     h = y.fuel_pwr_TJ.loc[2016:2025].sum() / tg.sum()
+    fb = pd.read_csv(os.path.join(ROOT, 'data', 'FUEL', 'fuel_power_industry.csv'),
+                     encoding='utf-8-sig', index_col=0).loc['2016-01':'2025-12'].sum()
+    gen = pd.read_csv(os.path.join(ROOT, 'data', 'FUEL', 'thermal_generation_annual.csv'),
+                      index_col=0).loc[2016:2025].sum()
+    gas = fb['進口液化天然氣 (千立方公尺)'] * 36.467 / 1e3 / gen.gas_gwh
+    coal = (fb['煙煤-燃料煤 (公噸)'] * 24.476 + fb['亞煙煤 (公噸)'] * 19.7198) / 1e3 / gen.coal_gwh
+    # the constants in run_specs.py must keep matching the data
+    assert max(abs(h - R.HEAT_RATE), abs(gas - R.HEAT_GAS), abs(coal - R.HEAT_COAL)) < 0.006
+    q = panel.loc['2016-01':]
+    N.update({'heat': f'{R.HEAT_RATE}', 'heat-gas': f'{R.HEAT_GAS}', 'heat-coal': f'{R.HEAT_COAL}',
+              'pj-2016': f'{y.ffi_pwr_TJ[2016] / 12e3:.1f}', 'pj-2025': f'{y.ffi_pwr_TJ[2025] / 12e3:.1f}',
+              'pf-peak': f'{q.pf_index.max():.1f}', 'pf-start': f'{q.pf_index.iloc[0]:.1f}',
+              'oil-lo': f'{100 * oil.min():.0f}', 'oil-hi': f'{100 * oil.max():.0f}',
+              **{f'{n}-sh-{Y}': f'{100 * t * gj / 1e3 / y.ffi_pwr_TJ[Y]:.1f}' for Y in (2016, 2025)
+                 for n, t, gj in (('lng', y.lng_t[Y], 48.1364), ('steam', y.steam_t[Y], 24.476))}})
     N.update({'heat-obs': f'{h:.2f}', 'heat-2016': f'{hr[2016]:.1f}', 'heat-2025': f'{hr[2025]:.1f}',
-              'm1-mwh-obs': f"{abs(S['M1']['displacement']['lnRE@8.5']['ratio']) * 8.5 / h:.2f}",
-              'f1-mwh-obs': f"{abs(S['F1']['displacement']['lnRE@8.5']['ratio']) * 8.5 / h:.2f}",
               'imp-burn': f'{(y.ffi_pwr_TJ / y.fuel_pwr_TJ).loc[2016:2025].mean():.2f}'})
 
     path = os.path.join(TAB, 'numbers.tex')
@@ -721,7 +797,19 @@ def book_tables(S):
             '|---|---|---:|---:|---:|---|']
     fuel += [f"| {t} | {nm} | {est(f'{b:.3f}')} | {pv(p)} | {est(f'{m:.2f}', f'[{lo:.2f}, {hi:.2f}]')} |"
              for t, nm, b, p, m, lo, hi in fuel_rows(S)]
-    for name, rows in (('fuel', fuel), ('longrun', lr), ('displacement', disp), ('robustness', rob),
+    cons = ['| Dependent variable | Treatment of consumption | Consumption MWh | Renewables MWh | 95% CI |',
+            '|---|---|---:|---:|---|']
+    for _, r in pd.read_csv(os.path.join(RES, 'consumption_checks.csv')).iterrows():
+        cons.append(f"| {r.spec} | {r.case.capitalize()} | "
+                    f"{est(f'{r.ec_ratio:.2f}', f'{r.ratio:.2f}', f'[{r.ratio_lo:.2f}, {r.ratio_hi:.2f}]')} |")
+    lagt = ['| Dependent variable | Orders | p per MWh | p < 0.05 |', '|---|---:|---|---:|']
+    for k, base in (('M4', 'Imports'), ('B4', 'Fuel burned')):
+        for lab, g in ((base, S[k]['split']['lag_range']),
+                       (base + ', trend', S[k]['split']['with_trend']['lag_range'])):
+            a, b = g['p_mwh']
+            lagt.append(f"| {lab} | {g['n']} | {'<0.001' if b < 0.001 else f'{a:.3f}–{b:.3f}'} | "
+                        f"{g['n_sig_mwh']} |")
+    for name, rows in (('consumption', cons), ('lagrange', lagt), ('fuel', fuel), ('longrun', lr), ('displacement', disp), ('robustness', rob),
                        ('split', split)):
         path = os.path.join(out, f'_{name}.md')
         with open(path, 'w') as fh:
@@ -768,7 +856,7 @@ def f2_ffi_re(panel):
     t = panel.index.to_timestamp()
     for ax, (vals, ylab, title, color) in zip(axes, [
             (panel.ffi_pwr_TJ / 1000, 'PJ per month',
-             r'Power-sector fossil fuel imports ($FFI^{power}$)', SERIES[0]),
+             r'Power-type fossil fuel imports ($FFI^{power}$)', SERIES[0]),
             (panel.re_mwh / 1e6, 'TWh per month',
              'Renewable generation ($RE$)', SERIES[1])]):
         sns.lineplot(x=t, y=vals.values, ax=ax, color=color, lw=1.1)
@@ -956,6 +1044,7 @@ def main():
     t9_sensitivity()
     t10_split(S)
     t11_fuel(S)
+    t12_consumption()
     numbers(panel, S)
 
     print('Figures:')

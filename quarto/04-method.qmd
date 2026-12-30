@@ -122,19 +122,19 @@ $$
 $$
 
 which is small whenever renewable output is small relative to fossil generation. At
-the transition-sample means and $h = 8.5$ TJ/GWh it equals −{{< var m1-lnRE-one >}}. The
+the transition-sample means and $h$ = {{< var heat >}} TJ/GWh it equals −{{< var m1-lnRE-one >}}. The
 ratio $\eta_{RE}/\eta^{1:1}$ is the number of MWh of fossil generation displaced per
 MWh of renewable generation. The same conversion applies to electricity consumption
 and to nuclear generation, which makes the three comparable. It is the closest
 counterpart in this paper to the displacement coefficient of @York2012.
 
-The heat rate $h$ is an assumption. The central value corresponds to a net thermal
-efficiency of 42%, and results are also shown for 7.5 and 9.5 TJ/GWh (48% and
-38%). The official statistics allow the assumption to be
-checked: from 2016 to 2025 power companies burned {{< var heat-obs >}} TJ per GWh of coal- and gas-fired output,
-falling from {{< var heat-2016 >}} to {{< var heat-2025 >}} as newer gas plants entered. The assumed central value is therefore
-somewhat high. At the observed average the primary estimate would be {{< var m1-mwh-obs >}} instead of
-{{< var m1-lnRE-mwh >}}.
+The heat rate $h$ is the average observed for power companies. From 2016 to 2025 they
+burned {{< var heat >}} TJ per GWh of coal- and gas-fired output, falling from {{< var heat-2016 >}}
+to {{< var heat-2025 >}} as newer gas plants entered. Because the plant that responds to
+renewable output need not be the average one, results are also shown at the averages for gas
+alone ({{< var heat-gas >}}) and coal alone ({{< var heat-coal >}}). The source does not say whether
+output is gross or net of the plants' own use. If it is gross, the heat rate per
+net GWh would be a few percent higher and the displacement ratios correspondingly lower.
 A ratio of zero means no displacement, the outcome described as the
 additionality paradox; a ratio of one means full displacement.
 

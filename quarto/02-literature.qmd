@@ -35,9 +35,9 @@ policy ambition and empirical reality. If global markets with their diverse reso
 endowments struggle to achieve a substitution effect, the challenge is likely more
 acute for isolated, import-dependent economies. Indeed,
 @JACOBSON20211065, modelling Western European countries, finds that
-interconnection reduces energy costs and the overbuilding of generation and storage
-in most cases, by about 13% for the region as a whole, although isolated grids
-can also be kept stable at low cost. Isolation therefore raises the cost of
+interconnection reduces costs and the overbuilding of generation and storage in most
+cases, and that interconnecting Western Europe as a whole may lower annual energy costs
+by about 13%, although isolated grids can also be kept stable at low cost. Isolation therefore raises the cost of
 integrating renewables without making it infeasible. This motivates a careful examination of
 whether renewable energy expansion can effectively reduce energy supply from
 fossil fuel imports in national contexts such as Taiwan.

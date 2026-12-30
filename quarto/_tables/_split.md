@@ -1,8 +1,8 @@
 | | MWh per MWh | 95% CI | p |
 |---|---:|---|---:|
-| Dispatchable | −1.19 | [−2.40, 0.03] | |
-| Variable | −0.05 | [−0.56, 0.46] | |
-| Difference | −1.14 | [−2.38, 0.11] | 0.073 |
-| Dispatchable, with trend | −1.07 | [−2.44, 0.30] | |
-| Variable, with trend | 0.26 | [−1.45, 1.97] | |
-| Difference, with trend | −1.33 | [−2.93, 0.28] | 0.105 |
+| Dispatchable | −1.29 | [−2.62, 0.04] | |
+| Variable | −0.09 | [−0.65, 0.47] | |
+| Difference | −1.20 | [−2.57, 0.16] | 0.085 |
+| Dispatchable, with trend | −1.14 | [−2.61, 0.34] | |
+| Variable, with trend | 1.01 | [−1.01, 3.03] | |
+| Difference, with trend | −2.15 | [−4.08, −0.21] | 0.030 |

@@ -478,11 +478,13 @@ def grid_select(y, X, fixed, maxlag=2, maxorder=2, require_no_serial=True):
             cand.append({'p': p, 'q': q, 'aic': aic,
                          'LB_p': float(lb['lb_pvalue'].iloc[0]), 'fit': fit})
     cand.sort(key=lambda d: d['aic'])
+    clean = [c for c in cand if c['LB_p'] > ALPHA]
     if require_no_serial:
         for c in cand:
             if c['LB_p'] > ALPHA:
                 return c['fit'], {'p': c['p'], 'q': c['q'], 'aic': c['aic'],
                                   'LB_p': c['LB_p'], 'clean': True,
+                                  'clean_candidates': clean,
                                   'n_candidates': len(cand)}
     c = cand[0]
     return c['fit'], {'p': c['p'], 'q': c['q'], 'aic': c['aic'], 'LB_p': c['LB_p'],

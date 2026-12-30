@@ -8,19 +8,26 @@
 \toprule
  & Coef. & $p$ & MWh per MWh & 95\% CI \\
 \midrule
-Dispatchable ($\ln RE^{disp}$) & -0.0380 & 0.055 & -1.19 & [-2.40, 0.03] \\
-Variable ($\ln RE^{var}$) & -0.0024 & 0.844 & -0.05 & [-0.56, 0.46] \\
-Difference, elasticities & -0.0355 & 0.100 &  &  \\
-Difference, per MWh &  & 0.073 & -1.14 & [-2.38, 0.11] \\
+Dispatchable ($\ln RE^{disp}$) & -0.0389 & 0.058 & -1.29 & [-2.62, 0.04] \\
+Variable ($\ln RE^{var}$) & -0.0039 & 0.756 & -0.09 & [-0.65, 0.47] \\
+Difference, elasticities & -0.0349 & 0.119 &  &  \\
+Difference, per MWh &  & 0.085 & -1.20 & [-2.57, 0.16] \\
 \addlinespace
 \multicolumn{5}{@{}l}{\textit{With a linear trend}} \\
-Dispatchable &  &  & -1.07 & [-2.44, 0.30] \\
-Variable &  &  & 0.26 & [-1.45, 1.97] \\
-Difference, per MWh &  & 0.105 & -1.33 & [-2.93, 0.28] \\
+Dispatchable &  &  & -1.14 & [-2.61, 0.34] \\
+Variable &  &  & 1.01 & [-1.01, 3.03] \\
+Difference, per MWh &  & 0.030 & -2.15 & [-4.08, -0.21] \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Difference across lag orders within 2 AIC points of the best}} \\
+ & \multicolumn{2}{r}{Range of $p$} & \multicolumn{2}{r}{$p<0.05$, per MWh} \\
+Imports & \multicolumn{2}{r}{0.027--0.089} & \multicolumn{2}{r}{2 of 8} \\
+Imports, trend & \multicolumn{2}{r}{0.027--0.092} & \multicolumn{2}{r}{6 of 8} \\
+Fuel burned & \multicolumn{2}{r}{0.011--0.047} & \multicolumn{2}{r}{7 of 7} \\
+Fuel burned, trend & \multicolumn{2}{r}{$<0.001$} & \multicolumn{2}{r}{5 of 5} \\
 \bottomrule
 \end{tabular}
 \begin{tablenotes}\footnotesize
-\item Delta-method inference; conversion at 8.5 TJ/GWh.
+\item Delta-method inference; conversion at 7.75 TJ/GWh. Lag orders are selected by AIC in each case. Orders within 2 AIC points use the same data, so the counts are not independent tests.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}

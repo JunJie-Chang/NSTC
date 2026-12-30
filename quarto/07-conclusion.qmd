@@ -6,15 +6,15 @@ finds a long-run elasticity of power-type fossil fuel imports with respect to
 renewable generation of {{< var m1-eta >}} over the transition period. Judged against the
 correct benchmark, this is not negligible: it corresponds to about
 {{< var m1-lnRE-mwh >}} MWh of fossil generation displaced per MWh of renewable output,
-similar to the effect of an equal reduction in consumption or an equal increase in
-nuclear output.
+similar to the estimated effect of an equal increase in nuclear output.
 
-The estimate is uncertain. Its interval runs from no displacement to full
-displacement, and it rises to {{< var m8-lnRE-mwh >}} when a trend is included. Replacing imports with fuel actually burned for power supports partial displacement
-({{< var f1-lnRE-mwh >}} MWh, interval {{< var f1-lnRE-mwh-ci >}}). Solar and
-wind appear to displace less than dispatchable sources, but that difference is not
-statistically established and disappears into wide intervals once trends are
-allowed for.
+The size of the effect is uncertain. The interval runs from almost no displacement to full
+displacement, and the estimate rises to {{< var m8-lnRE-mwh >}} when a trend is included. Fuel
+actually burned for power gives a similar {{< var b1-lnRE-mwh >}} MWh ({{< var b1-lnRE-mwh-ci >}}). Both
+models, however, find a weaker response to consumption than an isolated grid should show,
+and correcting for that could change the renewable estimate substantially. Solar and wind appear to
+displace less than dispatchable sources, but the significance of that difference varies with
+lag order and measurement, and the models behave implausibly once trends are allowed for.
 
 The increase in fossil fuel imports since 2016 does not show that the renewable
 build-out failed. It occurred while consumption grew and nuclear generation was phased

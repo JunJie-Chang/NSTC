@@ -3,9 +3,11 @@
 ## Interpretation
 
 The estimates point to partial displacement. In the primary specification one MWh of
-renewable electricity displaces about half a MWh of fossil generation, with an
-interval from roughly zero to one; allowing for a trend moves the estimate close to
-one. This is larger than the displacement coefficient below one-tenth that
+renewable electricity displaces {{< var m1-lnRE-mwh >}} MWh of fossil generation, with an
+interval from roughly zero to one; allowing for a trend moves the estimate to about
+one. The direction is more secure than the size: every specification gives a
+negative coefficient for total renewable output, but the weak consumption response shows that the magnitude depends on how
+demand is measured. This is larger than the displacement coefficient below one-tenth that
 @York2012 reports for electricity, and compatible with the favourable
 results of @KarlilarPata2024, although the latter are elasticities of
 capacity and cannot be compared numerically.
@@ -20,8 +22,9 @@ imports is what remains after renewables met part of that need, and is not evide
 against displacement.
 
 Whether solar and wind displace less than dispatchable sources remains open. The
-point estimates suggest so, and the need for reserves on an isolated grid is a
-plausible reason, but this study does not observe reserves, curtailment or dispatch
+point estimates suggest so, but their significance depends on lag order, on the unit of
+comparison and on the treatment of trends. The need for reserves on an isolated grid is a
+plausible reason, although this study does not observe reserves, curtailment or dispatch
 and cannot test that mechanism.
 
 ## Policy implications
@@ -29,13 +32,13 @@ and cannot test that mechanism.
 The results support cautious conclusions only. First, they give no reason to regard
 renewable expansion as ineffective in limiting fuel imports. Without the growth in
 renewable output, the point
-estimates imply that imports would have been higher, although the interval for the
-primary specification narrowly includes no effect.
+estimates imply that imports would have been higher, although for the
+primary specification an absence of any effect is only marginally rejected.
 
-Second, per MWh, the estimated effects of renewable generation, lower consumption and
-nuclear output are of similar size. Demand-side management [@1457586] is
-therefore a complement to renewable expansion, but the estimates do not show that it
-is the more effective lever. That ranking would depend on the cost of each option,
+Second, in the import model the estimated effects per MWh of renewable generation, lower
+consumption and nuclear output are of similar size, and the consumption effect is probably
+understated. Demand-side management [@1457586] is
+therefore a complement to renewable expansion, but the estimates cannot rank the two. A ranking would also depend on the cost of each option,
 which is not studied here.
 
 Third, the possibility that variable sources displace less than dispatchable ones is
@@ -48,7 +51,7 @@ constraint.
 Three results should be read with care rather than presented without qualification.
 
 **The error correction coefficient exceeds unity in absolute value**
-($\lambda_1$ = {{< var m1-lam >}}, and between {{< var m3-lam >}} and {{< var m8-lam >}} across
+($\lambda_1$ = {{< var m1-lam >}}, and between {{< var m3-lam >}} and {{< var m7-lam >}} across
 specifications). This indicates overshooting rather than instability. With two lags
 the relevant condition concerns the autoregressive roots, whose largest modulus is
 {{< var m1-root >}}, so the system converges while oscillating. The behaviour is
@@ -76,23 +79,19 @@ relationship itself has changed over 26 years.
 
 Several limitations should be acknowledged.
 
-The primary dependent variable is fuel imported, not fuel burned for power. @sec-fuel shows that
-the main result survives the change, but also that the consumption response is poorly
-estimated and that the result varies with the fuels included.
+The primary dependent variable is fuel imported, not fuel burned for power.
+@sec-fuel shows that the sign and approximate size survive the change, but also that
+the result varies with the fuels included.
 
-The conversion to MWh rests on an assumed heat rate and on sample means. Between 7.5
-and 9.5 TJ/GWh the primary estimate ranges from {{< var m1-lnRE-mwh-h75 >}} to
-{{< var m1-lnRE-mwh-h95 >}}. Marginal displacement may also differ from the average,
-because the plant that responds to renewable output need not have the average
-efficiency.
+The consumption response is implausibly weak, and the renewable estimate is sensitive to
+it (@tbl-consumption). Better demand controls, such as cooling degree
+days, working days and industrial production, used directly or as instruments for consumption,
+are the priority for further work.
 
-The LNG calorific value is not drawn from the official table, because the published
-figure is on a volume basis while the import data are on a mass basis. The fuel consumption statistics report gas by both mass and
-volume, which implies about 48 GJ/t on the net basis of the official table; at that value the elasticity is
-{{< var sens-lng-hi >}}. Values between
-48 and 54.4 GJ/t give elasticities from {{< var sens-lng-hi >}} to {{< var sens-lng-lo >}}. Official
-heat values from the 2024 table are applied to all years, although fuel quality has
-changed over time.
+The conversion to MWh uses an average heat rate and sample means. At the averages for gas and
+for coal alone the primary estimate is {{< var m1-lnRE-mwh-gas >}} and {{< var m1-lnRE-mwh-coal >}}
+(@tbl-displacement). Official heat values from the 2024 table are applied to
+all years, although fuel quality has changed over time.
 
 Temperature is not controlled. Seasonal dummies capture the average summer but not
 an unusually hot one, so the consumption coefficient carries some climate noise.
