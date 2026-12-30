@@ -84,7 +84,9 @@ output, where a value near one would be expected on an isolated grid.
 in M1 (*p* {{< var m1-wald-full >}}) or M8 (*p* {{< var m8-wald-full >}}). Of the four models only B1, which uses
 fuel burned (@sec-fuel), rejects it (*p* {{< var b1-wald-full >}}), but its response to
 consumption is itself implausible. That all three responses equal one is rejected in every model, so
-at least one of them is estimated too low. Equality of the three is not rejected in M1
+at least one response differs from the one-for-one benchmark. If that benchmark holds, at least one is
+estimated too low; it need not hold exactly, because the dependent variable leaves out oil and some
+self-generation. Equality of the three is not rejected in M1
 (*p* {{< var m1-wald-equal >}}). The {{< var m1-lnRE-mwh >}} for renewables may therefore reflect an attenuation
 that affects all three coefficients rather than incomplete displacement. This is a possibility, not a
 finding: the test has little power, since it does not reject equality in B1 either, where the
@@ -253,7 +255,7 @@ attenuate the coefficient strongly.
 @tbl-consumption shows how much depends on this. Imposing a one-for-one response
 raises the renewable estimate to {{< var m1-ec1-mwh >}} for imports and {{< var b1-ec1-mwh >}} for fuel
 burned, which suggests that the unrestricted estimates may understate displacement. The
-restriction is, however, rejected by the data in all four models (*p* {{< var m1-ec1-p >}} for M1),
+restriction is, however, rejected by the data in all four models, though only narrowly in M1 (*p* {{< var m1-ec1-p >}}),
 and with a trend it lowers the fuel-burned estimate to {{< var b8-ec1-mwh >}} with an interval that includes zero.
 It is therefore a sensitivity check, not a correction.
 

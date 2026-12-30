@@ -2,7 +2,9 @@
 
 ## Interpretation
 
-The estimates point towards displacement but cannot distinguish partial from full displacement. In
+The estimates point towards displacement, but the primary model cannot distinguish partial from full
+displacement. The fuel-burned model rejects full displacement (*p* {{< var b1-wald-full >}}), but its
+consumption response is implausible, so that rejection is not relied on here. In
 the primary specification one MWh of renewable electricity displaces {{< var m1-lnRE-mwh >}} MWh of fossil
 generation, with an interval from roughly zero to one; allowing for a trend moves the estimate to
 about one. Every specification gives a negative coefficient for total renewable output, although in

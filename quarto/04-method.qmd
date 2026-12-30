@@ -125,7 +125,10 @@ which is small whenever renewable output is small relative to fossil generation.
 the transition-sample means and $h$ = {{< var heat >}} TJ/GWh it equals −{{< var m1-lnRE-one >}}. The
 ratio $\eta_{RE}/\eta^{1:1}$ is the number of MWh of fossil generation displaced per
 MWh of renewable generation. The same conversion applies to electricity consumption
-and to nuclear generation, which makes the three comparable. It is the closest
+and to nuclear generation, which makes the three comparable. Because nuclear output enters as a
+share of consumption, $\eta_{EC}$ alone describes a rise in consumption that nuclear output follows
+in proportion. The response at given nuclear output is
+$\eta_{EC} - \eta_{NUC}\,\overline{NUC}/\overline{EC}$, and it is this quantity that is converted. The ratio for renewables is the closest
 counterpart in this paper to the displacement coefficient of @York2012.
 
 The heat rate $h$ is the average observed for power companies. From 2016 to 2025 they

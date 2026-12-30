@@ -447,7 +447,8 @@ def t8_displacement(S):
     body += [r'\bottomrule', r'\end{tabular}', r'\begin{tablenotes}\footnotesize',
              r'\item Change in coal- and gas-fired generation (MWh) per additional MWh, '
              'evaluated at transition-sample means. ``One-for-one coef.\u0027\u0027 is the value the '
-             r'coefficient would take under full displacement. The heat rate is the 2016--2025 average '
+             r'coefficient would take under full displacement. The response to consumption holds nuclear output, '
+             r'not its share, fixed, so it is not the ratio of the two columns before it. The heat rate is the 2016--2025 average '
              r'for power companies; the last two columns use the averages for gas (6.83) and coal '
              r'(8.83) alone, since the plant that responds need not be average. Uncertainty in the '
              r'heat rate is not included in the intervals, which are bootstrap percentiles and '

@@ -183,14 +183,13 @@ def bootstrap_param_draws(fit, nboot=1000, seed=20260730):
     return pd.DataFrame(draws, columns=fit.ols.params.index)
 
 
-def bootstrap_long_run_all(fit, nboot=2000, seed=20260730):
-    """95% percentile intervals for every long-run coefficient.
+def bootstrap_long_run_draws(fit, nboot=2000, seed=20260730):
+    """Joint draws of every long-run coefficient.
 
-    Uses the draws of ``bootstrap_long_run``, so the intervals agree with it.
+    Same draws as ``bootstrap_long_run``, so percentile intervals agree with it.
     """
     d = bootstrap_param_draws(fit, nboot=nboot, seed=seed)
-    b = pd.DataFrame({c: -d[f'{c}.L1'] / d[f'{fit.y_name}.L1'] for c in fit.lr.index})
-    return pd.DataFrame({'lo': b.quantile(0.025), 'hi': b.quantile(0.975)})
+    return pd.DataFrame({c: -d[f'{c}.L1'] / d[f'{fit.y_name}.L1'] for c in fit.lr.index})
 
 
 def bootstrap_multipliers(fit, target, horizon=24, nboot=500, seed=20260730):

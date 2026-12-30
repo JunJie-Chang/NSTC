@@ -159,6 +159,21 @@ def make_vars(panel, spec, brk=BREAK):
     return y, X, fixed
 
 
+def nuclear_share(panel, start):
+    t = panel.loc[start:]
+    return t.nuc_mwh.mean() / t.ec_mwh.mean()
+
+
+def held_nuclear(beta, share):
+    """Consumption coefficient with nuclear output, not its share, held fixed.
+
+    The regressor is NUC/EC, so b_EC alone lets nuclear output grow with
+    consumption. d ln F / d ln EC at given NUC is b_EC - b_NUC * NUC/EC.
+    ``beta`` is a Series of coefficients or a frame of bootstrap draws.
+    """
+    return beta['lnEC'] - share * beta['nucsh'] if 'nucsh' in beta else beta['lnEC']
+
+
 def displacement(fit, panel, start, freq, dv='ffi_pwr_TJ', boot=True):
     """Convert long-run coefficients to fossil MWh displaced per MWh.
 
@@ -167,30 +182,34 @@ def displacement(fit, panel, start, freq, dv='ffi_pwr_TJ', boot=True):
     -h*S/F (h = heat rate, F = mean fossil imports), not -1, so elasticities of
     sources of different size cannot be compared directly. The ratio is
     evaluated at sample means; for the nuclear share the derivative is
-    d ln F / d(NUC/EC), so S is mean consumption. Intervals are bootstrap
+    d ln F / d(NUC/EC), so S is mean consumption. The response to consumption
+    holds nuclear output fixed, see ``held_nuclear``. Intervals are bootstrap
     percentiles, as for the elasticities, or NaN with ``boot=False``.
     """
-    bc = ardl.bootstrap_long_run_all(fit, nboot=NBOOT, seed=SEED) if boot else None
+    draws = ardl.bootstrap_long_run_draws(fit, nboot=NBOOT, seed=SEED) if boot else None
     p = to_quarterly(panel) if freq == 'Q' else panel
     p = p.loc[start:]
     F = p[dv].mean()
+    share = p.nuc_mwh.mean() / p.ec_mwh.mean()
+    pick = lambda b, c: held_nuclear(b, share) if c == 'lnEC' else b[c]
     scale = {'lnRE': p.re_mwh, 'lnRE_disp': p.re_disp, 'lnRE_var': p.re_var,
              'lnEC': p.ec_mwh, 'nucsh': p.ec_mwh}
     out = {}
     for c, gen in scale.items():
         if c not in fit.lr.index:
             continue
-        r = fit.lr.loc[c]
+        beta = pick(fit.lr.beta, c)
+        lo, hi = np.percentile(pick(draws, c), [2.5, 97.5]) if boot else (np.nan, np.nan)
         for h in HEAT_RATES:
             unit = h * gen.mean() / 1e3 / F      # elasticity equal to one-for-one
             out[f'{c}@{h}'] = {'one_for_one': float(unit),
-                               'ratio': float(r.beta / unit),
-                               'lo': float(bc.lo[c] / unit) if boot else np.nan,
-                               'hi': float(bc.hi[c] / unit) if boot else np.nan}
+                               'ratio': float(beta / unit),
+                               'lo': float(lo / unit),
+                               'hi': float(hi / unit)}
     return out
 
 
-def wald_tests(fit, disp):
+def wald_tests(fit, disp, share):
     """Delta-method Wald tests on the per-MWh responses, all in absolute size.
 
     On an isolated grid each response should be one. The tests ask whether
@@ -202,8 +221,10 @@ def wald_tests(fit, disp):
                      for c in names])
     cols = [f'{fit.y_name}.L1'] + [f'{c}.L1' for c in names]
     th = fit.ols.params[cols].values
-    r = -th[1:] / th[0] / unit
-    J = np.column_stack([th[1:] / th[0] ** 2 / unit, np.diag(-1 / th[0] / unit)])
+    A0 = np.diag(1 / unit)                      # long-run coefficients -> responses
+    A0[1, 2] = -share / unit[1]                 # consumption at given nuclear output
+    r = A0 @ (-th[1:] / th[0])
+    J = A0 @ np.column_stack([th[1:] / th[0] ** 2, -np.eye(3) / th[0]])
     C = J @ fit.ols.cov_params().loc[cols, cols].values @ J.T
 
     def p(A, c):
@@ -307,7 +328,8 @@ def run_one(name, spec, panel):
         summary['displacement'] = displacement(fit, panel, spec['start'], spec['freq'],
                                                spec['dv'])
         if {'lnRE', 'lnEC', 'nucsh'} <= set(spec['regs']):
-            summary['wald'] = wald_tests(fit, summary['displacement'])
+            summary['wald'] = wald_tests(
+                fit, summary['displacement'], nuclear_share(panel, spec['start']))
     if re_var == 'lnRE_var':
         t = panel.loc[spec['start']:]
         bd = ardl.bootstrap_long_run(fit, 'lnRE_disp', nboot=NBOOT, seed=SEED)
@@ -446,18 +468,22 @@ def run_consumption_checks(panel):
         one = {c: HEAT_RATE * g.mean() / 1e3 / F for c, g in
                (('lnRE', t.re_mwh), ('lnEC', t.ec_mwh))}
 
+        share = nuclear_share(panel, spec['start'])
+
         def add(case, f, ec, p_r=np.nan):
             r = f.lr.loc['lnRE']
-            bc = ardl.bootstrap_long_run_all(f, nboot=NBOOT, seed=SEED).loc['lnRE']
+            lo, hi = np.percentile(
+                ardl.bootstrap_long_run_draws(f, nboot=NBOOT, seed=SEED)['lnRE'], [2.5, 97.5])
             rows.append({'spec': name, 'case': case, 'beta': r.beta, 'p': r.p,
-                         'ratio': r.beta / one['lnRE'], 'ratio_lo': bc.lo / one['lnRE'],
-                         'ratio_hi': bc.hi / one['lnRE'], 'ec_ratio': ec, 'p_restriction': p_r})
-        add('unrestricted', fit, fit.lr.loc['lnEC', 'beta'] / one['lnEC'])
+                         'ratio': r.beta / one['lnRE'], 'ratio_lo': lo / one['lnRE'],
+                         'ratio_hi': hi / one['lnRE'], 'ec_ratio': ec, 'p_restriction': p_r})
+        add('unrestricted', fit, held_nuclear(fit.lr.beta, share) / one['lnEC'])
 
-        # beta_EC = e: the lagged level of y becomes (y - e lnEC), same dynamics
+        # b_EC = e + share * b_NUC: y - e lnEC and nucsh + share * lnEC replace the levels
         dy, Z = ardl.build_design(y, X, fixed, info['p'], info['q'])
         Z = Z.copy()
         Z['lnFFI.L1'] = Z['lnFFI.L1'] - one['lnEC'] * Z['lnEC.L1']
+        Z['nucsh.L1'] = Z['nucsh.L1'] + share * Z['lnEC.L1']
         Z = Z.drop(columns='lnEC.L1')
         ols = sm.OLS(dy, Z).fit()
         rf = ardl.UECMFit(y.name, [c for c in X.columns if c != 'lnEC'], info['p'],
@@ -475,7 +501,7 @@ def run_consumption_checks(panel):
             fw = ardl.fit_uecm(y[keep], Xw[keep], fixed[keep], info['p'], info['q'])
             r = fw.lr.loc['lnRE']
             wins.append({'spec': name, 'window': label, 'nobs': fw.nobs,
-                         'ec_ratio': fw.lr.loc['lnEC', 'beta'] / one['lnEC'],
+                         'ec_ratio': held_nuclear(fw.lr.beta, share) / one['lnEC'],
                          'ratio': r.beta / one['lnRE'], 'p': r.p})
     pd.DataFrame(wins).to_csv(os.path.join(RES, 'consumption_windows.csv'), index=False)
     out = pd.DataFrame(rows)

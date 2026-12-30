@@ -89,7 +89,9 @@ electricity consumption is implausibly weak, especially for fuel burned, so the 
 estimate may be too low as well. Dispatchable sources appear to
 displace more than solar and wind, but the significance of that difference depends on lag
 order and measurement. The estimates point towards displacement, on the margin
-of significance, but cannot distinguish partial from full displacement.
+of significance. The primary model cannot distinguish partial from full displacement; the fuel-burned
+model rejects full displacement, but its implausible consumption response makes that
+rejection unreliable.
 \end{abstract}
 
 \section{Research Motivation and Questions}
@@ -565,7 +567,10 @@ which is small whenever renewable output is small relative to fossil generation.
 the transition-sample means and $h = \res{heat}$ TJ/GWh it equals $-\res{m1-lnRE-one}$. The
 ratio $\eta_{RE}/\eta^{1:1}$ is the number of MWh of fossil generation displaced per
 MWh of renewable generation. The same conversion applies to electricity consumption
-and to nuclear generation, which makes the three comparable. It is the closest
+and to nuclear generation, which makes the three comparable. Because nuclear output enters as a
+share of consumption, $\eta_{EC}$ alone describes a rise in consumption that nuclear output follows
+in proportion. The response at given nuclear output is
+$\eta_{EC} - \eta_{NUC}\,\overline{NUC}/\overline{EC}$, and it is this quantity that is converted. The ratio for renewables is the closest
 counterpart in this paper to the displacement coefficient of \textcite{York2012}.
 
 The heat rate $h$ is the average observed for power companies. From 2016 to 2025 they
@@ -672,7 +677,9 @@ Table~\ref{tab:wald} tests what can be said about these sizes. Full displacement
 in M1 ($p \res{m1-wald-full}$) or M8 ($p \res{m8-wald-full}$). Of the four models only B1, which uses
 fuel burned (Section~\ref{sec:fuel}), rejects it ($p \res{b1-wald-full}$), but its response to
 consumption is itself implausible. That all three responses equal one is rejected in every model, so
-at least one of them is estimated too low. Equality of the three is not rejected in M1
+at least one response differs from the one-for-one benchmark. If that benchmark holds, at least one is
+estimated too low; it need not hold exactly, because the dependent variable leaves out oil and some
+self-generation. Equality of the three is not rejected in M1
 ($p \res{m1-wald-equal}$). The \res{m1-lnRE-mwh} for renewables may therefore reflect an attenuation
 that affects all three coefficients rather than incomplete displacement. This is a possibility, not a
 finding: the test has little power, since it does not reject equality in B1 either, where the
@@ -854,7 +861,7 @@ attenuate the coefficient strongly.
 Table~\ref{tab:consumption} shows how much depends on this. Imposing a one-for-one response
 raises the renewable estimate to \res{m1-ec1-mwh} for imports and \res{b1-ec1-mwh} for fuel
 burned, which suggests that the unrestricted estimates may understate displacement. The
-restriction is, however, rejected by the data in all four models ($p \res{m1-ec1-p}$ for M1),
+restriction is, however, rejected by the data in all four models, though only narrowly in M1 ($p \res{m1-ec1-p}$),
 and with a trend it lowers the fuel-burned estimate to \res{b8-ec1-mwh} with an interval that includes zero.
 It is therefore a sensitivity check, not a correction.
 
@@ -913,7 +920,9 @@ the band reflects the greater variation in renewable output in later years.
 
 \subsection{Interpretation}
 
-The estimates point towards displacement but cannot distinguish partial from full displacement. In
+The estimates point towards displacement, but the primary model cannot distinguish partial from full
+displacement. The fuel-burned model rejects full displacement ($p \res{b1-wald-full}$), but its
+consumption response is implausible, so that rejection is not relied on here. In
 the primary specification one MWh of renewable electricity displaces \res{m1-lnRE-mwh} MWh of fossil
 generation, with an interval from roughly zero to one; allowing for a trend moves the estimate to
 about one. Every specification gives a negative coefficient for total renewable output, although in
@@ -1037,10 +1046,11 @@ correct benchmark, this is not negligible: it corresponds to about
 similar to the estimated effect of an equal increase in nuclear output.
 
 The evidence for an effect is on the margin of significance and its size is uncertain. The interval
-runs from no displacement to full displacement, so the study cannot say whether displacement is
+runs from no displacement to full displacement, so the primary model cannot say whether displacement is
 partial or complete, and the estimate rises to \res{m8-lnRE-mwh} when a trend is included. Fuel
-actually burned for power gives a similar \res{b1-lnRE-mwh} MWh (\res{b1-lnRE-mwh-ci}). Both
-models, however, find a weaker response to consumption than an isolated grid should show,
+actually burned for power gives a similar \res{b1-lnRE-mwh} MWh (\res{b1-lnRE-mwh-ci}). That interval excludes full
+displacement, but the model's consumption response is too implausible to rely on this. Both
+models find a weaker response to consumption than an isolated grid should show,
 and correcting for that could change the renewable estimate substantially. Solar and wind appear to
 displace less than dispatchable sources, but the significance of that difference varies with
 lag order and measurement, and the models behave implausibly once trends are allowed for.
