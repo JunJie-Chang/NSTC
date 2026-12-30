@@ -1,0 +1,33 @@
+\begin{table}[htbp]
+\centering
+\caption{Fossil generation displaced per MWh}
+\label{tab:displacement}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{threeparttable}
+\begin{tabular}{@{}llrrrlrr@{}}
+\toprule
+& & & One-for-one & \multicolumn{2}{c}{Central (8.5 TJ/GWh)} & \multicolumn{2}{c}{Alternative} \\
+\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Spec. & 1 MWh more of & Coef. & coef. & MWh & 95\% CI & 7.5 & 9.5 \\
+\midrule
+M1 & Renewables & -0.039 & -0.079 & -0.49 & [-1.01, 0.02] & -0.56 & -0.44 \\
+ & Consumption & 0.555 & 1.013 & 0.55 & [0.18, 0.91] & 0.62 & 0.49 \\
+ & Nuclear & -0.480 & -1.013 & -0.47 & [-0.79, -0.15] & -0.54 & -0.42 \\
+\addlinespace
+M8 (trend) & Renewables & -0.075 & -0.079 & -0.96 & [-1.69, -0.22] & -1.08 & -0.85 \\
+ & Consumption & 0.366 & 1.013 & 0.36 & [-0.05, 0.78] & 0.41 & 0.32 \\
+ & Nuclear & -0.508 & -1.013 & -0.50 & [-0.81, -0.19] & -0.57 & -0.45 \\
+\addlinespace
+M4 (split) & Dispatchable renewables & -0.038 & -0.032 & -1.19 & [-2.40, 0.03] & -1.35 & -1.06 \\
+ & Variable renewables & -0.002 & -0.047 & -0.05 & [-0.56, 0.46] & -0.06 & -0.05 \\
+ & Consumption & 0.348 & 1.013 & 0.34 & [-0.09, 0.78] & 0.39 & 0.31 \\
+ & Nuclear & -0.513 & -1.013 & -0.51 & [-0.84, -0.17] & -0.57 & -0.45 \\
+\addlinespace
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item Change in coal- and gas-fired generation (MWh) per additional MWh, evaluated at transition-sample means. ``One-for-one coef.'' is the value the coefficient would take under full displacement. The fuel-to-power conversion (7.5, 8.5 and 9.5 TJ/GWh; 48, 42 and 38\% efficiency) is an assumption, and its uncertainty is not included in the delta-method intervals. The intervals are not adjusted for the choice of specification.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}

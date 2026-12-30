@@ -134,16 +134,28 @@ def long_run(fit):
     return pd.DataFrame(rows).set_index('var')
 
 
+def _boot_resid(ols):
+    """Centred OLS residuals inflated by sqrt(n / (n - k)).
+
+    OLS residuals have variance sigma^2 (n - k) / n on average. Resampling them
+    raw understates the error variance; with k = 25 and n = 119 that makes every
+    bootstrap interval about 11% too narrow.
+    """
+    e = np.asarray(ols.resid, dtype=float)
+    return (e - e.mean()) * np.sqrt(ols.nobs / ols.df_resid)
+
+
 def bootstrap_long_run(fit, target, nboot=1000, seed=20260730):
     """Percentile CI for beta_target by residual bootstrap.
 
     The long-run coefficient is a ratio of estimates, so its finite-sample
-    distribution is skewed and the delta method can understate the tails.
+    distribution need not be symmetric. Residuals are rescaled for degrees of
+    freedom, see ``_boot_resid``.
     """
     rng = np.random.default_rng(seed)
     Z = fit.design.values
     fitted = fit.ols.fittedvalues.values
-    e = fit.ols.resid.values - fit.ols.resid.values.mean()
+    e = _boot_resid(fit.ols)
     iy = list(fit.ols.params.index).index(f'{fit.y_name}.L1')
     ix = list(fit.ols.params.index).index(f'{target}.L1')
     ZtZ_inv_Zt = np.linalg.pinv(Z)
@@ -163,7 +175,7 @@ def bootstrap_param_draws(fit, nboot=1000, seed=20260730):
     rng = np.random.default_rng(seed)
     Z = fit.design.values
     fitted = fit.ols.fittedvalues.values
-    e = fit.ols.resid.values - fit.ols.resid.values.mean()
+    e = _boot_resid(fit.ols)
     pinv = np.linalg.pinv(Z)
     draws = np.empty((nboot, Z.shape[1]))
     for b in range(nboot):
@@ -214,32 +226,130 @@ def bounds(fit, y, X, fixed, case=3, nsim=100000, seed=20260730):
             'p_upper_sim': float(simd.p_values['upper'])}
 
 
-def mcnown_protocol(fit):
-    """McNown, Sam & Goh (2018) three-test protocol.
+def _rss(dy, W, V):
+    """Residual sums of squares of dy on [W, V], one regression per draw.
+
+    dy : (B, n);  W : (n, m) regressors common to all draws;  V : (B, n, r)
+    regressors that differ by draw (lags of the simulated y). W is partialled
+    out once (Frisch-Waugh-Lovell), leaving an r x r solve per draw. Also
+    returns the coefficients and inverse cross-products on V.
+    """
+    Q, _ = np.linalg.qr(W)
+    ry = dy - (dy @ Q) @ Q.T
+    if V.shape[2] == 0:
+        return (ry ** 2).sum(1), None, None
+    rV = V - np.einsum('nk,bkr->bnr', Q, np.einsum('nk,bnr->bkr', Q, V))
+    A = np.linalg.inv(np.einsum('bnr,bns->brs', rV, rV))
+    g = np.einsum('brs,bs->br', A, np.einsum('bnr,bn->br', rV, ry))
+    e = ry - np.einsum('bnr,br->bn', rV, g)
+    return (e ** 2).sum(1), g, A
+
+
+def _protocol_stats(dy, Y, fixed_part, lev_x, p):
+    """F_overall, t_dv, F_ind for a batch of draws.
+
+    Y : (B, n, p) holding y_{t-1}, Dy_{t-1}, ..., Dy_{t-p+1}.
+    """
+    n = dy.shape[1]
+    W_full = np.column_stack([fixed_part, lev_x])
+    kx = lev_x.shape[1]
+    dof = n - W_full.shape[1] - p
+    rss, g, A = _rss(dy, W_full, Y)
+    s2 = rss / dof
+    t_dv = g[:, 0] / np.sqrt(s2 * A[:, 0, 0])
+    rss_all, _, _ = _rss(dy, fixed_part, Y[:, :, 1:])
+    rss_ind, _, _ = _rss(dy, fixed_part, Y)
+    return ((rss_all - rss) / (kx + 1) / s2, t_dv, (rss_ind - rss) / kx / s2)
+
+
+def mcnown_protocol(fit, nboot=2000, seed=20260730):
+    """Three-test cointegration protocol of McNown, Sam & Goh (2018).
 
     A significant overall F on the lagged levels is not sufficient: degenerate
-    cases can produce it. Cointegration requires rejecting all three.
+    cases can produce it. Cointegration requires rejecting all three of
+      F_overall  all lagged levels zero,
+      t_dv       lagged dependent level zero (one-sided, negative),
+      F_ind      lagged independent levels zero.
+
+    None of these has its textbook t or F distribution when the levels are
+    I(1), so ordinary p-values over-reject. Each p-value here comes from a
+    recursive residual bootstrap that imposes the null of that test. The
+    regressors are held at their observed values (a conditional variant of the
+    paper's scheme, which also resamples the regressors).
     """
-    idx = list(fit.ols.params.index)
-    # 1. overall F on all lagged levels
-    R = np.zeros((len(fit.level_terms), len(idx)))
-    for r, name in enumerate(fit.level_terms):
-        R[r, idx.index(name)] = 1.0
-    f_all = fit.ols.f_test(R)
-    # 2. t on the lagged dependent variable
-    t_dv = fit.ols.t_test(f'{fit.y_name}.L1 = 0')
-    # 3. F on the lagged independent levels only
-    ind = [f'{c}.L1' for c in fit.x_names]
-    R2 = np.zeros((len(ind), len(idx)))
-    for r, name in enumerate(ind):
-        R2[r, idx.index(name)] = 1.0
-    f_ind = fit.ols.f_test(R2)
-    reject = (float(f_all.pvalue) < ALPHA and float(t_dv.pvalue) < ALPHA
-              and float(f_ind.pvalue) < ALPHA)
-    return {'F_overall': float(f_all.fvalue), 'F_overall_p': float(f_all.pvalue),
-            't_dv': float(np.squeeze(t_dv.tvalue)), 't_dv_p': float(np.squeeze(t_dv.pvalue)),
-            'F_ind': float(f_ind.fvalue), 'F_ind_p': float(f_ind.pvalue),
-            'cointegrated': bool(reject)}
+    names = list(fit.design.columns)
+    Z, dy = fit.design.values, fit.dy.values
+    n, p = len(dy), fit.p
+    ylags = [f'{fit.y_name}.L1'] + [f'D.{fit.y_name}.L{i}' for i in range(1, p)]
+    lev_names = [f'{c}.L1' for c in fit.x_names]
+    iy = [names.index(c) for c in ylags]
+    ix = [names.index(c) for c in lev_names]
+    # columns that are identically zero carry nothing and break the QR step
+    ifx = [i for i, c in enumerate(names)
+           if i not in iy and i not in ix and np.any(Z[:, i] != 0)]
+    fixed_part, lev_x = Z[:, ifx], Z[:, ix]
+    obs = [float(v[0]) for v in _protocol_stats(
+        dy[None, :], Z[:, iy][None, :, :], fixed_part, lev_x, p)]
+
+    rng = np.random.default_rng(seed)
+    drop = {'F_overall': [iy[0]] + ix, 't_dv': [iy[0]], 'F_ind': ix}
+    pvals = {}
+    for j, (test, zero) in enumerate(drop.items()):
+        keep = [i for i in range(len(names)) if i not in zero]
+        r = sm.OLS(dy, Z[:, keep]).fit()
+        b = np.zeros(len(names))
+        b[keep] = r.params
+        e = _boot_resid(r)[rng.integers(0, n, (nboot, n))]
+        det = Z[:, [i for i in range(len(names)) if i not in iy]] @ \
+            b[[i for i in range(len(names)) if i not in iy]]
+        Y = np.empty((nboot, n, p))
+        D = np.empty((nboot, n))
+        state = np.tile(Z[0, iy], (nboot, 1))
+        for t in range(n):
+            Y[:, t, :] = state
+            D[:, t] = det[t] + state @ b[iy] + e[:, t]
+            new = state.copy()
+            new[:, 0] = state[:, 0] + D[:, t]
+            if p > 1:
+                new[:, 1] = D[:, t]
+                new[:, 2:] = state[:, 1:-1]
+            state = new
+        sim = _protocol_stats(D, Y, fixed_part, lev_x, p)[j]
+        hits = (sim <= obs[j]) if test == 't_dv' else (sim >= obs[j])
+        pvals[test] = float((1 + hits.sum()) / (nboot + 1))
+    return {'F_overall': obs[0], 'F_overall_p': pvals['F_overall'],
+            't_dv': obs[1], 't_dv_p': pvals['t_dv'],
+            'F_ind': obs[2], 'F_ind_p': pvals['F_ind'],
+            'nboot': nboot,
+            'cointegrated': bool(max(pvals.values()) < ALPHA)}
+
+
+def ar_root_modulus(fit):
+    """Largest modulus of the autoregressive roots of the levels representation.
+
+    |1 + lam_y| < 1 is the stability condition only when p = 1.
+    """
+    b = fit.ols.params
+    phi = [float(b.get(f'D.{fit.y_name}.L{i}', 0.0)) for i in range(1, fit.p)]
+    a = np.zeros(fit.p)              # y_t = a_1 y_{t-1} + ... + a_p y_{t-p}
+    a[0] = 1.0 + fit.lam_y
+    for i, f in enumerate(phi, start=1):
+        a[i - 1] += f
+        a[i] -= f
+    return float(np.abs(np.roots(np.r_[1.0, -a])).max())
+
+
+def coef_difference(fit, a, b, wa=1.0, wb=1.0):
+    """Delta-method test of wa * beta_a = wb * beta_b."""
+    par, V = fit.ols.params, fit.ols.cov_params()
+    ly = fit.lam_y
+    d = -(wa * par[f'{a}.L1'] - wb * par[f'{b}.L1']) / ly
+    g = pd.Series(0.0, index=par.index)
+    g[f'{a}.L1'], g[f'{b}.L1'] = -wa / ly, wb / ly
+    g[f'{fit.y_name}.L1'] = -d / ly
+    se = float(np.sqrt(g @ V @ g))
+    return {'diff': float(d), 'se': se,
+            'p': float(2 * (1 - sm.stats.stattools.stats.norm.cdf(abs(d / se))))}
 
 
 # -------------------------------------------------------------------------- diagnostics
@@ -269,29 +379,48 @@ def diagnostics(fit):
             'no_serial_corr': bool(lb['lb_pvalue'].iloc[0] > ALPHA)}
 
 
+def cusumsq_c0(T):
+    """5% two-sided CUSUMSQ band half-width, Edgerton & Wells (1994).
+
+    Same approximation and constants as statsmodels' RecursiveLS. The effective
+    sample is T/2 - 1, not T: using T gives a band roughly sqrt(2) too narrow.
+    """
+    m = 0.5 * T - 1
+    return 1.3581015 / m ** 0.5 - 0.6701218 / m - 0.8858694 / m ** 1.5
+
+
 def cusum(fit):
-    """Recursive-residual CUSUM and CUSUMSQ with 5% bands (Brown-Durbin-Evans)."""
+    """Recursive-residual CUSUM and CUSUMSQ with 5% bands (Brown-Durbin-Evans).
+
+    A one-step forecast error exists only when z_t lies in the row space of the
+    earlier rows. The first observation of a new dummy (the break) does not, so
+    it is skipped rather than given an arbitrary minimum-norm forecast.
+    """
     Z, yv = fit.design.values, fit.dy.values
+    scale = np.abs(Z).max(axis=0)
+    Z = Z / np.where(scale > 0, scale, 1.0)
     n, k = Z.shape
-    rr = []
-    for t in range(k, n):
-        b = np.linalg.pinv(Z[:t]) @ yv[:t]
+    rr, idx = [], []
+    for t in range(1, n):
+        pinv = np.linalg.pinv(Z[:t], rcond=1e-10)
         zt = Z[t]
-        f = 1.0 + zt @ np.linalg.pinv(Z[:t].T @ Z[:t]) @ zt
-        rr.append((yv[t] - zt @ b) / np.sqrt(f))
+        proj = zt @ pinv                       # weights on the earlier rows
+        if np.abs(proj @ Z[:t] - zt).max() > 1e-6:
+            continue
+        rr.append((yv[t] - proj @ yv[:t]) / np.sqrt(1.0 + proj @ proj))
+        idx.append(fit.design.index[t])
     rr = np.asarray(rr)
     s = rr.std(ddof=1)
     T = len(rr)
     cs = np.cumsum(rr) / s
     a = 0.948  # 5% for CUSUM
     r = np.arange(1, T + 1)
-    band = a * np.sqrt(T) + 2 * a * (r - 0) / np.sqrt(T)
+    band = a * np.sqrt(T) + 2 * a * r / np.sqrt(T)
     css = np.cumsum(rr ** 2) / np.sum(rr ** 2)
-    c0 = 0.0 + 1.358 / (np.sqrt(T - 1) + 0.12 + 0.11 / np.sqrt(T - 1))
-    idx = fit.design.index[k:]
+    c0 = cusumsq_c0(T)
     return pd.DataFrame({'cusum': cs, 'band': band,
                          'cusumsq': css, 'sq_lo': r / T - c0, 'sq_hi': r / T + c0},
-                        index=idx), {
+                        index=pd.Index(idx, name=fit.design.index.name)), {
         'cusum_stable': bool(np.all(np.abs(cs) < band)),
         'cusumsq_stable': bool(np.all((css > r / T - c0) & (css < r / T + c0)))}
 
@@ -324,6 +453,10 @@ def dynamic_multipliers(fit, target, horizon=24):
 def grid_select(y, X, fixed, maxlag=2, maxorder=2, require_no_serial=True):
     """AIC order selection restricted to models with clean residuals.
 
+    AIC is compared on one common estimation window. Lower-order models lose
+    fewer initial observations, and AIC values from different samples are not
+    comparable. The chosen order is then re-estimated on all usable rows.
+
     Returns the lowest-AIC model that passes Ljung-Box(12) at 5%; if none does,
     returns the lowest-AIC model overall with ``clean=False`` recorded so the
     write-up reports the failure instead of hiding it.
@@ -331,6 +464,8 @@ def grid_select(y, X, fixed, maxlag=2, maxorder=2, require_no_serial=True):
     import itertools
     names = list(X.columns)
     cand = []
+    start = build_design(y, X, fixed, maxlag,
+                         {c: maxorder for c in names})[0].index[0]
     for p in range(1, maxlag + 1):
         for combo in itertools.product(range(1, maxorder + 1), repeat=len(names)):
             q = dict(zip(names, combo))
@@ -339,7 +474,8 @@ def grid_select(y, X, fixed, maxlag=2, maxorder=2, require_no_serial=True):
             except Exception:
                 continue
             lb = acorr_ljungbox(fit.ols.resid, lags=[LM_LAGS], model_df=0)
-            cand.append({'p': p, 'q': q, 'aic': fit.aic,
+            aic = float(sm.OLS(fit.dy.loc[start:], fit.design.loc[start:]).fit().aic)
+            cand.append({'p': p, 'q': q, 'aic': aic,
                          'LB_p': float(lb['lb_pvalue'].iloc[0]), 'fit': fit})
     cand.sort(key=lambda d: d['aic'])
     if require_no_serial:

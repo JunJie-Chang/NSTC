@@ -9,19 +9,20 @@
 \toprule
 Test & M1 & M2 & M3 & M4 & M5 & M6 & M7 & M8 & M9 \\
 \midrule
-Ljung--Box(12) & 0.139 & 0.136 & 0.069 & 0.064 & 0.099 & 0.116 & 0.155 & 0.258 & 0.104 \\
-ARCH(12) & 0.271 & 0.695 & 0.041 & 0.211 & 0.212 & 0.084 & 0.151 & 0.328 & 0.323 \\
-Jarque--Bera & 0.898 & 0.617 & 0.867 & 0.945 & 0.997 & 0.369 & 0.753 & 0.964 & 0.888 \\
-RESET & 0.652 & 0.433 & 0.627 & 0.607 & 0.472 & 0.315 & 0.726 & 0.810 & 0.653 \\
-Adj. $R^2$ & 0.776 & 0.729 & 0.668 & 0.767 & 0.760 & 0.982 & 0.782 & 0.780 & 0.770 \\
+Ljung--Box(12) & 0.139 & 0.136 & 0.069 & 0.201 & 0.334 & 0.144 & 0.155 & 0.258 & 0.104 \\
+ARCH(12) & 0.271 & 0.695 & 0.041 & 0.274 & 0.380 & 0.103 & 0.151 & 0.328 & 0.323 \\
+Jarque--Bera & 0.898 & 0.617 & 0.867 & 0.955 & 0.779 & 0.492 & 0.753 & 0.964 & 0.888 \\
+RESET & 0.652 & 0.433 & 0.627 & 0.643 & 0.549 & 0.645 & 0.726 & 0.810 & 0.653 \\
+Adj. $R^2$ & 0.776 & 0.729 & 0.668 & 0.772 & 0.762 & 0.937 & 0.782 & 0.780 & 0.770 \\
 Resid. SD & 0.052 & 0.054 & 0.066 & 0.052 & 0.054 & 0.023 & 0.052 & 0.051 & 0.052 \\
-Max VIF & 3.36 & 3.38 & 7.00 & 3.26 & 2.79 & 4.90 & 3.36 & 3.36 & 5.50 \\
-CUSUM stable & Yes & Yes & Yes & Yes & Yes & Yes & Yes & Yes & No \\
-CUSUMSQ stable & Yes & Yes & No & Yes & Yes & No & Yes & Yes & Yes \\
+Max VIF & 3.36 & 3.38 & 7.00 & 3.23 & 2.72 & 4.45 & 3.36 & 3.36 & 5.50 \\
+CUSUM stable & Yes & Yes & Yes & Yes & No & Yes & Yes & Yes & Yes \\
+CUSUMSQ stable & Yes & Yes & No & Yes & Yes & Yes & Yes & Yes & Yes \\
+AR root modulus & 0.45 & 0.13 & 0.04 & 0.44 & 0.38 & 0.29 & 0.47 & 0.48 & 0.45 \\
 \bottomrule
 \end{tabular}
 \begin{tablenotes}\footnotesize
-\item Entries for the four tests are $p$-values; values above 0.05 mean the null of no serial correlation, no ARCH, normality and correct functional form is not rejected. VIF is computed on the lagged level terms. Stability from recursive-residual CUSUM and CUSUMSQ at the 5\% level.
+\item Entries for the four tests are $p$-values; values above 0.05 mean the null of no serial correlation, no ARCH, normality and correct functional form is not rejected. VIF is computed on the lagged level terms. Stability from recursive-residual CUSUM and CUSUMSQ at the 5\% level (CUSUMSQ band: Edgerton and Wells, 1994). An AR root modulus below one means the adjustment is dynamically stable.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}

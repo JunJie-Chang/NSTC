@@ -171,18 +171,18 @@ def t2_unitroot():
     ur = pd.read_csv(os.path.join(RES, 'unit_root.csv'))
     body = [r'\begin{table}[htbp]', r'\centering',
             r'\caption{Unit root tests}', r'\label{tab:unitroot}', r'\small',
-            r'\begin{tabular}{lrrrrrl}', r'\toprule',
-            r'& \multicolumn{2}{c}{Level} & \multicolumn{2}{c}{First difference}'
+            r'\begin{tabular}{lrrrrrrl}', r'\toprule',
+            r'& \multicolumn{3}{c}{Level} & \multicolumn{2}{c}{First difference}'
             r' & \multicolumn{2}{c}{Zivot--Andrews} \\',
-            r'\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}',
-            r'Variable & ADF & KPSS & ADF & KPSS & $p$ & Break \\', r'\midrule']
+            r'\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}',
+            r'Variable & ADF & ADF$^{sa}$ & KPSS & ADF & KPSS & $p$ & Break \\', r'\midrule']
     for sample, title in [('transition', 'Panel A: Transition sample (2016:01--2026:01)'),
                           ('full', 'Panel B: Full sample (2000:01--2026:01)')]:
-        body.append(r'\multicolumn{7}{l}{\textit{' + title + r'}} \\')
+        body.append(r'\multicolumn{8}{l}{\textit{' + title + r'}} \\')
         for _, r in ur[ur['sample'] == sample].iterrows():
             body.append(' & '.join([
                 PRETTY.get(r['var'], r['var']),
-                fmt(r.adf_level_p), fmt(r.kpss_level_p),
+                fmt(r.adf_level_p), fmt(r.adf_sa_p), fmt(r.kpss_level_p),
                 fmt(r.adf_diff_p), fmt(r.kpss_diff_p),
                 fmt(r.za_p), str(r.za_break).replace('-', ':')]) + r' \\')
         if sample == 'transition':
@@ -190,7 +190,8 @@ def t2_unitroot():
     body += [r'\bottomrule', r'\end{tabular}',
              r'\begin{tablenotes}\footnotesize',
              r'\item Entries are $p$-values. ADF includes a constant and trend in '
-             r'levels, a constant in differences; $H_0$: unit root. KPSS $H_0$: '
+             r'levels, a constant in differences; $H_0$: unit root. ADF$^{sa}$ repeats the '
+             r'levels test after removing monthly means. KPSS $H_0$: '
              r'stationarity. Zivot--Andrews allows one endogenous break; $H_0$: unit '
              r'root with break. KPSS $p$-values are bounded at 0.01 and 0.10 by the '
              r'lookup table.',
@@ -206,7 +207,7 @@ def t3_bounds(S):
             r' & Cointegrated \\',
             r'\cmidrule(lr){5-6}', r' & & & & Lower & Upper & \\', r'\midrule']
     for k, v in S.items():
-        if k == 'M10':
+        if k not in R.SPECS:
             continue
         m, b = v['mcnown'], v['bounds']
         body.append(' & '.join([
@@ -220,9 +221,11 @@ def t3_bounds(S):
              r'\item $F_{overall}$ tests $H_0:\lambda_1=\cdots=\lambda_{k+1}=0$ on the '
              r'lagged levels. Cointegration additionally requires rejecting $H_0:'
              r'\lambda_{y}=0$ ($t_{DV}$) and $H_0$: lagged independent levels jointly '
-             r'zero ($F_{ind}$), which rules out the degenerate cases. Critical values '
-             r'are simulated at the actual sample size (100{,}000 replications) rather '
-             r'than taken from the asymptotic table. $^{*}p<0.10$, $^{**}p<0.05$, '
+             r'zero ($F_{ind}$), which rules out the degenerate cases. Stars are based on '
+             r'recursive-bootstrap $p$-values with the null of each test imposed (2{,}000 '
+             r'replications), not on the standard $t$ and $F$ distributions. The bounds are '
+             r'simulated at the actual sample size (100{,}000 replications) and do not '
+             r'allow for the seasonal and break dummies. $^{*}p<0.10$, $^{**}p<0.05$, '
              r'$^{***}p<0.01$.',
              r'\end{tablenotes}', r'\end{table}', '']
     write('T3_bounds.tex', '\n'.join(body))
@@ -231,7 +234,7 @@ def t3_bounds(S):
 def t4_longrun(S):
     order = ['lnRE', 'lnRE_disp', 'lnRE_var', 'lnEC', 'nucsh', 'lnER', 'lnPF',
              'lnP_coal', 'lnP_lng']
-    cols = ['M1', 'M2', 'M3', 'M4', 'M5']
+    cols = ['M1', 'M8', 'M2', 'M3', 'M4', 'M5']
     body = [r'\begin{table}[htbp]', r'\centering',
             r'\caption{Long-run coefficients}', r'\label{tab:longrun}',
             r'\footnotesize',
@@ -267,8 +270,8 @@ def t4_longrun(S):
              r'\begin{tablenotes}\footnotesize',
              r'\item Long-run coefficients $\beta_i=-\lambda_i/\lambda_y$ from the '
              r'unrestricted ECM, delta-method standard errors in parentheses. '
-             r'$\eta_{RE}$ is the coefficient on the renewable term. M1 main; '
-             r'M2 $FFI^{all}$; M3 full sample; M4 renewables split into dispatchable '
+             r'$\eta_{RE}$ is the coefficient on the renewable term (variable renewables in '
+             r'M4). M1 main; M8 adds a linear trend; M2 $FFI^{all}$; M3 full sample; M4 renewables split into dispatchable '
              r'and variable; M5 drops $NUC^{share}$. All specifications include '
              r'centred seasonal dummies and a 2022:11 break dummy. '
              r'$^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.',
@@ -337,7 +340,7 @@ def t6_diagnostics(S):
     tests = [('LB_p', r'Ljung--Box(12)'), ('ARCH_p', r'ARCH(12)'),
              ('JB_p', r'Jarque--Bera'), ('RESET_p', r'RESET'),
              ('R2_adj', r'Adj. $R^2$'), ('resid_sd', r'Resid. SD')]
-    cols = [k for k in S if k != 'M10']
+    cols = [k for k in S if k in R.SPECS]
     # 10 columns: footnotesize plus tight column separation to stay inside the
     # text block at a4/2.5cm margins.
     body = [r'\begin{table}[htbp]', r'\centering',
@@ -355,13 +358,16 @@ def t6_diagnostics(S):
     body.append('CUSUMSQ stable & ' +
                 ' & '.join('Yes' if S[c]['stability']['cusumsq_stable'] else 'No'
                            for c in cols) + r' \\')
+    body.append('AR root modulus & ' +
+                ' & '.join(fmt(S[c]['ar_root_modulus'], 2) for c in cols) + r' \\')
     body += [r'\bottomrule', r'\end{tabular}',
              r'\begin{tablenotes}\footnotesize',
              r'\item Entries for the four tests are $p$-values; values above 0.05 mean '
              r'the null of no serial correlation, no ARCH, normality and correct '
              r'functional form is not rejected. VIF is computed on the lagged level '
              r'terms. Stability from recursive-residual CUSUM and CUSUMSQ at the 5\% '
-             r'level.',
+             r'level (CUSUMSQ band: Edgerton and Wells, 1994). An AR root modulus below one '
+             r'means the adjustment is dynamically stable.',
              r'\end{tablenotes}', r'\end{table}', '']
     write('T6_diagnostics.tex', '\n'.join(body))
 
@@ -377,13 +383,18 @@ def t7_robustness(S):
             r'Spec. & Variation & $\eta_{RE}$ & Std. err. & $p$ & Bootstrap 95\% CI \\',
             r'\midrule']
     for k, v in S.items():
-        if k == 'M10':
+        if k not in R.SPECS:
             continue
         body.append(' & '.join([
             k, tex(v['label']),
             f"{v['eta_re']:.4f}{stars(v['eta_re_p'])}",
             fmt(v['eta_re_se'], 4), fmt(v['eta_re_p'], 3),
             f"[{v['eta_re_ci_boot'][0]:.3f}, {v['eta_re_ci_boot'][1]:.3f}]"]) + r' \\')
+        if 'split' in v:
+            d, ci = v['long_run']['lnRE_disp'], v['split']['disp_ci_boot']
+            body.append(' & '.join([
+                '', r'\quad dispatchable term', f"{d['beta']:.4f}{stars(d['p'])}",
+                fmt(d['se'], 4), fmt(d['p'], 3), f'[{ci[0]:.3f}, {ci[1]:.3f}]']) + r' \\')
     m10 = S['M10']
     body += [r'\midrule',
              r'\multicolumn{6}{@{}l}{\textit{M10: rolling $\eta_{RE}$, '
@@ -393,12 +404,193 @@ def t7_robustness(S):
              f"ending at {m10['beta_last']:.4f}}} \\\\",
              r'\bottomrule', r'\end{tabular}',
              r'\begin{tablenotes}\footnotesize',
-             r'\item In M4 the reported coefficient is on $\ln RE^{var}$ (variable '
-             r'renewables). Bootstrap confidence intervals use 2{,}000 residual '
-             r'resamples and are preferred to the delta method because $\eta_{RE}$ is '
-             r'a ratio of estimates. $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.',
+             r'\item The M4 row is the coefficient on $\ln RE^{var}$ (variable renewables), '
+             r'followed by the dispatchable term. M6 does not pass the cointegration '
+             r'protocol. Bootstrap confidence intervals use 2{,}000 residual '
+             r'resamples, rescaled for degrees of freedom. $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.',
              r'\end{tablenotes}', r'\end{table}', '']
     write('T7_robustness.tex', '\n'.join(body))
+
+
+def _ci(d, k=2):
+    return f"[{d['lo']:.{k}f}, {d['hi']:.{k}f}]"
+
+
+def t8_displacement(S):
+    """Long-run coefficients as fossil MWh per MWh, comparable across sources."""
+    names = {'lnRE': 'Renewables', 'lnRE_disp': 'Dispatchable renewables',
+             'lnRE_var': 'Variable renewables', 'lnEC': 'Consumption', 'nucsh': 'Nuclear'}
+    body = [r'\begin{table}[htbp]', r'\centering',
+            r'\caption{Fossil generation displaced per MWh}', r'\label{tab:displacement}',
+            r'\footnotesize', r'\setlength{\tabcolsep}{4pt}',
+            r'\begin{tabular}{@{}llrrrlrr@{}}', r'\toprule',
+            r'& & & One-for-one & \multicolumn{2}{c}{Central (8.5 TJ/GWh)} & '
+            r'\multicolumn{2}{c}{Alternative} \\',
+            r'\cmidrule(lr){5-6}\cmidrule(lr){7-8}',
+            r'Spec. & 1 MWh more of & Coef. & coef. & MWh & 95\% CI & 7.5 & 9.5 \\', r'\midrule']
+    for k, lab in (('M1', 'M1'), ('M8', 'M8 (trend)'), ('M4', 'M4 (split)')):
+        d = S[k]['displacement']
+        for i, v in enumerate([v for v in names if f'{v}@8.5' in d]):
+            c = d[f'{v}@{R.HEAT_RATE}']
+            sign = 1 if v == 'lnEC' else -1
+            body.append(' & '.join([
+                lab if i == 0 else '', names[v],
+                f"{S[k]['long_run'][v]['beta']:.3f}", f"{sign * c['one_for_one']:.3f}",
+                f"{c['ratio']:.2f}", _ci(c), f"{d[f'{v}@7.5']['ratio']:.2f}",
+                f"{d[f'{v}@9.5']['ratio']:.2f}"]) + r' \\')
+        body.append(r'\addlinespace')
+    body += [r'\bottomrule', r'\end{tabular}', r'\begin{tablenotes}\footnotesize',
+             r'\item Change in coal- and gas-fired generation (MWh) per additional MWh, '
+             'evaluated at transition-sample means. ``One-for-one coef.\u0027\u0027 is the value the '
+             r'coefficient would take under full displacement. The fuel-to-power conversion '
+             r'(7.5, 8.5 and 9.5 TJ/GWh; 48, 42 and 38\% efficiency) is an assumption, and its '
+             r'uncertainty is not included in the delta-method intervals. The intervals are '
+             r'not adjusted for the choice of specification.',
+             r'\end{tablenotes}', r'\end{table}', '']
+    write('T8_displacement.tex', '\n'.join(body))
+
+
+def t9_sensitivity():
+    d = pd.read_csv(os.path.join(RES, 'sensitivity.csv')).fillna('')
+    body = [r'\begin{table}[htbp]', r'\centering',
+            r'\caption{Sensitivity of the primary specification}', r'\label{tab:sensitivity}',
+            r'\footnotesize', r'\begin{tabular}{@{}llrrrrl@{}}', r'\toprule',
+            r'Change & Variant & $N$ & $\eta_{RE}$ & $p$ & MWh per MWh & 95\% CI \\', r'\midrule']
+    prev = None
+    for _, r in d.iterrows():
+        body.append(' & '.join([r.group if r.group != prev else '', r.case, str(r.nobs),
+                                f'{r.beta:.3f}{stars(r.p)}', fmt(r.p), f'{r.ratio:.2f}',
+                                f'[{r.ratio_lo:.2f}, {r.ratio_hi:.2f}]']) + r' \\')
+        prev = r.group
+    body += [r'\bottomrule', r'\end{tabular}', r'\begin{tablenotes}\footnotesize',
+             r'\item Each row changes one element of M1 (lag order fixed at $p=2$, $q=1$). '
+             r'MWh per MWh as in Table~\ref{tab:displacement} at 8.5 TJ/GWh. Every variant '
+             r'estimated is shown. $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.',
+             r'\end{tablenotes}', r'\end{table}', '']
+    write('T9_sensitivity.tex', '\n'.join(body))
+
+
+def t10_split(S):
+    m, sp = S['M4'], S['M4']['split']
+    tr = sp['with_trend']
+    lr, d = m['long_run'], m['displacement']
+    row = lambda lab, *c: lab + ' & ' + ' & '.join(c) + r' \\'
+    body = [r'\begin{table}[htbp]', r'\centering',
+            r'\caption{Dispatchable and variable renewables (specification M4)}',
+            r'\label{tab:split}', r'\small', r'\begin{tabular}{@{}lrrrl@{}}', r'\toprule',
+            r' & Coef. & $p$ & MWh per MWh & 95\% CI \\', r'\midrule']
+    for v, lab in (('lnRE_disp', r'Dispatchable ($\ln RE^{disp}$)'),
+                   ('lnRE_var', r'Variable ($\ln RE^{var}$)')):
+        c = d[f'{v}@{R.HEAT_RATE}']
+        body.append(row(lab, f"{lr[v]['beta']:.4f}", fmt(lr[v]['p']), f"{c['ratio']:.2f}", _ci(c)))
+    e, q = sp['diff_elasticity'], sp['diff_per_mwh']
+    z = lambda x: f"[{x['diff'] - 1.96 * x['se']:.2f}, {x['diff'] + 1.96 * x['se']:.2f}]"
+    body += [row('Difference, elasticities', f"{e['diff']:.4f}", fmt(e['p']), '', ''),
+             row('Difference, per MWh', '', fmt(q['p']), f"{q['diff']:.2f}", z(q)),
+             r'\addlinespace', r'\multicolumn{5}{@{}l}{\textit{With a linear trend}} \\',
+             row('Dispatchable', '', '', f"{tr['disp']['ratio']:.2f}", _ci(tr['disp'])),
+             row('Variable', '', '', f"{tr['var']['ratio']:.2f}", _ci(tr['var'])),
+             row('Difference, per MWh', '', fmt(tr['diff_per_mwh']['p']),
+                 f"{tr['diff_per_mwh']['diff']:.2f}", z(tr['diff_per_mwh'])),
+             r'\bottomrule', r'\end{tabular}', r'\begin{tablenotes}\footnotesize',
+             r'\item Delta-method inference; conversion at 8.5 TJ/GWh.',
+             r'\end{tablenotes}', r'\end{table}', '']
+    write('T10_split.tex', '\n'.join(body))
+
+
+# ================================================================ numbers quoted in text
+def numbers(panel, S):
+    """Every estimate quoted in the prose, as text, under one key each.
+
+    Written twice: numbers.tex for the paper (``\\res{key}``) and _variables.yml
+    for the Quarto book (``{{< var key >}}``), so prose cannot drift from tables.
+    """
+    N = {}
+    ci = lambda lo, hi, k: f'[{lo:.{k}f}, {hi:.{k}f}]'
+    pv = lambda p: '< 0.001' if p < 0.001 else f'= {p:.3f}'     # reads after "p"
+    for k in R.SPECS:
+        v = S[k]
+        n = k.lower()
+        N[f'{n}-eta'] = f"{v['eta_re']:.3f}"
+        N[f'{n}-p'] = pv(v['eta_re_p'])
+        N[f'{n}-ci'] = ci(*v['eta_re_ci_boot'], 3)
+        N[f'{n}-ci-delta'] = ci(*v['eta_re_ci_delta'], 3)
+        N[f'{n}-lam'] = f"{v['lam_y']:.3f}"
+        N[f'{n}-root'] = f"{v['ar_root_modulus']:.2f}"
+        N[f'{n}-n'], N[f'{n}-k'] = str(v['nobs']), str(v['n_params'])
+        N[f'{n}-F'] = f"{v['bounds']['F']:.2f}"
+        N[f'{n}-cvhi'] = f"{v['bounds']['cv_sim_99'][1]:.2f}"
+        for t in ('LB', 'ARCH', 'JB', 'RESET'):
+            N[f'{n}-{t}'] = pv(v['diagnostics'][f'{t}_p'])
+        N[f'{n}-pv'] = pv(v['eta_re_p']).replace('= ', '').replace('< ', '<')   # table cell
+        N[f'{n}-r2'] = f"{v['diagnostics']['R2_adj']:.3f}"
+        N[f'{n}-vif'] = f"{v['vif_max']:.2f}"
+        N[f'{n}-pFind'] = pv(v['mcnown']['F_ind_p'])
+        for c, r in v['long_run'].items():
+            N[f"{n}-{c.replace('_', '')}"] = f"{r['beta']:.3f}"
+            N[f"{n}-{c.replace('_', '')}-p"] = pv(r['p'])
+        for key, r in v.get('displacement', {}).items():
+            c, h = key.split('@')
+            if float(h) == R.HEAT_RATE:
+                c = c.replace('_', '')
+                N[f'{n}-{c}-mwh'] = f"{abs(r['ratio']):.2f}"
+                N[f'{n}-{c}-mwh-ci'] = ci(r['lo'], r['hi'], 2)
+                N[f'{n}-{c}-one'] = f"{r['one_for_one']:.3f}"
+    sp = S['M4']['split']
+    N['split-p'] = pv(sp['diff_elasticity']['p'])
+    N['split-p-mwh'] = pv(sp['diff_per_mwh']['p'])
+    N['split-p-trend'] = pv(sp['with_trend']['diff_per_mwh']['p'])
+    N['split-var-trend-ci'] = ci(sp['with_trend']['var']['lo'], sp['with_trend']['var']['hi'], 2)
+    N['split-disp-growth'] = f"{abs(100 * sp['disp_growth_2016_2025']):.0f}"
+    sr = pd.read_csv(os.path.join(RES, 'M1_shortrun.csv'), index_col=0)
+    N['m1-break'] = f"{sr.coef['D_break']:.3f}"
+    N['m1-break-p'] = pv(sr.p['D_break'])
+    m = S['M10']
+    N.update({'roll-n': str(m['n_windows']), 'roll-max': f"{m['beta_max']:.2f}",
+              'roll-last': f"{m['beta_last']:.3f}", 'roll-last-ci': ci(*m['last_ci'], 3),
+              'roll-pos': str(m['n_sig_pos']), 'roll-neg': str(m['n_sig_neg'])})
+    b, f = S['break_search']
+    N.update({'brk-F': f"{b['sup_F']:.2f}", 'brk-p': pv(b['p_boot']), 'brk-date': b['date'],
+              'brk-full-date': f['date']})
+    d = pd.read_csv(os.path.join(RES, 'sensitivity.csv')).set_index('case')
+    N['sens-min'], N['sens-max'] = f'{d.beta.max():.3f}', f'{d.beta.min():.3f}'
+    N['sens-mwh-min'] = f'{d.ratio.abs().min():.2f}'
+    N['sens-mwh-max'] = f'{d.ratio.abs().max():.2f}'
+    N['sens-n'] = str(len(d) - 1)
+    N['sens-nobreak'] = f"{d.beta['No break dummy']:.3f}"
+    N['sens-nobreak-p'] = pv(d.p['No break dummy'])
+    N['sens-lng-hi'] = f"{d.beta['LNG at 48.0 GJ/t']:.3f}"
+    N['sens-lng-lo'] = f"{d.beta['LNG at 54.4 GJ/t']:.3f}"
+    ur = pd.read_csv(os.path.join(RES, 'unit_root.csv')).set_index(['sample', 'var'])
+    N['adf-ffi'] = pv(ur.adf_level_p['transition', 'lnFFI_power'])
+    N['adf-ffi-sa'] = pv(ur.adf_sa_p['transition', 'lnFFI_power'])
+    y = panel.groupby(panel.index.year).sum(numeric_only=True)
+    chg = lambda c: (y[c][2025] - y[c][2016]) / 1e6
+    N.update({'d-re': f"{chg('re_mwh'):.1f}", 'd-ec': f"{chg('ec_mwh'):.1f}",
+              'd-nuc': f"{abs(chg('nuc_mwh')):.1f}",
+              'ffi-growth': f"{100 * (y.ffi_pwr_TJ[2025] / y.ffi_pwr_TJ[2016] - 1):.1f}",
+              'boot-shrink': f"{100 * (1 - np.sqrt(1 - S['M1']['n_params'] / S['M1']['nobs'])):.0f}"})
+
+    path = os.path.join(TAB, 'numbers.tex')
+    with open(path, 'w') as fh:
+        fh.write('% Generated by scripts/make_outputs.py -- do not edit.\n')
+        fh.write('\\makeatletter\n')
+        for k, v in N.items():
+            t = v
+            t = t if k in ('brk-date', 'brk-full-date') else rf'\ensuremath{{{t}}}'
+            if k in ('brk-date', 'brk-full-date'):
+                t = t.replace('-', ':')
+            fh.write(rf'\@namedef{{res@{k}}}{{{t}}}' + '\n')
+        fh.write('\\newcommand{\\res}[1]{\\ifcsname res@#1\\endcsname'
+                 '\\csname res@#1\\endcsname\\else'
+                 '\\GenericError{}{Unknown result key: #1}{}{}\\fi}\n\\makeatother\n')
+    print('  ', path)
+    path = os.path.join(ROOT, 'quarto', '_variables.yml')
+    with open(path, 'w') as fh:
+        fh.write('# Generated by scripts/make_outputs.py -- do not edit.\n')
+        for k, v in N.items():
+            fh.write(f'{k}: "{v.replace("-", chr(0x2212)) if "date" not in k else v}"\n')
+    print('  ', path)
 
 
 # =========================================================================== figures
@@ -456,13 +648,13 @@ def f2_ffi_re(panel):
 def f3_re_mix(panel):
     """Composition shift, on a 12-month rolling mean.
 
-    The message is a slow structural change (hydro 71% -> 15%); raw monthly data
+    The message is a slow structural change (hydro 72% -> 14%); raw monthly data
     makes the stack a noisy comb in which neither the bands nor their labels can
     be read. Smoothing is stated in the axis label, not hidden.
     """
     fig, ax = plt.subplots(figsize=(6.4, 3.4))
     parts = [('Hydro', panel.hydro), ('Solar PV', panel.solar),
-             ('Wind', panel.wind), ('Biomass', panel.biomass)]
+             ('Wind', panel.wind), ('Biomass and waste', panel.biomass + panel.waste)]
     sm = [(n, (v / 1e6).rolling(12, center=True).mean()) for n, v in parts]
     valid = sm[0][1].dropna().index
     t = valid.to_timestamp()
@@ -471,12 +663,12 @@ def f3_re_mix(panel):
                  edgecolor='white', lw=0.4)
     ax.set_ylabel('Generation (TWh per month, 12-month mean)')
     ax.set_xlabel('')
-    ax.set_title('Renewable generation mix: hydro 71% (2000) to 15% (2025)',
+    ax.set_title('Renewable generation mix: hydro 72% (2000) to 14% (2025)',
                  color=INK['primary'], loc='left')
     # Relief rule: aqua and yellow fall below 3:1 contrast on white, so bands
     # thick enough to hold one get a direct label anchored to that band's own
-    # mid-height at the label's x position. Text stays in ink tokens; Biomass
-    # (~0.7% of the mix) is a hairline and is carried by the legend alone.
+    # mid-height at the label's x position. Text stays in ink tokens. Geothermal
+    # (~0.1% of the mix) is omitted from the stack.
     anchor = pd.Period('2023-06', freq='M')
     cum = 0.0
     for name, v in sm:
@@ -586,8 +778,8 @@ def f8_re_disp_vs_var(panel):
     """Dispatchable vs. variable renewables, the M4 decomposition.
 
     Two lines, no shading or break marker -- consistent with F1-F7. The message
-    is entirely in the divergence: the line that has grown is the one the paper
-    shows has no measurable displacement effect.
+    is the divergence: all of the growth is in variable output, while dispatchable
+    output only fluctuates.
     """
     fig, ax = plt.subplots(figsize=(6.4, 3.4))
     t = panel.index.to_timestamp()
@@ -620,6 +812,10 @@ def main():
     t5_shortrun()
     t6_diagnostics(S)
     t7_robustness(S)
+    t8_displacement(S)
+    t9_sensitivity()
+    t10_split(S)
+    numbers(panel, S)
 
     print('Figures:')
     f1_dependence(panel)

@@ -13,16 +13,16 @@ Spec. & $F_{overall}$ & $t_{DV}$ & $F_{ind}$ & \multicolumn{2}{c}{Simulated CV (
 M1 & 17.623*** & -10.228*** & 8.798*** & 3.603 & 5.006 & Yes \\
 M2 & 21.355*** & -11.275*** & 3.010** & 3.610 & 4.954 & Yes \\
 M3 & 53.684*** & -17.917*** & 55.053*** & 3.478 & 4.779 & Yes \\
-M4 & 31.330*** & -14.698*** & 7.685*** & 3.335 & 4.748 & Yes \\
-M5 & 41.510*** & -14.351*** & 9.574*** & 3.936 & 5.304 & Yes \\
-M6 & 6.681*** & -6.105*** & 4.664*** & 4.144 & 5.864 & Yes \\
+M4 & 14.440*** & -10.022*** & 7.184*** & 3.315 & 4.732 & Yes \\
+M5 & 18.485*** & -9.563*** & 8.507*** & 3.966 & 5.366 & Yes \\
+M6 & 5.168** & -5.379*** & 2.955* & 4.173 & 5.841 & No \\
 M7 & 20.623*** & -11.059*** & 10.106*** & 3.603 & 5.006 & Yes \\
 M8 & 18.386*** & -10.444*** & 6.021*** & 4.214 & 5.539 & Yes \\
 M9 & 14.037*** & -9.833*** & 6.754*** & 3.315 & 4.732 & Yes \\
 \bottomrule
 \end{tabular}
 \begin{tablenotes}\footnotesize
-\item $F_{overall}$ tests $H_0:\lambda_1=\cdots=\lambda_{k+1}=0$ on the lagged levels. Cointegration additionally requires rejecting $H_0:\lambda_{y}=0$ ($t_{DV}$) and $H_0$: lagged independent levels jointly zero ($F_{ind}$), which rules out the degenerate cases. Critical values are simulated at the actual sample size (100{,}000 replications) rather than taken from the asymptotic table. $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.
+\item $F_{overall}$ tests $H_0:\lambda_1=\cdots=\lambda_{k+1}=0$ on the lagged levels. Cointegration additionally requires rejecting $H_0:\lambda_{y}=0$ ($t_{DV}$) and $H_0$: lagged independent levels jointly zero ($F_{ind}$), which rules out the degenerate cases. Stars are based on recursive-bootstrap $p$-values with the null of each test imposed (2{,}000 replications), not on the standard $t$ and $F$ distributions. The bounds are simulated at the actual sample size (100{,}000 replications) and do not allow for the seasonal and break dummies. $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}

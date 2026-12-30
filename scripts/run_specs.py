@@ -2,7 +2,8 @@
 Run the ARDL specification matrix M1-M10 and write results to output/results/.
 
 M1 is the main specification; M2-M9 are robustness variants; M10 is a rolling
-window of the long-run RE elasticity. See the plan and report.md for the
+window of the long-run RE elasticity. Also written: the energy-equivalent
+displacement ratios, the M1 sensitivity table and the break-date search. See the plan and report.md for the
 rationale behind each variant.
 
     python3 scripts/run_specs.py
@@ -11,6 +12,11 @@ import json
 import os
 import sys
 import warnings
+from concurrent.futures import ProcessPoolExecutor
+
+# One BLAS thread per process: the specifications already run in parallel.
+for _v in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS'):
+    os.environ.setdefault(_v, '1')
 
 import numpy as np
 import pandas as pd
@@ -30,7 +36,15 @@ FULL_START = '2000-01'
 BREAK = '2022-11'
 NSIM = 100000
 NBOOT = 2000
+NBOOT_COINT = 2000
 SEED = 20260730
+WORKERS = min(6, os.cpu_count() or 1)
+
+# Fuel energy imported per GWh of coal- and gas-fired electricity, TJ. This is
+# an assumption, not an estimate: 8.5 TJ/GWh is a 42% net thermal efficiency.
+# The range spans 48% (7.5) to 38% (9.5).
+HEAT_RATES = [7.5, 8.5, 9.5]
+HEAT_RATE = 8.5
 
 FLOWS = ['ffi_all_TJ', 'ffi_pwr_TJ', 're_mwh', 'hydro', 'solar', 'wind', 'biomass',
          're_disp', 're_var', 'ec_mwh', 'ec_ind', 'nuc_mwh', 'steam_t', 'subbit_t',
@@ -46,11 +60,17 @@ def load_panel():
 
 
 def to_quarterly(p):
+    """Quarterly aggregates over complete quarters only.
+
+    The panel ends in January 2026; summing that single month as "2026Q1" would
+    enter flows at about a third of their true quarterly level.
+    """
     qi = pd.PeriodIndex(p.index, freq='Q')
+    months = pd.Series(1, index=p.index).groupby(qi).sum()
     out = p[FLOWS].groupby(qi).sum()
     out[MEANS] = p[MEANS].groupby(qi).mean()
     out['nuc_share'] = out.nuc_mwh / out.ec_mwh
-    return out
+    return out.loc[months == 3]
 
 
 # --------------------------------------------------------------------- spec definitions
@@ -85,8 +105,8 @@ SPECS = {
 }
 
 
-def make_vars(panel, spec):
-    """Build (y, X, fixed) for one specification."""
+def make_vars(panel, spec, brk=BREAK):
+    """Build (y, X, fixed) for one specification. brk=None omits the break dummy."""
     freq = spec['freq']
     p = to_quarterly(panel) if freq == 'Q' else panel
     p = p.loc[spec['start']:]
@@ -117,7 +137,8 @@ def make_vars(panel, spec):
         for k in range(1, 4):
             fixed[f'sin{k}'] = np.sin(2 * np.pi * k * t / period)
             fixed[f'cos{k}'] = np.cos(2 * np.pi * k * t / period)
-    fixed['D_break'] = (y.index >= pd.Timestamp(f'{BREAK}-01')).astype(float)
+    if brk:
+        fixed['D_break'] = (y.index >= pd.Timestamp(f'{brk}-01')).astype(float)
     if spec['case'] == 5:
         fixed['trend'] = np.arange(len(ts), dtype=float)
 
@@ -127,12 +148,51 @@ def make_vars(panel, spec):
     return y, X, fixed
 
 
+def displacement(fit, panel, start, freq):
+    """Convert long-run coefficients to fossil MWh displaced per MWh.
+
+    An elasticity depends on the size of the regressor. One-for-one displacement
+    of fossil generation by a source with mean output S is an elasticity of
+    -h*S/F (h = heat rate, F = mean fossil imports), not -1, so elasticities of
+    sources of different size cannot be compared directly. The ratio is
+    evaluated at sample means; for the nuclear share the derivative is
+    d ln F / d(NUC/EC), so S is mean consumption.
+    """
+    p = to_quarterly(panel) if freq == 'Q' else panel
+    p = p.loc[start:]
+    F = p.ffi_pwr_TJ.mean()
+    scale = {'lnRE': p.re_mwh, 'lnRE_disp': p.re_disp, 'lnRE_var': p.re_var,
+             'lnEC': p.ec_mwh, 'nucsh': p.ec_mwh}
+    out = {}
+    for c, gen in scale.items():
+        if c not in fit.lr.index:
+            continue
+        r = fit.lr.loc[c]
+        for h in HEAT_RATES:
+            unit = h * gen.mean() / 1e3 / F      # elasticity equal to one-for-one
+            out[f'{c}@{h}'] = {'one_for_one': float(unit),
+                               'ratio': float(r.beta / unit),
+                               'lo': float(r.ci_lo / unit), 'hi': float(r.ci_hi / unit)}
+    return out
+
+
+def split_with_trend(panel):
+    """M4 plus a linear trend: does the contrast survive detrending?"""
+    spec = dict(SPECS['M4'], case=5)
+    y, X, fixed = make_vars(panel, spec)
+    fit = ardl.fit_uecm(y, X, fixed, 2, {c: 1 for c in X.columns})
+    d = displacement(fit, panel, spec['start'], 'M')
+    a, b = d[f'lnRE_disp@{HEAT_RATE}'], d[f'lnRE_var@{HEAT_RATE}']
+    return {'disp': a, 'var': b, 'diff_per_mwh': ardl.coef_difference(
+        fit, 'lnRE_disp', 'lnRE_var', 1 / a['one_for_one'], 1 / b['one_for_one'])}
+
+
 def run_one(name, spec, panel):
     y, X, fixed = make_vars(panel, spec)
     maxorder = 2 if spec['freq'] == 'M' else 1
     fit, info = ardl.grid_select(y, X, fixed, maxlag=2, maxorder=maxorder)
     bt = ardl.bounds(fit, y, X, fixed, case=spec['case'], nsim=NSIM, seed=SEED)
-    mc = ardl.mcnown_protocol(fit)
+    mc = ardl.mcnown_protocol(fit, nboot=NBOOT_COINT, seed=SEED)
     dg = ardl.diagnostics(fit)
     cs_frame, cs_flags = ardl.cusum(fit)
 
@@ -176,7 +236,24 @@ def run_one(name, spec, panel):
         'vif_max': max(dg['VIF'].values()),
         'stability': cs_flags,
         'mult_lr': float(mult.iloc[-1]),
+        'ar_root_modulus': ardl.ar_root_modulus(fit),
     }
+    if spec['dv'] == 'ffi_pwr_TJ':
+        summary['displacement'] = displacement(fit, panel, spec['start'], spec['freq'])
+    if re_var == 'lnRE_var':
+        t = panel.loc[spec['start']:]
+        bd = ardl.bootstrap_long_run(fit, 'lnRE_disp', nboot=NBOOT, seed=SEED)
+        one = displacement(fit, panel, spec['start'], spec['freq'])
+        summary['split'] = {
+            'disp_ci_boot': [bd['lo'], bd['hi']],
+            'diff_elasticity': ardl.coef_difference(fit, 'lnRE_disp', 'lnRE_var'),
+            'diff_per_mwh': ardl.coef_difference(
+                fit, 'lnRE_disp', 'lnRE_var',
+                1 / one[f'lnRE_disp@{HEAT_RATE}']['one_for_one'],
+                1 / one[f'lnRE_var@{HEAT_RATE}']['one_for_one']),
+            'with_trend': split_with_trend(panel),
+            'disp_growth_2016_2025': float(
+                t.re_disp.loc['2025'].sum() / t.re_disp.loc['2016'].sum() - 1)}
     return summary
 
 
@@ -203,11 +280,100 @@ def run_rolling(panel, window=96, seed=SEED):
     return {'spec': 'M10', 'label': f'Rolling eta_RE, {window}-month window',
             'n_windows': len(out), 'window': window,
             'beta_first': float(out.beta.iloc[0]), 'beta_last': float(out.beta.iloc[-1]),
-            'beta_min': float(out.beta.min()), 'beta_max': float(out.beta.max())}
+            'beta_min': float(out.beta.min()), 'beta_max': float(out.beta.max()),
+            'n_sig_pos': int((out.ci_lo > 0).sum()),
+            'n_sig_neg': int((out.ci_hi < 0).sum()),
+            'last_ci': [float(out.ci_lo.iloc[-1]), float(out.ci_hi.iloc[-1])],
+            'negative_since': str(out.index[int(np.flatnonzero(out.beta.values >= 0)[-1]) + 1])}
+
+
+def run_sensitivity(panel):
+    """M1 re-estimated under changes to one choice at a time (order p=2, q=1).
+
+    The list was fixed before the results were seen and every row is reported.
+    """
+    base = dict(SPECS['M1'])
+    lng = {}
+    for gj in (48.0, 49.5, 54.4):
+        p2 = panel.copy()
+        p2['ffi_pwr_TJ'] = panel.ffi_pwr_TJ + panel.lng_t * (gj - 52.0) / 1000.0
+        lng[gj] = p2
+    cases = [('Baseline (M1)', '', panel, base, BREAK),
+             ('Linear trend added', 'Deterministics', panel, dict(base, case=5), BREAK),
+             ('No break dummy', 'Deterministics', panel, base, None),
+             ('Trend, no break dummy', 'Deterministics', panel, dict(base, case=5), None)]
+    cases += [(f'Break at {b}', 'Break date', panel, base, b)
+              for b in ('2020-02', '2021-06', '2022-02', '2023-06')]
+    cases += [(f'LNG at {g} GJ/t', 'LNG heat value', d, base, BREAK) for g, d in lng.items()]
+    cases += [(f'Start {st}', 'Sample', panel, dict(base, start=st), BREAK)
+              for st in ('2015-01', '2017-01', '2018-01')]
+    cases += [(f'End {en}', 'Sample', panel.loc[:en], base, BREAK)
+              for en in ('2023-12', '2024-12', '2025-05')]
+    rows = []
+    for label, group, pan, spec, brk in cases:
+        y, X, fixed = make_vars(pan, spec, brk=brk)
+        fit = ardl.fit_uecm(y, X, fixed, 2, {c: 1 for c in X.columns})
+        r = fit.lr.loc['lnRE']
+        d = displacement(fit, pan, spec['start'], 'M')[f'lnRE@{HEAT_RATE}']
+        rows.append({'group': group, 'case': label, 'nobs': fit.nobs, 'beta': r.beta,
+                     'se': r.se, 'p': r.p, 'ratio': d['ratio'], 'ratio_lo': d['lo'],
+                     'ratio_hi': d['hi']})
+    out = pd.DataFrame(rows)
+    out.to_csv(os.path.join(RES, 'sensitivity.csv'), index=False)
+    return out
+
+
+def break_search(panel, start=TRANS_START, trim=0.15, nboot=999, seed=SEED):
+    """Sup-F search for one level-and-slope break in ln FFI_power.
+
+    Deterministics are a trend and monthly dummies. The date is chosen by
+    searching, so the maximal F does not follow an F distribution; its p-value
+    comes from an AR(1)-residual bootstrap under no break.
+    """
+    s = np.log(panel.ffi_pwr_TJ).loc[start:]
+    n = len(s)
+    t = np.arange(n, dtype=float)
+    Z = np.column_stack([np.ones(n), t] + [(s.index.month == m).astype(float)
+                                           for m in range(2, 13)])
+    ks = range(int(trim * n), int((1 - trim) * n))
+    H0 = np.linalg.qr(Z)[0]
+    Qs = []
+    for k in ks:
+        D = (t >= k).astype(float)
+        Qs.append(np.linalg.qr(np.column_stack([Z, D, D * t]))[0])
+    dof = n - Z.shape[1] - 2
+
+    def sup_f(Y):                                    # Y : (B, n)
+        tot = (Y ** 2).sum(1)
+        r0 = tot - ((Y @ H0) ** 2).sum(1)
+        F = np.array([((r0 - (tot - ((Y @ Q) ** 2).sum(1))) / 2)
+                      / ((tot - ((Y @ Q) ** 2).sum(1)) / dof) for Q in Qs])
+        return F.max(0), F.argmax(0)
+
+    yv = s.values - s.values.mean()
+    f, arg = sup_f(yv[None, :])
+    e = yv - H0 @ (H0.T @ yv)
+    rho = float(e[1:] @ e[:-1] / (e[:-1] @ e[:-1]))
+    u = e[1:] - rho * e[:-1]
+    u = (u - u.mean()) * np.sqrt(n / (n - Z.shape[1] - 1))
+    rng = np.random.default_rng(seed)
+    U = u[rng.integers(0, len(u), (nboot, n + 50))]
+    E = np.zeros((nboot, n + 50))
+    for i in range(1, n + 50):
+        E[:, i] = rho * E[:, i - 1] + U[:, i]
+    fb, _ = sup_f(E[:, 50:])
+    return {'start': start, 'n': n, 'sup_F': float(f[0]),
+            'date': str(s.index[list(ks)[int(arg[0])]]), 'rho': rho,
+            'p_boot': float((1 + (fb >= f[0]).sum()) / (nboot + 1))}
 
 
 def unit_root_table(panel):
-    """ADF / KPSS / Zivot-Andrews for every model variable, both samples."""
+    """ADF / KPSS / Zivot-Andrews for every model variable, both samples.
+
+    ``adf_sa_p`` repeats the levels ADF after regressing out monthly dummies.
+    With seasonal data the AIC spends its lags on the seasonal pattern, which
+    costs power and can hide stationarity around a trend.
+    """
     from statsmodels.tsa.stattools import adfuller, kpss, zivot_andrews
     rows = []
     series = {
@@ -226,8 +392,12 @@ def unit_root_table(panel):
                 kpss_l = kpss(s, regression='ct', nlags='auto')[1]
                 adf_d = adfuller(s.diff().dropna(), regression='c', autolag='AIC')[1]
                 kpss_d = kpss(s.diff().dropna(), regression='c', nlags='auto')[1]
+                md = pd.get_dummies(s.index.month, drop_first=True).astype(float)
+                md.insert(0, 'c', 1.0)
+                sa = s.values - md.values @ np.linalg.lstsq(md.values, s.values, rcond=None)[0]
+                adf_sa = adfuller(sa, regression='ct', autolag='AIC')[1]
             except Exception:
-                adf_l = kpss_l = adf_d = kpss_d = np.nan
+                adf_l = kpss_l = adf_d = kpss_d = adf_sa = np.nan
             try:
                 # returns (zastat, pvalue, cvdict, baselag, bpidx) -- the break
                 # index is element 4, not 3 (element 3 is the lag order).
@@ -236,7 +406,7 @@ def unit_root_table(panel):
             except Exception:
                 za_p, za_brk = np.nan, ''
             rows.append({'sample': sample, 'var': name, 'n': len(s),
-                         'adf_level_p': adf_l, 'kpss_level_p': kpss_l,
+                         'adf_level_p': adf_l, 'adf_sa_p': adf_sa, 'kpss_level_p': kpss_l,
                          'adf_diff_p': adf_d, 'kpss_diff_p': kpss_d,
                          'za_p': za_p, 'za_break': za_brk})
     out = pd.DataFrame(rows)
@@ -267,8 +437,10 @@ def main():
     hdr = f"{'spec':5s} {'nobs':>4s} {'k':>3s} {'eta_RE':>8s} {'se':>7s} {'p':>7s} " \
           f"{'F_bounds':>9s} {'coint':>6s} {'LB_p':>6s} {'clean':>6s}"
     print(hdr)
-    for name, spec in SPECS.items():
-        s = run_one(name, spec, panel)
+    with ProcessPoolExecutor(WORKERS) as ex:
+        jobs = {name: ex.submit(run_one, name, spec, panel) for name, spec in SPECS.items()}
+        results = {name: j.result() for name, j in jobs.items()}
+    for name, s in results.items():
         summaries[name] = s
         print(f"{name:5s} {s['nobs']:>4d} {s['n_params']:>3d} {s['eta_re']:>+8.4f} "
               f"{s['eta_re_se']:>7.4f} {s['eta_re_p']:>7.4f} {s['bounds']['F']:>9.3f} "
@@ -280,6 +452,14 @@ def main():
     print(f"  {summaries['M10']['n_windows']} windows, "
           f"beta from {summaries['M10']['beta_first']:+.4f} to {summaries['M10']['beta_last']:+.4f} "
           f"(range {summaries['M10']['beta_min']:+.4f} .. {summaries['M10']['beta_max']:+.4f})")
+
+    print('\n=== sensitivity of M1 ===')
+    print(run_sensitivity(panel).drop(columns='group').round(4).to_string(index=False))
+
+    summaries['break_search'] = [break_search(panel, st) for st in (TRANS_START, FULL_START)]
+    print('\n=== break search ===')
+    for b in summaries['break_search']:
+        print(' ', b)
 
     with open(os.path.join(RES, 'summary.json'), 'w') as f:
         json.dump(summaries, f, indent=2, default=str)
