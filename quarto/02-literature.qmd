@@ -33,45 +33,51 @@ worldwide electricity production trend by energy source from 1985 to 2024.
 This global persistence of fossil fuel dependence highlights a critical gap between
 policy ambition and empirical reality. If global markets with their diverse resource
 endowments struggle to achieve a substitution effect, the challenge is likely more
-acute for isolated, import-dependent economies. Indeed, @JACOBSON20211065 finds that in
-the absence of cross-border interconnection, maintaining grid stability under high
-renewable penetration requires disproportionate investment in storage and capacity
-overbuilding, leading to significantly higher aggregate costs. This motivates a
-careful examination of whether renewable energy expansion can effectively reduce
-energy supply from fossil fuel imports in national contexts such as Taiwan.
+acute for isolated, import-dependent economies. Indeed,
+@JACOBSON20211065, modelling Western European countries, finds that
+interconnection reduces energy costs and the overbuilding of generation and storage
+in most cases, by about 13% for the region as a whole, although isolated grids
+can also be kept stable at low cost. Isolation therefore raises the cost of
+integrating renewables without making it infeasible. This motivates a careful examination of
+whether renewable energy expansion can effectively reduce energy supply from
+fossil fuel imports in national contexts such as Taiwan.
 
 ## The empirical reality of substitution effects
 
 Theoretically, the near-zero marginal cost of renewables prioritizes them in the
-dispatch order, potentially displacing fossil fuel generation. Seminal empirical work
-by @York2012 investigated this assumption and revealed a "fractional displacement"
-reality in which one unit of non-fossil electricity displaces significantly less than
-one unit of fossil-fuel-based electricity — in fact, less than one-tenth of a unit.
-York's findings indicate that the displacement coefficient is often far below unity,
-implying that the majority of renewable capacity is absorbed by consumption growth or
-system inefficiency rather than by retiring fossil fuel plants.
+dispatch order, potentially displacing fossil fuel generation. Seminal empirical
+work by @York2012 investigated this assumption and revealed a
+"fractional displacement" reality in which one unit of non-fossil
+electricity displaces significantly less than one unit of fossil-fuel-based
+electricity. York's findings indicate that the displacement coefficient is often
+far below unity, implying that the majority of renewable capacity is absorbed by
+consumption growth or system inefficiency rather than by retiring fossil fuel
+plants.
 
-@KarlilarPata2024 estimate an imperfect displacement of fossil-fuel generation
-capacity by renewables in 36 OECD countries over 2000–2020: on average, displacing one
-unit of fossil-fuel capacity requires about 1.15 units of renewable generation
-capacity, implying less than one-for-one substitution in aggregate.
+@KarlilarPata2024 reach a considerably more favourable result for 36 OECD
+countries over 2000–2020. In a log-log model of generating capacity, a one percent
+increase in renewable capacity is associated with a 0.87 percent decrease in fossil
+capacity, so that displacing one percent of fossil capacity requires about 1.15
+percent more renewable capacity. The estimate for hydropower is close to
+one-for-one. For solar and wind it is weaker: about 1.9 percent more capacity is
+needed to displace one percent of fossil capacity.
 
-The mechanism behind this limited substitution lies largely in the intermittency of
-variable renewable energy. @MARQUES2018257 provide empirical evidence from 10
-European countries, showing that dispatchable renewables such as hydropower exhibit
-strong substitution effects against fossil fuels, while intermittent sources such as
-wind fail to displace them proportionally. Their European sample also finds a
-substitution effect for solar PV; this study places solar in the variable-source
-category consistent with its dispatch profile in Taiwan's isolated grid, where the
-cross-border balancing that smooths solar output in the European mainland is absent.
-This necessitates flexible backup generation, primarily natural gas, to maintain grid
-stability, thereby perpetuating fossil fuel dependency.
+These two studies measure different things. York's coefficients relate units of
+energy per capita, whereas those of @KarlilarPata2024 are elasticities of
+capacity. An elasticity depends on the relative size of the two quantities, so the
+two sets of numbers, and the elasticity estimated below, are not directly
+comparable. @sec-benchmark returns to this point.
 
-These findings suggest that the "additionality" of renewables is a global phenomenon
-driven by grid constraints and the technical necessity of backup power. However, most
-existing literature focuses on continental grids with cross-border balancing
-capability. The implications for isolated island economies, where grid stability
-relies entirely on domestic reserves, remain under-explored. This study fills that gap
-by investigating the substitution dynamics within Taiwan's isolated and
-import-dependent energy system, and by testing the dispatchable-versus-variable
-distinction of @MARQUES2018257 directly in that setting.
+A likely reason for differences between technologies is the intermittency of
+variable renewable energy. @MARQUES2018257, using an ARDL model for ten
+European countries over 1990–2014, find a substitution effect for hydropower and
+for solar photovoltaics but not for wind, and point to the need for flexible output
+from natural gas and hydropower to back up renewable sources. Weather dependence
+alone therefore does not predict the outcome, since solar and wind differ in their
+results.
+
+Most of this literature concerns interconnected continental grids. The implications
+for isolated island economies, where grid stability relies on domestic reserves,
+remain under-explored. This study addresses that gap by estimating displacement
+within Taiwan's isolated and import-dependent energy system, and by asking whether
+dispatchable and variable sources differ in that setting.

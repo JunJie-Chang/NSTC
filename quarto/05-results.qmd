@@ -2,170 +2,199 @@
 
 ## Integration properties
 
-The dependent variable $\ln FFI^{power}$ is $I(1)$ in both samples: the ADF test does
-not reject a unit root in levels ($p = 0.42$), rejects decisively in first
-differences, and Zivot–Andrews does not reject even when a break is permitted. This
-satisfies the prerequisite of the bounds test, which requires an $I(1)$ dependent
-variable and no $I(2)$ variables.
+The evidence on
+$\ln FFI^{power}$ over the transition sample is mixed. The standard ADF test does not
+reject a unit root in levels (*p* {{< var adf-ffi >}}), and neither does the
+Zivot–Andrews test. That ADF regression, however, selects eleven lags to fit the
+seasonal pattern. Once monthly means are removed, the unit root is rejected in
+favour of stationarity around a trend (*p* {{< var adf-ffi-sa >}}). No variable is $I(2)$.
 
-The renewable series present mixed evidence. Over the transition sample the ADF test
-rejects a unit root in the levels of $\ln RE$, $\ln RE^{disp}$ and $\ln RE^{var}$,
-while KPSS rejects stationarity for $\ln RE$. The ARDL framework explicitly permits
-regressors of mixed integration order, so this does not compromise the bounds test. It
-is also worth noting that the Zivot–Andrews break in $\ln ER$ falls in February 2022,
-coinciding with the invasion of Ukraine, which independently corroborates the break
-specification used below.
+The bounds test was derived for an $I(1)$ dependent variable. If $\ln FFI^{power}$ is
+instead trend-stationary, rejecting the null of no level relationship is
+unsurprising and carries less information, while the long-run coefficients retain
+their interpretation as responses in levels. It also makes the treatment of trends
+important, which is why the specification with a linear trend (M8) is reported
+alongside the primary one.
+
+The renewable series present mixed evidence. Over the transition sample the ADF
+test rejects a unit root in the levels of $\ln RE$, $\ln RE^{disp}$ and
+$\ln RE^{var}$, while KPSS rejects stationarity for $\ln RE$. The ARDL framework
+explicitly permits regressors of mixed integration order, so this does not
+compromise the bounds test.
 
 ## Cointegration
 
-For the primary specification the overall $F$ statistic is 17.62 against a simulated
-99% upper bound of 5.01, so the null of no cointegration is rejected decisively. The
-simulated critical values are indeed more conservative than the asymptotic ones, 5.01
-against 4.45 at the 99% level, which validates the decision to simulate. Critically,
-all nine specifications reject all three tests of the @McNown2018 protocol, so the
-rejections are not attributable to degenerate cases.
+For the primary
+specification the overall $F$ statistic is {{< var m1-F >}} against a simulated 99% upper
+bound of {{< var m1-cvhi >}}. Eight of the nine specifications reject all three tests of the
+@McNown2018 protocol at the 5% level. The exception is the quarterly
+specification M6, where the test on the lagged independent levels does not reject
+(*p* {{< var m6-pFind >}}), so its long-run coefficients should be treated as indicative
+only.
 
 ## Long-run coefficients
 
-The estimated long-run relationship in the primary specification is
+@tbl-longrun reports the long-run coefficients for the primary specification.
 
-$$
-\ln(FFI^{power}) = -0.039 \ln(RE) + 0.555 \ln(EC) - 0.480\, NUC^{share}
-- 0.145 \ln(ER) + 0.047 \ln(PF) .
-$$
+::: {#tbl-longrun}
+{{< include _tables/_longrun.md >}}
 
-| Regressor | β | SE | p | Reading |
-|---|---:|---:|---:|---|
-| $\ln RE$ | −0.0391 | 0.0209 | 0.061 | the elasticity of interest |
-| $\ln EC$ | +0.5551 | 0.1888 | 0.003 | inelastic but firmly significant |
-| $NUC^{share}$ | −0.4795 | 0.1655 | 0.004 | semi-elasticity; sign as expected |
-| $\ln ER$ | −0.1452 | 0.1232 | 0.239 | depreciation dampens imports, not significant |
-| $\ln PF$ | +0.0466 | 0.0116 | <0.001 | small magnitude, discussed in the next chapter |
+Long-run coefficients, primary specification
+:::
 
-: Long-run coefficients, main specification (n = 119, 25 parameters, adjusted R² = 0.776) {#tbl-longrun}
+The central estimate is $\eta_{RE}$ = {{< var m1-eta >}}, with a delta-method interval of
+{{< var m1-ci-delta >}} (*p* {{< var m1-p >}}) and a bootstrap interval of {{< var m1-ci >}}. Both
+include zero, narrowly.
 
-The central estimate is $\eta_{RE} = -0.039$. A one percent increase in renewable
-generation is associated with a reduction in power-sector fossil fuel imports of 0.039
-percent. The delta-method interval is $[-0.080, 0.002]$ with $p = 0.061$, marginally
-outside conventional significance; the bootstrap interval is $[-0.075, -0.001]$ and
-excludes zero. Given that $\eta_{RE}$ is a ratio, the bootstrap interval is the more
-reliable of the two, and the honest summary is that the elasticity is negative and
-very small, with significance at the margin of the conventional threshold. The
-substantive conclusion does not turn on which side of $0.05$ the $p$ value falls: an
-elasticity of $-0.039$ is economically negligible whether or not it is statistically
-distinguishable from zero.
+@tbl-displacement converts the coefficients to MWh. The one-for-one
+benchmark for renewables is −{{< var m1-lnRE-one >}}, so the estimate corresponds to
+{{< var m1-lnRE-mwh >}} MWh of fossil generation displaced per MWh of renewable output,
+with a 95% interval of {{< var m1-lnRE-mwh-ci >}}. The point estimate is about half of full
+displacement, and the data exclude neither zero nor one. With a linear trend (M8)
+the ratio is {{< var m8-lnRE-mwh >}}, with an interval of {{< var m8-lnRE-mwh-ci >}} that excludes
+zero. Renewable generation is itself strongly trending over this period, so the two
+specifications identify the effect from different variation, and the choice between
+them moves the estimate by more than one standard error.
 
-The control variables behave sensibly and are estimated far more precisely than the
-variable of interest. Electricity consumption carries an elasticity of $+0.555$: demand
-growth raises fossil fuel imports, inelastically but robustly. The nuclear share
-carries $-0.480$, correctly signed, indicating that nuclear output does displace
-imported fossil fuel. The exchange rate is correctly signed but insignificant.
+::: {#tbl-displacement}
+{{< include _tables/_displacement.md >}}
 
-The error correction coefficient is $\lambda_1 = -1.653$. Its absolute value exceeds
-unity, which is addressed as a caveat in the next chapter.
+Fossil generation displaced per MWh, at 8.5 TJ/GWh
+:::
 
-@fig-multipliers traces the cumulative dynamic multiplier of a permanent one percent
-increase in renewable generation. The response settles within roughly three months and
-converges to $-0.0391$, identical to the estimated long-run coefficient, which
-provides an independent numerical check on the elasticity calculation.
+On the same scale, one MWh of additional consumption raises fossil generation by
+{{< var m1-lnEC-mwh >}} MWh and one MWh of nuclear output lowers it by {{< var m1-nucsh-mwh >}}
+MWh. The three responses are similar in size. The much larger elasticity of
+consumption ({{< var m1-lnEC >}} against {{< var m1-eta >}}) reflects the fact that consumption is
+about thirteen times larger than renewable generation, not a stronger response per
+unit. All three point estimates are below one, even for consumption and nuclear
+output, where a value near one would be expected on an isolated grid. This
+suggests that stock changes, non-power fuel use and measurement noise attenuate the
+estimates generally. The exchange rate coefficient is insignificant.
+
+The error correction coefficient is $\lambda_1$ = {{< var m1-lam >}}. Its absolute value
+exceeds unity, which is addressed in @sec-caution.
+
+The break dummy for
+November 2022 is negative and significant ({{< var m1-break >}}, *p* {{< var m1-break-p >}}), and the
+seasonal pattern is as expected, with significantly positive coefficients in the
+summer months.
+
+@fig-multipliers traces the cumulative dynamic multiplier of a
+permanent one percent increase in renewable generation. The response settles
+within roughly three months. It converges to the long-run coefficient by
+construction, since both are computed from the same estimates.
 
 ![Cumulative dynamic multiplier of a permanent one percent increase in renewable generation, with bootstrap 95% band.](images/F5_multipliers.png){#fig-multipliers}
 
 ## Diagnostics
 
-The primary specification passes every test: no serial correlation at twelve lags
-($p = 0.139$), no ARCH effects ($p = 0.271$), normally distributed residuals ($p =
-0.898$), correct functional form by the RESET test ($p = 0.652$), and parameter
-stability by both CUSUM and CUSUMSQ. Adjusted $R^2$ is 0.776. One exception should be
-recorded: the full-sample specification fails the ARCH test at the 5% level ($p =
-0.041$), which is unsurprising over a 26-year window spanning two energy price shocks
-and is a further reason to treat the transition sample as primary.
+The primary
+specification passes every test: no serial correlation at twelve lags
+(*p* {{< var m1-LB >}}), no ARCH effects (*p* {{< var m1-ARCH >}}), normally distributed
+residuals (*p* {{< var m1-JB >}}), no functional-form error by the RESET test
+(*p* {{< var m1-RESET >}}), and stability by both CUSUM and CUSUMSQ. Adjusted $R^2$ is
+{{< var m1-r2 >}}. Two other specifications fail at least one test. The full-sample
+specification M3 fails the ARCH test (*p* {{< var m3-ARCH >}}) and CUSUMSQ, which is
+unsurprising over a 26-year window and a further reason to treat the transition
+sample as primary. M5, which omits nuclear generation, fails CUSUM.
 
-The concern that renewable generation and the nuclear share would prove too collinear
-to separate does not materialize. Although their correlation in levels is $-0.767$,
-the maximum variance inflation factor in the estimated model is only 3.36, because the
-error-correction model enters the variables as differences and lagged levels rather
-than as raw levels. @fig-cusum presents the stability plots.
+Renewable generation and the nuclear share are correlated at $-0.767$ in levels. The
+maximum variance inflation factor among the lagged levels is {{< var m1-vif >}}, which is
+moderate, so the two can be separated, although the correlation contributes to the
+width of the interval on $\eta_{RE}$. @fig-cusum presents the stability plots.
 
 ![Recursive-residual CUSUM and CUSUMSQ for the primary specification, with 5% bands.](images/F7_cusum.png){#fig-cusum}
 
-## Robustness
+## Robustness {#sec-robust}
 
-@tbl-robustness collects the elasticity across all specifications. **Every
-specification returns a negative estimate**, ranging from $-0.003$ to $-0.075$. The
-bootstrap interval excludes zero in four of the nine point-estimate specifications and
-includes it in the other five. The estimate is not sensitive to the seasonal
-specification: replacing eleven monthly dummies with three Fourier pairs moves the
-elasticity only from $-0.0391$ to $-0.0403$. Aggregating to quarterly frequency, which
-removes the shipment-lumpiness noise, roughly doubles the estimate to $-0.0739$ and
-sharpens its significance.
+@tbl-robustness collects the elasticity across all specifications. Every
+point estimate is negative, but only one bootstrap interval, that of M8, excludes
+zero. The estimate is not sensitive to the seasonal specification: replacing eleven
+monthly dummies with three Fourier pairs moves the elasticity only from
+{{< var m1-eta >}} to {{< var m7-eta >}}. At quarterly frequency, using complete quarters only,
+the estimate is {{< var m6-eta >}} (*p* {{< var m6-p >}}) on {{< var m6-n >}} observations.
 
-| Spec | Variation | $\eta_{RE}$ | p | Bootstrap 95% CI |
-|---|---|---:|---:|---|
-| **M1** | **Main: FFI_power, ln RE, 2016+** | **−0.0391** | 0.061 | **[−0.075, −0.001]** |
-| M2 | FFI_all (adds crude oil + coking coal) | −0.0375 | 0.221 | [−0.090, +0.016] |
-| M3 | Full sample from 2000-01 | −0.0422 | 0.075 | [−0.086, +0.003] |
-| M4 | RE split: dispatchable vs. variable | −0.0032 | 0.827 | [−0.032, +0.025] |
-| M5 | Drop nuclear share | −0.0228 | 0.374 | [−0.070, +0.023] |
-| M6 | Quarterly frequency | −0.0739 | 0.016 | [−0.123, −0.027] |
-| M7 | Fourier seasonality (order 3) | −0.0403 | 0.044 | [−0.075, −0.003] |
-| M8 | Unrestricted intercept and trend | −0.0754 | 0.010 | [−0.127, −0.025] |
-| M9 | Fuel-specific prices | −0.0377 | 0.084 | [−0.076, +0.001] |
+::: {#tbl-robustness}
+{{< include _tables/_robustness.md >}}
 
-: Robustness of the long-run renewable elasticity {#tbl-robustness}
+Robustness of the long-run renewable elasticity
+:::
 
-Two variants deserve individual attention. **Dropping the nuclear control** (M5)
-attenuates the elasticity from $-0.039$ to $-0.023$ and renders it insignificant. The
-direction is exactly what omitted-variable bias predicts: with the simultaneous
-nuclear phase-out unaccounted for, part of the fossil fuel expansion required to
-replace nuclear output is wrongly attributed to renewables, pulling the estimate
-toward zero. **Widening the dependent variable** (M2) to include crude oil and coking
-coal degrades the model materially: the electricity consumption coefficient collapses
-to $-0.054$ and loses all significance, since electricity demand must raise
-power-sector fuel imports — direct evidence that the wider aggregate is contaminated
-by fuels unrelated to electricity generation.
+A sensitivity table in the paper varies one element of the primary specification at a
+time. Across {{< var sens-n >}} variants the elasticity lies between {{< var sens-min >}} and
+{{< var sens-max >}}, equivalent to {{< var sens-mwh-min >}}–{{< var sens-mwh-max >}} MWh per MWh. The
+LNG heat value and the sample limits matter little. The deterministic terms matter
+most: omitting the break dummy gives {{< var sens-nobreak >}} (*p* {{< var sens-nobreak-p >}})
+and adding a trend nearly doubles the estimate. The primary specification is
+therefore at the low end of the range.
 
-## Decomposing renewables: the intermittency mechanism
+Two variants deserve individual attention.
 
-Splitting renewable generation into dispatchable sources (hydropower, biomass, waste
-incineration and geothermal) and variable sources (solar and wind) produces the
-clearest finding in the study. The partition is exhaustive: dispatchable plus variable
-generation sums to the total.
+**Dropping the nuclear control** (M5) attenuates the elasticity from
+{{< var m1-eta >}} to {{< var m5-eta >}}. The direction is what omitted-variable bias predicts: with the simultaneous nuclear phase-out
+unaccounted for, part of the fossil fuel expansion required to replace nuclear
+output is wrongly attributed to renewables, pulling the estimate toward zero. This
+supports retaining the control.
 
-| | Coefficient | SE | p |
-|---|---:|---:|---:|
-| Dispatchable renewables | −0.0373 | 0.0235 | 0.112 |
-| Variable renewables | −0.0032 | 0.0145 | 0.827 |
+**Widening the dependent variable** (M2) to include crude oil and coking coal
+degrades the model materially. The elasticity is little changed, but the
+electricity consumption coefficient collapses to {{< var m2-lnEC >}} and loses all
+significance. Since electricity demand must raise power-sector fuel imports, this
+suggests that the wider aggregate is dominated by fuels unrelated to electricity
+generation, and supports the restriction to power-type fuels.
 
-: The dispatchable/variable decomposition {#tbl-decomp}
+## Dispatchable and variable renewables
 
-Dispatchable renewables display a displacement effect roughly 11.7 times larger than
-variable renewables, and the coefficient on solar and wind is indistinguishable from
-zero. Precisely the technologies at the centre of Taiwan's transition policy, and the
-ones that grew fifteen-fold and eight-fold respectively between 2016 and 2025, are the
-ones with no measurable effect on fossil fuel imports.
+Specification M4 splits renewable generation into dispatchable sources
+(hydropower, biomass, waste incineration and geothermal) and variable sources
+(solar and wind). The label is approximate, since part of Taiwan's hydropower is
+run-of-river. The partition is exhaustive, so that $RE^{disp} + RE^{var} \equiv RE$.
+@fig-disp-var shows the two series, and @tbl-split the
+estimates.
 
-![Dispatchable versus variable renewable generation. The line that has grown is the one shown to have no measurable displacement effect.](images/F8_re_disp_vs_var.png){#fig-disp-var}
+![Dispatchable (hydropower, biomass, waste and geothermal) versus variable (solar and wind) renewable generation.](images/F8_re_disp_vs_var.png){#fig-disp-var}
 
-This replicates @MARQUES2018257 in a setting they did not examine. Their European
-sample retained cross-border balancing capability; Taiwan's grid has none, so
-intermittent output must be backed by domestic reserves that remain fuelled by imports
-regardless of how much solar and wind capacity is added. The result is therefore not
-merely a robustness check but the mechanism underlying the aggregate finding.
+::: {#tbl-split}
+{{< include _tables/_split.md >}}
 
-## The elasticity is a recent phenomenon
+Dispatchable and variable renewables (specification M4)
+:::
 
-@fig-rolling plots $\eta_{RE}$ estimated over rolling 96-month windows. The estimate
-was significantly *positive*, at $+0.19$, in windows ending around 2010–2011, declined
-steadily thereafter, and turned negative only after approximately 2022, reaching
-$-0.051$ at the end of the sample.
+The point estimates differ: {{< var m4-lnREdisp-mwh >}} MWh displaced per MWh for
+dispatchable sources and {{< var m4-lnREvar-mwh >}} for solar and wind. The interval for
+solar and wind, {{< var m4-lnREvar-mwh-ci >}}, excludes full displacement as well as
+including zero. The direction agrees with @KarlilarPata2024, who also find
+weaker displacement by variable sources.
+
+Three reasons argue against treating this as an established result. First, the
+difference between the two groups is not significant at the 5% level
+(*p* {{< var split-p-mwh >}} per MWh, *p* {{< var split-p >}} for the elasticities). A ratio of the
+two coefficients would be uninformative, because its denominator is
+indistinguishable from zero. Second, it depends on how trends are treated. Solar and
+wind grew almost continuously, so a linear trend absorbs much of their variation; once
+one is included, the interval for variable sources widens to
+{{< var split-var-trend-ci >}}, which excludes nothing of interest. Third, dispatchable
+output did not grow. It was {{< var split-disp-growth >}}% lower in 2025 than in 2016, so its
+coefficient reflects year-to-year fluctuation, largely in rainfall, rather than the
+effect of building capacity.
+
+The comparison with @MARQUES2018257 is also limited. They find substitution
+for solar but not for wind, whereas M4 combines the two. Estimating solar and wind
+separately on 121 months would strain the data further and is left for future work.
+
+## Stability over time
+
+@fig-rolling plots $\eta_{RE}$ estimated over rolling 96-month
+windows. The point estimate is positive in windows ending around 2009–2013, with a
+maximum of {{< var roll-max >}}, and has been negative in every window ending since
+January 2018, reaching {{< var roll-last >}} at the end of the sample.
 
 ![Long-run renewable elasticity estimated over rolling 96-month windows, with 95% confidence interval.](images/F6_rolling_eta.png){#fig-rolling}
 
-The positive early estimate is interpretable rather than anomalous. In that period
-renewable generation was overwhelmingly hydropower and was expanding alongside rapidly
-growing electricity demand, so renewable output and fossil fuel imports rose together:
-energy addition in its purest form. The transition to a negative elasticity coincides
-with the point at which solar and wind capacity became large enough to affect
-dispatch. This provides empirical justification for treating 2016 onward as the
-primary sample, rather than merely a convenience dictated by data availability.
+The confidence band qualifies this pattern. Of {{< var roll-n >}} windows, none is
+significantly positive and {{< var roll-neg >}} are significantly negative, all ending in
+2023 or 2024; the final window is not significant ({{< var roll-last-ci >}}). The figure is
+consistent with a relationship that has become negative as renewable generation
+grew, but it does not establish that the elasticity changed sign. The narrowing of
+the band reflects the greater variation in renewable output in later years.

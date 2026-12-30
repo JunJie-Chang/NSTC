@@ -67,7 +67,7 @@ div.csl-indent {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-d79633d909b62c44e4685296e98b915f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-a185268111f662e8260a0de04d8380b1.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -226,6 +226,7 @@ window.Quarto = {
   <li><a href="#unrestricted-error-correction-model" id="toc-unrestricted-error-correction-model" class="nav-link" data-scroll-target="#unrestricted-error-correction-model"><span class="header-section-number">4.3</span> Unrestricted Error Correction Model</a></li>
   <li><a href="#cointegration-testing" id="toc-cointegration-testing" class="nav-link" data-scroll-target="#cointegration-testing"><span class="header-section-number">4.4</span> Cointegration testing</a></li>
   <li><a href="#elasticity-and-inference" id="toc-elasticity-and-inference" class="nav-link" data-scroll-target="#elasticity-and-inference"><span class="header-section-number">4.5</span> Elasticity and inference</a></li>
+  <li><a href="#sec-benchmark" id="toc-sec-benchmark" class="nav-link" data-scroll-target="#sec-benchmark"><span class="header-section-number">4.6</span> The one-for-one benchmark</a></li>
   </ul>
 </nav>
     </div>
@@ -259,52 +260,66 @@ window.Quarto = {
 <h2 data-number="4.2" class="anchored" data-anchor-id="long-run-specification"><span class="header-section-number">4.2</span> Long-run specification</h2>
 <p>A log-linear functional form is specified so that coefficients read as elasticities. The long-run relationship is</p>
 <p><span class="math display">\[
-\ln(FFI^{power}_t) = \alpha_0 + \alpha_1 \ln(RE_t) + \alpha_2 \ln(EC_t)
-+ \alpha_3 NUC^{share}_t + \alpha_4 \ln(ER_t) + \alpha_5 \ln(PF_t)
-+ \psi D_t + \phi B_t + \epsilon_t ,
+\begin{aligned}
+    \ln(FFI^{power}_t) &amp;= \alpha_0 + \alpha_1 \ln(RE_t) + \alpha_2 \ln(EC_t)
+    + \alpha_3 NUC^{share}_t  \\
+    &amp;\quad + \alpha_4 \ln(ER_t) + \alpha_5 \ln(PF_t)
+    + \psi D_t + \phi B_t + \epsilon_t ,
+\end{aligned}
 \]</span></p>
-<p>where <span class="math inline">\(D_t\)</span> is a vector of eleven centered monthly dummies absorbing seasonality and <span class="math inline">\(B_t\)</span> is a break dummy switching on in November 2022. Two elements depart from the original research proposal: nuclear power enters as a share rather than in logarithms, for the reason given in the previous chapter, and the fuel price index is added. Both departures are motivated by the data rather than by convenience, and both are subjected to robustness checks.</p>
-<p>Seasonality is not incidental. Wind generation runs 90% above its mean in December and 60% below in August, solar runs in the opposite direction, and both <span class="math inline">\(FFI^{power}\)</span> and electricity consumption peak in the summer, reflecting the cooling-demand surge documented for Taiwan by <span class="citation" data-cites="HUNG2015168">Hung &amp; Huang (<a href="07-conclusion.html#ref-HUNG2015168" role="doc-biblioref">2015</a>)</span> and <span class="citation" data-cites="LEE2011">Lan &amp; Lee (<a href="07-conclusion.html#ref-LEE2011" role="doc-biblioref">2011</a>)</span> and the counter-cyclical wind profile reported by Taipower <span class="citation" data-cites="taipower2025wind">(<a href="07-conclusion.html#ref-taipower2025wind" role="doc-biblioref">Taiwan Power Company (Taipower), 2025</a>)</span>. Without seasonal controls these opposing cycles would generate spurious correlation.</p>
+<p>where <span class="math inline">\(D_t\)</span> is a vector of eleven centered monthly dummies absorbing seasonality and <span class="math inline">\(B_t\)</span> is a break dummy switching on in November 2022. The date was chosen from the data: a search over the transition sample for a joint shift in the level and trend of <span class="math inline">\(\ln FFI^{power}\)</span> peaks at that month (<span class="math inline">\(F\)</span> = 6.80, bootstrap <em>p</em> = 0.013, accounting for the search). Over the full sample the largest break is instead at 2006-08, so November 2022 should be read as a feature of the transition period, and <a href="05-results.html#sec-robust" class="quarto-xref"><span>Section 5.5</span></a> reports results without it. Two elements depart from the original proposal: nuclear power enters as a share rather than in logarithms, for the reason given in the data chapter, and the fuel price index is added. Both departures are motivated by the data, and both are subjected to robustness checks.</p>
+<p>Seasonality is not incidental. Wind generation runs 90% above its mean in December and 60% below in August, solar runs in the opposite direction, and both <span class="math inline">\(FFI^{power}\)</span> and electricity consumption peak in the summer, reflecting the cooling-demand surge documented for Taiwan by <span class="citation" data-cites="HUNG2015168">Hung &amp; Huang (<a href="07-conclusion.html#ref-HUNG2015168" role="doc-biblioref">2015</a>)</span> and <span class="citation" data-cites="LEE2011">Lan &amp; Lee (<a href="07-conclusion.html#ref-LEE2011" role="doc-biblioref">2011</a>)</span> and the counter-cyclical wind profile reported by <span class="citation" data-cites="taipower2025wind">Taiwan Power Company (Taipower) (<a href="07-conclusion.html#ref-taipower2025wind" role="doc-biblioref">2025</a>)</span>. Without seasonal controls these opposing cycles would generate spurious correlation.</p>
 </section>
 <section id="unrestricted-error-correction-model" class="level2" data-number="4.3">
 <h2 data-number="4.3" class="anchored" data-anchor-id="unrestricted-error-correction-model"><span class="header-section-number">4.3</span> Unrestricted Error Correction Model</h2>
 <p>The long-run equation is re-parameterized into an Unrestricted Error Correction Model:</p>
 <p><span class="math display">\[
 \begin{aligned}
-\Delta \ln(FFI_t) &amp;= \beta_0
-+ \sum_{i=1}^{p-1} \beta_{1i} \Delta \ln(FFI_{t-i})
-+ \sum_{i=0}^{q_1-1} \beta_{2i} \Delta \ln(RE_{t-i}) \\
-&amp;\quad + \sum_{i=0}^{q_2-1} \beta_{3i} \Delta \ln(EC_{t-i})
-+ \sum_{i=0}^{q_3-1} \beta_{4i} \Delta NUC^{share}_{t-i}
-+ \sum_{i=0}^{q_4-1} \beta_{5i} \Delta \ln(ER_{t-i}) \\
-&amp;\quad + \sum_{i=0}^{q_5-1} \beta_{6i} \Delta \ln(PF_{t-i})
-+ \lambda_1 \ln(FFI_{t-1}) + \lambda_2 \ln(RE_{t-1})
-+ \lambda_3 \ln(EC_{t-1}) \\
-&amp;\quad + \lambda_4 NUC^{share}_{t-1} + \lambda_5 \ln(ER_{t-1})
-+ \lambda_6 \ln(PF_{t-1}) + \psi D_t + \phi B_t + \mu_t .
+    \Delta \ln(FFI_t) &amp;= \beta_0
+    + \sum_{i=1}^{p-1} \beta_{1i} \Delta \ln(FFI_{t-i})
+    + \sum_{i=0}^{q_1-1} \beta_{2i} \Delta \ln(RE_{t-i})  \\
+    &amp;\quad + \sum_{i=0}^{q_2-1} \beta_{3i} \Delta \ln(EC_{t-i})
+    + \sum_{i=0}^{q_3-1} \beta_{4i} \Delta NUC^{share}_{t-i}
+    + \sum_{i=0}^{q_4-1} \beta_{5i} \Delta \ln(ER_{t-i})  \\
+    &amp;\quad + \sum_{i=0}^{q_5-1} \beta_{6i} \Delta \ln(PF_{t-i})
+    + \lambda_1 \ln(FFI_{t-1}) + \lambda_2 \ln(RE_{t-1})
+    + \lambda_3 \ln(EC_{t-1})  \\
+    &amp;\quad + \lambda_4 NUC^{share}_{t-1} + \lambda_5 \ln(ER_{t-1})
+    + \lambda_6 \ln(PF_{t-1}) + \psi D_t + \phi B_t + \mu_t .
 \end{aligned}
 \]</span></p>
-<p>The <span class="math inline">\(\beta\)</span> coefficients capture short-run dynamics and the <span class="math inline">\(\lambda\)</span> coefficients on the lagged levels embody the long-run relationship. Lag orders are selected by the Akaike Information Criterion, subject to a maximum of two and to the selected model passing a Ljung–Box test for serial correlation at twelve lags. The maximum is deliberately restrictive: with 121 monthly observations in the transition sample and eleven seasonal dummies, higher orders would exhaust the degrees of freedom.</p>
+<p>The <span class="math inline">\(\beta\)</span> coefficients capture short-run dynamics and the <span class="math inline">\(\lambda\)</span> coefficients on the lagged levels embody the long-run relationship. Lag orders are selected by the Akaike Information Criterion, subject to a maximum of two and to the selected model passing a Ljung–Box test for serial correlation at twelve lags. The criterion is compared on a common estimation sample for all candidates. The maximum is deliberately restrictive: with 121 monthly observations in the transition sample and eleven seasonal dummies, higher orders would exhaust the degrees of freedom.</p>
 </section>
 <section id="cointegration-testing" class="level2" data-number="4.4">
 <h2 data-number="4.4" class="anchored" data-anchor-id="cointegration-testing"><span class="header-section-number">4.4</span> Cointegration testing</h2>
-<p>Testing proceeds in three stages rather than one. The bounds test examines the joint restriction <span class="math inline">\(H_0: \lambda_1 = \cdots = \lambda_6 = 0\)</span>; rejection against the upper critical bound indicates a stable long-run relationship <span class="citation" data-cites="7ff7be97-ef14-3203-8c27-4d74878c2953">(<a href="07-conclusion.html#ref-7ff7be97-ef14-3203-8c27-4d74878c2953" role="doc-biblioref">Pesaran et al., 2001</a>)</span>. Because the asymptotic critical values over-reject in small samples, critical values are simulated at the actual sample size with 100,000 replications, calibrated to the exact sample size and regressor count used here, in the spirit of the small-sample tabulations of <span class="citation" data-cites="Narayan2005">Narayan (<a href="07-conclusion.html#ref-Narayan2005" role="doc-biblioref">2005</a>)</span>.</p>
-<p>A significant overall <span class="math inline">\(F\)</span> statistic is, however, not sufficient, because degenerate cases can produce it. The three-test protocol of <span class="citation" data-cites="McNown2018">McNown et al. (<a href="07-conclusion.html#ref-McNown2018" role="doc-biblioref">2018</a>)</span> is therefore applied: cointegration requires rejecting the overall <span class="math inline">\(F\)</span> test, the <span class="math inline">\(t\)</span> test on the lagged dependent variable, and the <span class="math inline">\(F\)</span> test on the lagged independent levels jointly. All three must reject.</p>
+<p>Testing proceeds in three stages rather than one. The bounds test examines the joint restriction <span class="math inline">\(H_0: \lambda_1 = \cdots = \lambda_6 = 0\)</span>; rejection against the upper critical bound indicates a stable long-run relationship <span class="citation" data-cites="7ff7be97-ef14-3203-8c27-4d74878c2953">(<a href="07-conclusion.html#ref-7ff7be97-ef14-3203-8c27-4d74878c2953" role="doc-biblioref">Pesaran et al., 2001</a>)</span>. Because the asymptotic critical values over-reject in small samples, critical values are simulated at the actual sample size with 100,000 replications. This serves the same purpose as the small-sample tabulations of <span class="citation" data-cites="Narayan2005">Narayan (<a href="07-conclusion.html#ref-Narayan2005" role="doc-biblioref">2005</a>)</span> while being calibrated to the exact sample size and regressor count used here.</p>
+<p>A significant overall <span class="math inline">\(F\)</span> statistic is, however, not sufficient, because degenerate cases can produce it. The three-test protocol of <span class="citation" data-cites="McNown2018">McNown et al. (<a href="07-conclusion.html#ref-McNown2018" role="doc-biblioref">2018</a>)</span> is therefore applied: cointegration requires rejecting the overall <span class="math inline">\(F\)</span> test, the <span class="math inline">\(t\)</span> test on the lagged dependent variable, and the <span class="math inline">\(F\)</span> test on the lagged independent levels. These statistics do not follow standard <span class="math inline">\(t\)</span> and <span class="math inline">\(F\)</span> distributions when the levels are integrated. Their <span class="math inline">\(p\)</span>-values are therefore obtained from a recursive residual bootstrap with 2,000 replications that imposes the null of each test in turn. The regressors are held at their observed values, which is a conditional variant of the original procedure. In a Monte Carlo check with unrelated random walks at this sample size, the protocol reports cointegration in 3.6% of samples; with standard <span class="math inline">\(p\)</span>-values the rate is 29%.</p>
 </section>
 <section id="elasticity-and-inference" class="level2" data-number="4.5">
 <h2 data-number="4.5" class="anchored" data-anchor-id="elasticity-and-inference"><span class="header-section-number">4.5</span> Elasticity and inference</h2>
 <p>Conditional on cointegration, the long-run elasticity of renewable energy is recovered by normalizing the lagged level coefficients:</p>
 <p><span class="math display">\[
-\eta_{RE} = - \frac{\lambda_2}{\lambda_1} .
+    \eta_{RE} = - \frac{\lambda_2}{\lambda_1} .
 \]</span></p>
-<p>A statistically significant negative <span class="math inline">\(\eta_{RE}\)</span> validates the substitution hypothesis; a value approaching zero supports the additionality paradox.</p>
-<p>Because <span class="math inline">\(\eta_{RE}\)</span> is a ratio of estimates, its finite-sample distribution is skewed and delta-method standard errors can understate the tails. Confidence intervals are therefore reported both from the delta method and from a residual bootstrap with 2,000 resamples <span class="citation" data-cites="Efron1979">(<a href="07-conclusion.html#ref-Efron1979" role="doc-biblioref">Efron, 1979</a>)</span>, with the bootstrap interval preferred.</p>
-<p>Stationarity is assessed with the Augmented Dickey–Fuller test, the KPSS test <span class="citation" data-cites="KwiatkowskiEtAl1992">(<a href="07-conclusion.html#ref-KwiatkowskiEtAl1992" role="doc-biblioref">Kwiatkowski et al., 1992</a>)</span>, and the Zivot–Andrews test allowing one endogenous break <span class="citation" data-cites="ZivotAndrews1992">(<a href="07-conclusion.html#ref-ZivotAndrews1992" role="doc-biblioref">Zivot &amp; Andrews, 1992</a>)</span>. Parameter stability is assessed with recursive-residual CUSUM and CUSUMSQ statistics <span class="citation" data-cites="BrownDurbinEvans1975">(<a href="07-conclusion.html#ref-BrownDurbinEvans1975" role="doc-biblioref">Brown et al., 1975</a>)</span>. All estimation is carried out in Python using statsmodels <span class="citation" data-cites="statsmodels">(<a href="07-conclusion.html#ref-statsmodels" role="doc-biblioref">Seabold &amp; Perktold, 2010</a>)</span>, with figures produced using seaborn <span class="citation" data-cites="Waskom2021">(<a href="07-conclusion.html#ref-Waskom2021" role="doc-biblioref">Waskom, 2021</a>)</span>.</p>
+<p>Confidence intervals are reported both from the delta method and from a residual bootstrap with 2,000 resamples <span class="citation" data-cites="Efron1979">(<a href="07-conclusion.html#ref-Efron1979" role="doc-biblioref">Efron, 1979</a>)</span>. The residuals are rescaled by <span class="math inline">\(\sqrt{n/(n-k)}\)</span>; without that correction the bootstrap intervals would be about 11% too narrow in this sample.</p>
+</section>
+<section id="sec-benchmark" class="level2" data-number="4.6">
+<h2 data-number="4.6" class="anchored" data-anchor-id="sec-benchmark"><span class="header-section-number">4.6</span> The one-for-one benchmark</h2>
+<p>The size of <span class="math inline">\(\eta_{RE}\)</span> cannot be judged against <span class="math inline">\(-1\)</span>. If one MWh of renewable electricity displaces one MWh of fossil generation, which requires <span class="math inline">\(h\)</span> TJ of fuel per GWh, fuel imports fall by <span class="math inline">\(h\)</span> TJ per GWh and the elasticity is</p>
+<p><span class="math display">\[
+    \eta^{1:1} = - \frac{h \, \overline{RE}}{\overline{FFI}^{power}} ,
+\]</span></p>
+<p>which is small whenever renewable output is small relative to fossil generation. At the transition-sample means and <span class="math inline">\(h = 8.5\)</span> TJ/GWh it equals −0.079. The ratio <span class="math inline">\(\eta_{RE}/\eta^{1:1}\)</span> is the number of MWh of fossil generation displaced per MWh of renewable generation. The same conversion applies to electricity consumption and to nuclear generation, which makes the three comparable. It is the closest counterpart in this paper to the displacement coefficient of <span class="citation" data-cites="York2012">York (<a href="07-conclusion.html#ref-York2012" role="doc-biblioref">2012</a>)</span>.</p>
+<p>The heat rate <span class="math inline">\(h\)</span> is an assumption. The central value corresponds to a net thermal efficiency of 42%, and results are also shown for 7.5 and 9.5 TJ/GWh (48% and 38%). A ratio of zero means no displacement, the outcome described as the additionality paradox; a ratio of one means full displacement.</p>
+<p>Stationarity is assessed with the Augmented Dickey–Fuller test, the KPSS test <span class="citation" data-cites="KwiatkowskiEtAl1992">(<a href="07-conclusion.html#ref-KwiatkowskiEtAl1992" role="doc-biblioref">Kwiatkowski et al., 1992</a>)</span>, and the Zivot–Andrews test allowing one endogenous break <span class="citation" data-cites="ZivotAndrews1992">(<a href="07-conclusion.html#ref-ZivotAndrews1992" role="doc-biblioref">Zivot &amp; Andrews, 1992</a>)</span>. Parameter stability is assessed with recursive-residual CUSUM and CUSUMSQ statistics <span class="citation" data-cites="BrownDurbinEvans1975">(<a href="07-conclusion.html#ref-BrownDurbinEvans1975" role="doc-biblioref">Brown et al., 1975</a>)</span>, using the CUSUMSQ critical values of <span class="citation" data-cites="EdgertonWells1994">Edgerton &amp; Wells (<a href="07-conclusion.html#ref-EdgertonWells1994" role="doc-biblioref">1994</a>)</span>. All estimation is carried out in Python using <code>statsmodels</code> <span class="citation" data-cites="statsmodels">(<a href="07-conclusion.html#ref-statsmodels" role="doc-biblioref">Seabold &amp; Perktold, 2010</a>)</span>, with figures produced using <code>seaborn</code> <span class="citation" data-cites="Waskom2021">(<a href="07-conclusion.html#ref-Waskom2021" role="doc-biblioref">Waskom, 2021</a>)</span>.</p>
 
 
 <div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list" style="display: none">
 <div id="ref-BrownDurbinEvans1975" class="csl-entry" role="listitem">
 Brown, R. L., Durbin, J., &amp; Evans, J. M. (1975). Techniques for testing the constancy of regression relationships over time. <em>Journal of the Royal Statistical Society: Series B</em>, <em>37</em>(2), 149–163. <a href="https://doi.org/10.1111/j.2517-6161.1975.tb01532.x">https://doi.org/10.1111/j.2517-6161.1975.tb01532.x</a>
+</div>
+<div id="ref-EdgertonWells1994" class="csl-entry" role="listitem">
+Edgerton, D., &amp; Wells, C. (1994). Critical values for the <span>CUSUMSQ</span> statistic in medium and large sized samples. <em>Oxford Bulletin of Economics and Statistics</em>, <em>56</em>(3), 355–365. <a href="https://doi.org/10.1111/j.1468-0084.1994.mp56003007.x">https://doi.org/10.1111/j.1468-0084.1994.mp56003007.x</a>
 </div>
 <div id="ref-Efron1979" class="csl-entry" role="listitem">
 Efron, B. (1979). Bootstrap methods: Another look at the jackknife. <em>The Annals of Statistics</em>, <em>7</em>(1), 1–26. <a href="https://doi.org/10.1214/aos/1176344552">https://doi.org/10.1214/aos/1176344552</a>
@@ -338,6 +353,9 @@ Waskom, M. L. (2021). Seaborn: Statistical data visualization. <em>Journal of Op
 </div>
 <div id="ref-WOLDERUFAEL201052" class="csl-entry" role="listitem">
 Wolde-Rufael, Y. (2010). Bounds test approach to cointegration and causality between nuclear energy consumption and economic growth in india. <em>Energy Policy</em>, <em>38</em>(1), 52–58. <a href="https://doi.org/10.1016/j.enpol.2009.08.053">https://doi.org/10.1016/j.enpol.2009.08.053</a>
+</div>
+<div id="ref-York2012" class="csl-entry" role="listitem">
+York, R. (2012). Do alternative energy sources displace fossil fuels? <em>Nature Climate Change</em>, <em>2</em>(6), 441–443. <a href="https://doi.org/10.1038/nclimate1451">https://doi.org/10.1038/nclimate1451</a>
 </div>
 <div id="ref-ZivotAndrews1992" class="csl-entry" role="listitem">
 Zivot, E., &amp; Andrews, D. W. K. (1992). Further evidence on the great crash, the oil-price shock, and the unit-root hypothesis. <em>Journal of Business &amp; Economic Statistics</em>, <em>10</em>(3), 251–270. <a href="https://doi.org/10.1080/07350015.1992.10509904">https://doi.org/10.1080/07350015.1992.10509904</a>

@@ -18,8 +18,8 @@ explicitly.
 
 **Common energy units.** The three import series are reported in incommensurable
 physical units: coal and liquefied natural gas in tonnes, crude oil in thousand
-barrels. They cannot be added directly. All quantities are therefore converted to
-terajoules using the net calorific values published by the Energy Administration
+barrels. They cannot be added directly. All quantities are All quantities are therefore converted to
+terajoules. Coal and crude oil use the net calorific values published by the Energy Administration
 [@MOEA_EA_heatvalue], with one kilocalorie taken as $4.1868 \times 10^{-6}$ GJ,
 consistent with that table's own convention that one kilogram of oil equivalent equals
 10,000 kcal. The values applied are 5,846 kcal/kg for imported steam coal for power
@@ -31,10 +31,10 @@ Liquefied natural gas is the one exception. The official table quotes 8,710 kcal
 cubic metre of regasified gas, a volume basis, whereas the import series records the
 mass of liquefied gas landed. Converting tonnes of liquid to cubic metres of gas
 requires a regasification factor the table does not supply, so LNG retains the
-international mass-basis convention of approximately 52 GJ per tonne, which lies
-within the standard 48–54 GJ/t range. This is the largest single residual measurement
-uncertainty in the dependent variable — see the discussion of limitations in
-@sec-limitations.
+international mass-basis convention of approximately 52 GJ per tonne. Published values
+range from about 48 GJ/t on a net basis to about 54 GJ/t on a gross basis, so this is
+probably somewhat high relative to the net values used for coal. The estimates are not
+sensitive to the choice — see @sec-limitations.
 
 **Restricting to power-sector fuels.** The research question concerns electricity
 generation, but total fossil fuel imports are dominated by fuels that are not burned
@@ -50,15 +50,20 @@ $$
 FFI^{power}_t = \text{steam coal}_t + \text{sub-bituminous coal}_t + \text{LNG}_t,
 $$
 
-measured in terajoules, with the all-fuel aggregate $FFI^{all}_t$ retained as a
+measured in terajoules and referred to below as power-type fuel imports, with the all-fuel aggregate $FFI^{all}_t$ retained as a
 robustness check. Within $FFI^{power}$, the LNG share rose from 35.9% in 2016 to 52.5%
 in 2025 while the steam coal share fell from 52.6% to 40.2%, so the composition of the
 dependent variable is itself shifting over the transition period.
 
+**Imports are not fuel burned.** $FFI^{power}$ measures fuel landed, not fuel used for
+generation. It includes steam coal and LNG used by industry and households, and it moves
+with stock changes. This matches the question about imports, but it adds noise and makes
+the later conversion to displaced generation approximate.
+
 **Shipment lumpiness.** Monthly import data are driven partly by vessel scheduling
 rather than by economic conditions. The first difference of $\ln FFI^{power}$
 exhibits a first-order autocorrelation of $-0.35$, and the corresponding figure for
-crude oil is $-0.49$; aggregating to quarterly frequency reduces it to $-0.01$. This
+crude oil is $-0.49$; aggregating to quarterly frequency reduces it to $-0.11$. This
 mean-reverting noise is not an economic signal, and it is accommodated in two ways:
 the distributed-lag structure of the ARDL absorbs it within the monthly specification,
 and a quarterly specification is estimated as a robustness check.
@@ -69,14 +74,14 @@ The composition of renewable generation changed fundamentally over the sample.
 Hydropower accounted for 71.8% of renewable output in 2000 but only 14.3% by 2025,
 while solar photovoltaics and wind rose from zero to 43.4% and 31.6% respectively
 (@fig-re-mix). Early-sample renewable generation is therefore essentially a function
-of rainfall, which is climate-driven and dispatchable; late-sample renewable
+of rainfall; late-sample renewable
 generation is policy-driven and intermittent. These are not the same economic
 mechanism, and a single elasticity estimated across the whole period would not have a
 stable interpretation.
 
 ![Renewable generation mix, 12-month moving mean.](images/F3_re_mix.png){#fig-re-mix}
 
-Three considerations lead to January 2016 as the start of the primary sample. It
+Three considerations led to January 2016 as the start of the primary sample. It
 coincides with the launch of the transition policy package; solar and wind generation
 are strictly positive throughout, permitting logarithmic transformation that is
 unavailable for eleven months of 2000; and the partial correlation between the
@@ -146,9 +151,8 @@ The Energy Administration publishes an import-dependence ratio, imported energy 
 total energy supply, which is verbally identical to the concept in this book's title.
 It is not used as a dependent variable, for a reason worth stating because the
 temptation is real. Over the transition sample its correlation with $\ln RE$ is
-$-0.930$. That figure is an accounting identity, not an empirical finding: renewable
+$-0.930$. That figure largely reflects an accounting relationship rather than an empirical finding: renewable
 output belongs to the denominator's domestic supply component, so renewable expansion
 reduces the ratio by construction. Regressing it on renewable generation would
-deliver a large, highly significant negative coefficient that measures nothing but
-the definition. The indicator is used here only descriptively, in @fig-dependence, and
+deliver a negative coefficient that partly restates the definition. The indicator is used here only descriptively, in @fig-dependence, and
 as a cross-check on the 95.8% figure reported by the Energy Administration.

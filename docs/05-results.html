@@ -67,7 +67,7 @@ div.csl-indent {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-d79633d909b62c44e4685296e98b915f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-a185268111f662e8260a0de04d8380b1.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -225,9 +225,9 @@ window.Quarto = {
   <li><a href="#cointegration" id="toc-cointegration" class="nav-link" data-scroll-target="#cointegration"><span class="header-section-number">5.2</span> Cointegration</a></li>
   <li><a href="#long-run-coefficients" id="toc-long-run-coefficients" class="nav-link" data-scroll-target="#long-run-coefficients"><span class="header-section-number">5.3</span> Long-run coefficients</a></li>
   <li><a href="#diagnostics" id="toc-diagnostics" class="nav-link" data-scroll-target="#diagnostics"><span class="header-section-number">5.4</span> Diagnostics</a></li>
-  <li><a href="#robustness" id="toc-robustness" class="nav-link" data-scroll-target="#robustness"><span class="header-section-number">5.5</span> Robustness</a></li>
-  <li><a href="#decomposing-renewables-the-intermittency-mechanism" id="toc-decomposing-renewables-the-intermittency-mechanism" class="nav-link" data-scroll-target="#decomposing-renewables-the-intermittency-mechanism"><span class="header-section-number">5.6</span> Decomposing renewables: the intermittency mechanism</a></li>
-  <li><a href="#the-elasticity-is-a-recent-phenomenon" id="toc-the-elasticity-is-a-recent-phenomenon" class="nav-link" data-scroll-target="#the-elasticity-is-a-recent-phenomenon"><span class="header-section-number">5.7</span> The elasticity is a recent phenomenon</a></li>
+  <li><a href="#sec-robust" id="toc-sec-robust" class="nav-link" data-scroll-target="#sec-robust"><span class="header-section-number">5.5</span> Robustness</a></li>
+  <li><a href="#dispatchable-and-variable-renewables" id="toc-dispatchable-and-variable-renewables" class="nav-link" data-scroll-target="#dispatchable-and-variable-renewables"><span class="header-section-number">5.6</span> Dispatchable and variable renewables</a></li>
+  <li><a href="#stability-over-time" id="toc-stability-over-time" class="nav-link" data-scroll-target="#stability-over-time"><span class="header-section-number">5.7</span> Stability over time</a></li>
   </ul>
 </nav>
     </div>
@@ -255,41 +255,30 @@ window.Quarto = {
 
 <section id="integration-properties" class="level2" data-number="5.1">
 <h2 data-number="5.1" class="anchored" data-anchor-id="integration-properties"><span class="header-section-number">5.1</span> Integration properties</h2>
-<p>The dependent variable <span class="math inline">\(\ln FFI^{power}\)</span> is <span class="math inline">\(I(1)\)</span> in both samples: the ADF test does not reject a unit root in levels (<span class="math inline">\(p = 0.42\)</span>), rejects decisively in first differences, and Zivot–Andrews does not reject even when a break is permitted. This satisfies the prerequisite of the bounds test, which requires an <span class="math inline">\(I(1)\)</span> dependent variable and no <span class="math inline">\(I(2)\)</span> variables.</p>
-<p>The renewable series present mixed evidence. Over the transition sample the ADF test rejects a unit root in the levels of <span class="math inline">\(\ln RE\)</span>, <span class="math inline">\(\ln RE^{disp}\)</span> and <span class="math inline">\(\ln RE^{var}\)</span>, while KPSS rejects stationarity for <span class="math inline">\(\ln RE\)</span>. The ARDL framework explicitly permits regressors of mixed integration order, so this does not compromise the bounds test. It is also worth noting that the Zivot–Andrews break in <span class="math inline">\(\ln ER\)</span> falls in February 2022, coinciding with the invasion of Ukraine, which independently corroborates the break specification used below.</p>
+<p>The evidence on <span class="math inline">\(\ln FFI^{power}\)</span> over the transition sample is mixed. The standard ADF test does not reject a unit root in levels (<em>p</em> = 0.422), and neither does the Zivot–Andrews test. That ADF regression, however, selects eleven lags to fit the seasonal pattern. Once monthly means are removed, the unit root is rejected in favour of stationarity around a trend (<em>p</em> &lt; 0.001). No variable is <span class="math inline">\(I(2)\)</span>.</p>
+<p>The bounds test was derived for an <span class="math inline">\(I(1)\)</span> dependent variable. If <span class="math inline">\(\ln FFI^{power}\)</span> is instead trend-stationary, rejecting the null of no level relationship is unsurprising and carries less information, while the long-run coefficients retain their interpretation as responses in levels. It also makes the treatment of trends important, which is why the specification with a linear trend (M8) is reported alongside the primary one.</p>
+<p>The renewable series present mixed evidence. Over the transition sample the ADF test rejects a unit root in the levels of <span class="math inline">\(\ln RE\)</span>, <span class="math inline">\(\ln RE^{disp}\)</span> and <span class="math inline">\(\ln RE^{var}\)</span>, while KPSS rejects stationarity for <span class="math inline">\(\ln RE\)</span>. The ARDL framework explicitly permits regressors of mixed integration order, so this does not compromise the bounds test.</p>
 </section>
 <section id="cointegration" class="level2" data-number="5.2">
 <h2 data-number="5.2" class="anchored" data-anchor-id="cointegration"><span class="header-section-number">5.2</span> Cointegration</h2>
-<p>For the primary specification the overall <span class="math inline">\(F\)</span> statistic is 17.62 against a simulated 99% upper bound of 5.01, so the null of no cointegration is rejected decisively. The simulated critical values are indeed more conservative than the asymptotic ones, 5.01 against 4.45 at the 99% level, which validates the decision to simulate. Critically, all nine specifications reject all three tests of the <span class="citation" data-cites="McNown2018">McNown et al. (<a href="07-conclusion.html#ref-McNown2018" role="doc-biblioref">2018</a>)</span> protocol, so the rejections are not attributable to degenerate cases.</p>
+<p>For the primary specification the overall <span class="math inline">\(F\)</span> statistic is 17.62 against a simulated 99% upper bound of 5.01. Eight of the nine specifications reject all three tests of the <span class="citation" data-cites="McNown2018">McNown et al. (<a href="07-conclusion.html#ref-McNown2018" role="doc-biblioref">2018</a>)</span> protocol at the 5% level. The exception is the quarterly specification M6, where the test on the lagged independent levels does not reject (<em>p</em> = 0.064), so its long-run coefficients should be treated as indicative only.</p>
 </section>
 <section id="long-run-coefficients" class="level2" data-number="5.3">
 <h2 data-number="5.3" class="anchored" data-anchor-id="long-run-coefficients"><span class="header-section-number">5.3</span> Long-run coefficients</h2>
-<p>The estimated long-run relationship in the primary specification is</p>
-<p><span class="math display">\[
-\ln(FFI^{power}) = -0.039 \ln(RE) + 0.555 \ln(EC) - 0.480\, NUC^{share}
-- 0.145 \ln(ER) + 0.047 \ln(PF) .
-\]</span></p>
+<p><a href="#tbl-longrun" class="quarto-xref">Table&nbsp;<span>5.1</span></a> reports the long-run coefficients for the primary specification.</p>
 <div id="tbl-longrun" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-longrun-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;5.1: Long-run coefficients, main specification (n = 119, 25 parameters, adjusted R² = 0.776)
+Table&nbsp;5.1: Long-run coefficients, primary specification
 </figcaption>
 <div aria-describedby="tbl-longrun-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
-<colgroup>
-<col style="width: 16%">
-<col style="width: 22%">
-<col style="width: 22%">
-<col style="width: 22%">
-<col style="width: 16%">
-</colgroup>
 <thead>
 <tr class="header">
 <th>Regressor</th>
 <th style="text-align: right;">β</th>
 <th style="text-align: right;">SE</th>
 <th style="text-align: right;">p</th>
-<th>Reading</th>
 </tr>
 </thead>
 <tbody>
@@ -298,45 +287,153 @@ Table&nbsp;5.1: Long-run coefficients, main specification (n = 119, 25 parameter
 <td style="text-align: right;">−0.0391</td>
 <td style="text-align: right;">0.0209</td>
 <td style="text-align: right;">0.061</td>
-<td>the elasticity of interest</td>
 </tr>
 <tr class="even">
 <td><span class="math inline">\(\ln EC\)</span></td>
-<td style="text-align: right;">+0.5551</td>
+<td style="text-align: right;">0.5551</td>
 <td style="text-align: right;">0.1888</td>
 <td style="text-align: right;">0.003</td>
-<td>inelastic but firmly significant</td>
 </tr>
 <tr class="odd">
 <td><span class="math inline">\(NUC^{share}\)</span></td>
 <td style="text-align: right;">−0.4795</td>
 <td style="text-align: right;">0.1655</td>
 <td style="text-align: right;">0.004</td>
-<td>semi-elasticity; sign as expected</td>
 </tr>
 <tr class="even">
 <td><span class="math inline">\(\ln ER\)</span></td>
 <td style="text-align: right;">−0.1452</td>
 <td style="text-align: right;">0.1232</td>
 <td style="text-align: right;">0.239</td>
-<td>depreciation dampens imports, not significant</td>
 </tr>
 <tr class="odd">
 <td><span class="math inline">\(\ln PF\)</span></td>
-<td style="text-align: right;">+0.0466</td>
+<td style="text-align: right;">0.0466</td>
 <td style="text-align: right;">0.0116</td>
 <td style="text-align: right;">&lt;0.001</td>
-<td>small magnitude, discussed in the next chapter</td>
 </tr>
 </tbody>
 </table>
 </div>
 </figure>
 </div>
-<p>The central estimate is <span class="math inline">\(\eta_{RE} = -0.039\)</span>. A one percent increase in renewable generation is associated with a reduction in power-sector fossil fuel imports of 0.039 percent. The delta-method interval is <span class="math inline">\([-0.080, 0.002]\)</span> with <span class="math inline">\(p = 0.061\)</span>, marginally outside conventional significance; the bootstrap interval is <span class="math inline">\([-0.075, -0.001]\)</span> and excludes zero. Given that <span class="math inline">\(\eta_{RE}\)</span> is a ratio, the bootstrap interval is the more reliable of the two, and the honest summary is that the elasticity is negative and very small, with significance at the margin of the conventional threshold. The substantive conclusion does not turn on which side of <span class="math inline">\(0.05\)</span> the <span class="math inline">\(p\)</span> value falls: an elasticity of <span class="math inline">\(-0.039\)</span> is economically negligible whether or not it is statistically distinguishable from zero.</p>
-<p>The control variables behave sensibly and are estimated far more precisely than the variable of interest. Electricity consumption carries an elasticity of <span class="math inline">\(+0.555\)</span>: demand growth raises fossil fuel imports, inelastically but robustly. The nuclear share carries <span class="math inline">\(-0.480\)</span>, correctly signed, indicating that nuclear output does displace imported fossil fuel. The exchange rate is correctly signed but insignificant.</p>
-<p>The error correction coefficient is <span class="math inline">\(\lambda_1 = -1.653\)</span>. Its absolute value exceeds unity, which is addressed as a caveat in the next chapter.</p>
-<p><a href="#fig-multipliers" class="quarto-xref">Figure&nbsp;<span>5.1</span></a> traces the cumulative dynamic multiplier of a permanent one percent increase in renewable generation. The response settles within roughly three months and converges to <span class="math inline">\(-0.0391\)</span>, identical to the estimated long-run coefficient, which provides an independent numerical check on the elasticity calculation.</p>
+<p>The central estimate is <span class="math inline">\(\eta_{RE}\)</span> = −0.039, with a delta-method interval of [−0.080, 0.002] (<em>p</em> = 0.061) and a bootstrap interval of [−0.080, 0.004]. Both include zero, narrowly.</p>
+<p><a href="#tbl-displacement" class="quarto-xref">Table&nbsp;<span>5.2</span></a> converts the coefficients to MWh. The one-for-one benchmark for renewables is −0.079, so the estimate corresponds to 0.49 MWh of fossil generation displaced per MWh of renewable output, with a 95% interval of [−1.01, 0.02]. The point estimate is about half of full displacement, and the data exclude neither zero nor one. With a linear trend (M8) the ratio is 0.96, with an interval of [−1.69, −0.22] that excludes zero. Renewable generation is itself strongly trending over this period, so the two specifications identify the effect from different variation, and the choice between them moves the estimate by more than one standard error.</p>
+<div id="tbl-displacement" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-displacement-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;5.2: Fossil generation displaced per MWh, at 8.5 TJ/GWh
+</figcaption>
+<div aria-describedby="tbl-displacement-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 19%">
+<col style="width: 19%">
+<col style="width: 19%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Spec</th>
+<th>1 MWh more of</th>
+<th style="text-align: right;">Coef.</th>
+<th style="text-align: right;">One-for-one coef.</th>
+<th style="text-align: right;">MWh</th>
+<th>95% CI</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>M1</td>
+<td>Renewables</td>
+<td style="text-align: right;">−0.039</td>
+<td style="text-align: right;">−0.079</td>
+<td style="text-align: right;">−0.49</td>
+<td>[−1.01, 0.02]</td>
+</tr>
+<tr class="even">
+<td>M1</td>
+<td>Consumption</td>
+<td style="text-align: right;">0.555</td>
+<td style="text-align: right;">1.013</td>
+<td style="text-align: right;">0.55</td>
+<td>[0.18, 0.91]</td>
+</tr>
+<tr class="odd">
+<td>M1</td>
+<td>Nuclear</td>
+<td style="text-align: right;">−0.480</td>
+<td style="text-align: right;">−1.013</td>
+<td style="text-align: right;">−0.47</td>
+<td>[−0.79, −0.15]</td>
+</tr>
+<tr class="even">
+<td>M8 (trend)</td>
+<td>Renewables</td>
+<td style="text-align: right;">−0.075</td>
+<td style="text-align: right;">−0.079</td>
+<td style="text-align: right;">−0.96</td>
+<td>[−1.69, −0.22]</td>
+</tr>
+<tr class="odd">
+<td>M8 (trend)</td>
+<td>Consumption</td>
+<td style="text-align: right;">0.366</td>
+<td style="text-align: right;">1.013</td>
+<td style="text-align: right;">0.36</td>
+<td>[−0.05, 0.78]</td>
+</tr>
+<tr class="even">
+<td>M8 (trend)</td>
+<td>Nuclear</td>
+<td style="text-align: right;">−0.508</td>
+<td style="text-align: right;">−1.013</td>
+<td style="text-align: right;">−0.50</td>
+<td>[−0.81, −0.19]</td>
+</tr>
+<tr class="odd">
+<td>M4 (split)</td>
+<td>Dispatchable renewables</td>
+<td style="text-align: right;">−0.038</td>
+<td style="text-align: right;">−0.032</td>
+<td style="text-align: right;">−1.19</td>
+<td>[−2.40, 0.03]</td>
+</tr>
+<tr class="even">
+<td>M4 (split)</td>
+<td>Variable renewables</td>
+<td style="text-align: right;">−0.002</td>
+<td style="text-align: right;">−0.047</td>
+<td style="text-align: right;">−0.05</td>
+<td>[−0.56, 0.46]</td>
+</tr>
+<tr class="odd">
+<td>M4 (split)</td>
+<td>Consumption</td>
+<td style="text-align: right;">0.348</td>
+<td style="text-align: right;">1.013</td>
+<td style="text-align: right;">0.34</td>
+<td>[−0.09, 0.78]</td>
+</tr>
+<tr class="even">
+<td>M4 (split)</td>
+<td>Nuclear</td>
+<td style="text-align: right;">−0.513</td>
+<td style="text-align: right;">−1.013</td>
+<td style="text-align: right;">−0.51</td>
+<td>[−0.84, −0.17]</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>On the same scale, one MWh of additional consumption raises fossil generation by 0.55 MWh and one MWh of nuclear output lowers it by 0.47 MWh. The three responses are similar in size. The much larger elasticity of consumption (0.555 against −0.039) reflects the fact that consumption is about thirteen times larger than renewable generation, not a stronger response per unit. All three point estimates are below one, even for consumption and nuclear output, where a value near one would be expected on an isolated grid. This suggests that stock changes, non-power fuel use and measurement noise attenuate the estimates generally. The exchange rate coefficient is insignificant.</p>
+<p>The error correction coefficient is <span class="math inline">\(\lambda_1\)</span> = −1.653. Its absolute value exceeds unity, which is addressed in <a href="06-discussion.html#sec-caution" class="quarto-xref"><span>Section 6.3</span></a>.</p>
+<p>The break dummy for November 2022 is negative and significant (−0.069, <em>p</em> = 0.027), and the seasonal pattern is as expected, with significantly positive coefficients in the summer months.</p>
+<p><a href="#fig-multipliers" class="quarto-xref">Figure&nbsp;<span>5.1</span></a> traces the cumulative dynamic multiplier of a permanent one percent increase in renewable generation. The response settles within roughly three months. It converges to the long-run coefficient by construction, since both are computed from the same estimates.</p>
 <div id="fig-multipliers" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-multipliers-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -350,10 +447,8 @@ Figure&nbsp;5.1: Cumulative dynamic multiplier of a permanent one percent increa
 </section>
 <section id="diagnostics" class="level2" data-number="5.4">
 <h2 data-number="5.4" class="anchored" data-anchor-id="diagnostics"><span class="header-section-number">5.4</span> Diagnostics</h2>
-<p>The primary specification passes every test: no serial correlation at twelve lags (<span class="math inline">\(p = 0.139\)</span>), no ARCH effects (<span class="math inline">\(p = 0.271\)</span>), normally distributed residuals (<span class="math inline">\(p =
-0.898\)</span>), correct functional form by the RESET test (<span class="math inline">\(p = 0.652\)</span>), and parameter stability by both CUSUM and CUSUMSQ. Adjusted <span class="math inline">\(R^2\)</span> is 0.776. One exception should be recorded: the full-sample specification fails the ARCH test at the 5% level (<span class="math inline">\(p =
-0.041\)</span>), which is unsurprising over a 26-year window spanning two energy price shocks and is a further reason to treat the transition sample as primary.</p>
-<p>The concern that renewable generation and the nuclear share would prove too collinear to separate does not materialize. Although their correlation in levels is <span class="math inline">\(-0.767\)</span>, the maximum variance inflation factor in the estimated model is only 3.36, because the error-correction model enters the variables as differences and lagged levels rather than as raw levels. <a href="#fig-cusum" class="quarto-xref">Figure&nbsp;<span>5.2</span></a> presents the stability plots.</p>
+<p>The primary specification passes every test: no serial correlation at twelve lags (<em>p</em> = 0.139), no ARCH effects (<em>p</em> = 0.271), normally distributed residuals (<em>p</em> = 0.898), no functional-form error by the RESET test (<em>p</em> = 0.652), and stability by both CUSUM and CUSUMSQ. Adjusted <span class="math inline">\(R^2\)</span> is 0.776. Two other specifications fail at least one test. The full-sample specification M3 fails the ARCH test (<em>p</em> = 0.041) and CUSUMSQ, which is unsurprising over a 26-year window and a further reason to treat the transition sample as primary. M5, which omits nuclear generation, fails CUSUM.</p>
+<p>Renewable generation and the nuclear share are correlated at <span class="math inline">\(-0.767\)</span> in levels. The maximum variance inflation factor among the lagged levels is 3.36, which is moderate, so the two can be separated, although the correlation contributes to the width of the interval on <span class="math inline">\(\eta_{RE}\)</span>. <a href="#fig-cusum" class="quarto-xref">Figure&nbsp;<span>5.2</span></a> presents the stability plots.</p>
 <div id="fig-cusum" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-cusum-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -365,13 +460,13 @@ Figure&nbsp;5.2: Recursive-residual CUSUM and CUSUMSQ for the primary specificat
 </figure>
 </div>
 </section>
-<section id="robustness" class="level2" data-number="5.5">
-<h2 data-number="5.5" class="anchored" data-anchor-id="robustness"><span class="header-section-number">5.5</span> Robustness</h2>
-<p><a href="#tbl-robustness" class="quarto-xref">Table&nbsp;<span>5.2</span></a> collects the elasticity across all specifications. <strong>Every specification returns a negative estimate</strong>, ranging from <span class="math inline">\(-0.003\)</span> to <span class="math inline">\(-0.075\)</span>. The bootstrap interval excludes zero in four of the nine point-estimate specifications and includes it in the other five. The estimate is not sensitive to the seasonal specification: replacing eleven monthly dummies with three Fourier pairs moves the elasticity only from <span class="math inline">\(-0.0391\)</span> to <span class="math inline">\(-0.0403\)</span>. Aggregating to quarterly frequency, which removes the shipment-lumpiness noise, roughly doubles the estimate to <span class="math inline">\(-0.0739\)</span> and sharpens its significance.</p>
+<section id="sec-robust" class="level2" data-number="5.5">
+<h2 data-number="5.5" class="anchored" data-anchor-id="sec-robust"><span class="header-section-number">5.5</span> Robustness</h2>
+<p><a href="#tbl-robustness" class="quarto-xref">Table&nbsp;<span>5.3</span></a> collects the elasticity across all specifications. Every point estimate is negative, but only one bootstrap interval, that of M8, excludes zero. The estimate is not sensitive to the seasonal specification: replacing eleven monthly dummies with three Fourier pairs moves the elasticity only from −0.039 to −0.040. At quarterly frequency, using complete quarters only, the estimate is −0.060 (<em>p</em> = 0.099) on 39 observations.</p>
 <div id="tbl-robustness" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-robustness-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;5.2: Robustness of the long-run renewable elasticity
+Table&nbsp;5.3: Robustness of the long-run renewable elasticity
 </figcaption>
 <div aria-describedby="tbl-robustness-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -393,127 +488,162 @@ Table&nbsp;5.2: Robustness of the long-run renewable elasticity
 </thead>
 <tbody>
 <tr class="odd">
-<td><strong>M1</strong></td>
-<td><strong>Main: FFI_power, ln RE, 2016+</strong></td>
-<td style="text-align: right;"><strong>−0.0391</strong></td>
+<td>M1</td>
+<td>Main: power-type fuels, 2016+</td>
+<td style="text-align: right;">−0.0391</td>
 <td style="text-align: right;">0.061</td>
-<td><strong>[−0.075, −0.001]</strong></td>
+<td>[−0.080, 0.004]</td>
 </tr>
 <tr class="even">
 <td>M2</td>
-<td>FFI_all (adds crude oil + coking coal)</td>
+<td>All fossil fuels</td>
 <td style="text-align: right;">−0.0375</td>
 <td style="text-align: right;">0.221</td>
-<td>[−0.090, +0.016]</td>
+<td>[−0.096, 0.023]</td>
 </tr>
 <tr class="odd">
 <td>M3</td>
-<td>Full sample from 2000-01</td>
+<td>Full sample from 2000</td>
 <td style="text-align: right;">−0.0422</td>
 <td style="text-align: right;">0.075</td>
-<td>[−0.086, +0.003]</td>
+<td>[−0.088, 0.005]</td>
 </tr>
 <tr class="even">
 <td>M4</td>
-<td>RE split: dispatchable vs.&nbsp;variable</td>
-<td style="text-align: right;">−0.0032</td>
-<td style="text-align: right;">0.827</td>
-<td>[−0.032, +0.025]</td>
+<td>Split: variable renewables</td>
+<td style="text-align: right;">−0.0024</td>
+<td style="text-align: right;">0.844</td>
+<td>[−0.028, 0.022]</td>
 </tr>
 <tr class="odd">
+<td></td>
+<td>Split: dispatchable renewables</td>
+<td style="text-align: right;">−0.0380</td>
+<td style="text-align: right;">0.055</td>
+<td>[−0.077, 0.001]</td>
+</tr>
+<tr class="even">
 <td>M5</td>
 <td>Drop nuclear share</td>
-<td style="text-align: right;">−0.0228</td>
-<td style="text-align: right;">0.374</td>
-<td>[−0.070, +0.023]</td>
-</tr>
-<tr class="even">
-<td>M6</td>
-<td>Quarterly frequency</td>
-<td style="text-align: right;">−0.0739</td>
-<td style="text-align: right;">0.016</td>
-<td>[−0.123, −0.027]</td>
+<td style="text-align: right;">−0.0241</td>
+<td style="text-align: right;">0.284</td>
+<td>[−0.068, 0.022]</td>
 </tr>
 <tr class="odd">
+<td>M6</td>
+<td>Quarterly (not cointegrated)</td>
+<td style="text-align: right;">−0.0598</td>
+<td style="text-align: right;">0.099</td>
+<td>[−0.133, 0.024]</td>
+</tr>
+<tr class="even">
 <td>M7</td>
-<td>Fourier seasonality (order 3)</td>
+<td>Fourier seasonality</td>
 <td style="text-align: right;">−0.0403</td>
 <td style="text-align: right;">0.044</td>
-<td>[−0.075, −0.003]</td>
-</tr>
-<tr class="even">
-<td>M8</td>
-<td>Unrestricted intercept and trend</td>
-<td style="text-align: right;">−0.0754</td>
-<td style="text-align: right;">0.010</td>
-<td>[−0.127, −0.025]</td>
+<td>[−0.079, 0.001]</td>
 </tr>
 <tr class="odd">
+<td>M8</td>
+<td>Linear trend added</td>
+<td style="text-align: right;">−0.0754</td>
+<td style="text-align: right;">0.010</td>
+<td>[−0.134, −0.018]</td>
+</tr>
+<tr class="even">
 <td>M9</td>
 <td>Fuel-specific prices</td>
 <td style="text-align: right;">−0.0377</td>
 <td style="text-align: right;">0.084</td>
-<td>[−0.076, +0.001]</td>
+<td>[−0.081, 0.007]</td>
 </tr>
 </tbody>
 </table>
 </div>
 </figure>
 </div>
-<p>Two variants deserve individual attention. <strong>Dropping the nuclear control</strong> (M5) attenuates the elasticity from <span class="math inline">\(-0.039\)</span> to <span class="math inline">\(-0.023\)</span> and renders it insignificant. The direction is exactly what omitted-variable bias predicts: with the simultaneous nuclear phase-out unaccounted for, part of the fossil fuel expansion required to replace nuclear output is wrongly attributed to renewables, pulling the estimate toward zero. <strong>Widening the dependent variable</strong> (M2) to include crude oil and coking coal degrades the model materially: the electricity consumption coefficient collapses to <span class="math inline">\(-0.054\)</span> and loses all significance, since electricity demand must raise power-sector fuel imports — direct evidence that the wider aggregate is contaminated by fuels unrelated to electricity generation.</p>
+<p>A sensitivity table in the paper varies one element of the primary specification at a time. Across 16 variants the elasticity lies between −0.033 and −0.075, equivalent to 0.46–0.96 MWh per MWh. The LNG heat value and the sample limits matter little. The deterministic terms matter most: omitting the break dummy gives −0.058 (<em>p</em> = 0.004) and adding a trend nearly doubles the estimate. The primary specification is therefore at the low end of the range.</p>
+<p>Two variants deserve individual attention.</p>
+<p><strong>Dropping the nuclear control</strong> (M5) attenuates the elasticity from −0.039 to −0.024. The direction is what omitted-variable bias predicts: with the simultaneous nuclear phase-out unaccounted for, part of the fossil fuel expansion required to replace nuclear output is wrongly attributed to renewables, pulling the estimate toward zero. This supports retaining the control.</p>
+<p><strong>Widening the dependent variable</strong> (M2) to include crude oil and coking coal degrades the model materially. The elasticity is little changed, but the electricity consumption coefficient collapses to −0.054 and loses all significance. Since electricity demand must raise power-sector fuel imports, this suggests that the wider aggregate is dominated by fuels unrelated to electricity generation, and supports the restriction to power-type fuels.</p>
 </section>
-<section id="decomposing-renewables-the-intermittency-mechanism" class="level2" data-number="5.6">
-<h2 data-number="5.6" class="anchored" data-anchor-id="decomposing-renewables-the-intermittency-mechanism"><span class="header-section-number">5.6</span> Decomposing renewables: the intermittency mechanism</h2>
-<p>Splitting renewable generation into dispatchable sources (hydropower, biomass, waste incineration and geothermal) and variable sources (solar and wind) produces the clearest finding in the study. The partition is exhaustive: dispatchable plus variable generation sums to the total.</p>
-<div id="tbl-decomp" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-tbl figure">
-<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-decomp-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;5.3: The dispatchable/variable decomposition
-</figcaption>
-<div aria-describedby="tbl-decomp-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th></th>
-<th style="text-align: right;">Coefficient</th>
-<th style="text-align: right;">SE</th>
-<th style="text-align: right;">p</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Dispatchable renewables</td>
-<td style="text-align: right;">−0.0373</td>
-<td style="text-align: right;">0.0235</td>
-<td style="text-align: right;">0.112</td>
-</tr>
-<tr class="even">
-<td>Variable renewables</td>
-<td style="text-align: right;">−0.0032</td>
-<td style="text-align: right;">0.0145</td>
-<td style="text-align: right;">0.827</td>
-</tr>
-</tbody>
-</table>
-</div>
-</figure>
-</div>
-<p>Dispatchable renewables display a displacement effect roughly 11.7 times larger than variable renewables, and the coefficient on solar and wind is indistinguishable from zero. Precisely the technologies at the centre of Taiwan’s transition policy, and the ones that grew fifteen-fold and eight-fold respectively between 2016 and 2025, are the ones with no measurable effect on fossil fuel imports.</p>
+<section id="dispatchable-and-variable-renewables" class="level2" data-number="5.6">
+<h2 data-number="5.6" class="anchored" data-anchor-id="dispatchable-and-variable-renewables"><span class="header-section-number">5.6</span> Dispatchable and variable renewables</h2>
+<p>Specification M4 splits renewable generation into dispatchable sources (hydropower, biomass, waste incineration and geothermal) and variable sources (solar and wind). The label is approximate, since part of Taiwan’s hydropower is run-of-river. The partition is exhaustive, so that <span class="math inline">\(RE^{disp} + RE^{var} \equiv RE\)</span>. <a href="#fig-disp-var" class="quarto-xref">Figure&nbsp;<span>5.3</span></a> shows the two series, and <a href="#tbl-split" class="quarto-xref">Table&nbsp;<span>5.4</span></a> the estimates.</p>
 <div id="fig-disp-var" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-disp-var-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="images/F8_re_disp_vs_var.png" class="img-fluid figure-img">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-disp-var-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;5.3: Dispatchable versus variable renewable generation. The line that has grown is the one shown to have no measurable displacement effect.
+Figure&nbsp;5.3: Dispatchable (hydropower, biomass, waste and geothermal) versus variable (solar and wind) renewable generation.
 </figcaption>
 </figure>
 </div>
-<p>This replicates <span class="citation" data-cites="MARQUES2018257">Marques et al. (<a href="07-conclusion.html#ref-MARQUES2018257" role="doc-biblioref">2018</a>)</span> in a setting they did not examine. Their European sample retained cross-border balancing capability; Taiwan’s grid has none, so intermittent output must be backed by domestic reserves that remain fuelled by imports regardless of how much solar and wind capacity is added. The result is therefore not merely a robustness check but the mechanism underlying the aggregate finding.</p>
+<div id="tbl-split" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-split-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;5.4: Dispatchable and variable renewables (specification M4)
+</figcaption>
+<div aria-describedby="tbl-split-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th></th>
+<th style="text-align: right;">MWh per MWh</th>
+<th>95% CI</th>
+<th style="text-align: right;">p</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Dispatchable</td>
+<td style="text-align: right;">−1.19</td>
+<td>[−2.40, 0.03]</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr class="even">
+<td>Variable</td>
+<td style="text-align: right;">−0.05</td>
+<td>[−0.56, 0.46]</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr class="odd">
+<td>Difference</td>
+<td style="text-align: right;">−1.14</td>
+<td>[−2.38, 0.11]</td>
+<td style="text-align: right;">0.073</td>
+</tr>
+<tr class="even">
+<td>Dispatchable, with trend</td>
+<td style="text-align: right;">−1.07</td>
+<td>[−2.44, 0.30]</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr class="odd">
+<td>Variable, with trend</td>
+<td style="text-align: right;">0.26</td>
+<td>[−1.45, 1.97]</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr class="even">
+<td>Difference, with trend</td>
+<td style="text-align: right;">−1.33</td>
+<td>[−2.93, 0.28]</td>
+<td style="text-align: right;">0.105</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The point estimates differ: 1.19 MWh displaced per MWh for dispatchable sources and 0.05 for solar and wind. The interval for solar and wind, [−0.56, 0.46], excludes full displacement as well as including zero. The direction agrees with <span class="citation" data-cites="KarlilarPata2024">Karlilar Pata &amp; Balcilar (<a href="07-conclusion.html#ref-KarlilarPata2024" role="doc-biblioref">2024</a>)</span>, who also find weaker displacement by variable sources.</p>
+<p>Three reasons argue against treating this as an established result. First, the difference between the two groups is not significant at the 5% level (<em>p</em> = 0.073 per MWh, <em>p</em> = 0.100 for the elasticities). A ratio of the two coefficients would be uninformative, because its denominator is indistinguishable from zero. Second, it depends on how trends are treated. Solar and wind grew almost continuously, so a linear trend absorbs much of their variation; once one is included, the interval for variable sources widens to [−1.45, 1.97], which excludes nothing of interest. Third, dispatchable output did not grow. It was 5% lower in 2025 than in 2016, so its coefficient reflects year-to-year fluctuation, largely in rainfall, rather than the effect of building capacity.</p>
+<p>The comparison with <span class="citation" data-cites="MARQUES2018257">Marques et al. (<a href="07-conclusion.html#ref-MARQUES2018257" role="doc-biblioref">2018</a>)</span> is also limited. They find substitution for solar but not for wind, whereas M4 combines the two. Estimating solar and wind separately on 121 months would strain the data further and is left for future work.</p>
 </section>
-<section id="the-elasticity-is-a-recent-phenomenon" class="level2" data-number="5.7">
-<h2 data-number="5.7" class="anchored" data-anchor-id="the-elasticity-is-a-recent-phenomenon"><span class="header-section-number">5.7</span> The elasticity is a recent phenomenon</h2>
-<p><a href="#fig-rolling" class="quarto-xref">Figure&nbsp;<span>5.4</span></a> plots <span class="math inline">\(\eta_{RE}\)</span> estimated over rolling 96-month windows. The estimate was significantly <em>positive</em>, at <span class="math inline">\(+0.19\)</span>, in windows ending around 2010–2011, declined steadily thereafter, and turned negative only after approximately 2022, reaching <span class="math inline">\(-0.051\)</span> at the end of the sample.</p>
+<section id="stability-over-time" class="level2" data-number="5.7">
+<h2 data-number="5.7" class="anchored" data-anchor-id="stability-over-time"><span class="header-section-number">5.7</span> Stability over time</h2>
+<p><a href="#fig-rolling" class="quarto-xref">Figure&nbsp;<span>5.4</span></a> plots <span class="math inline">\(\eta_{RE}\)</span> estimated over rolling 96-month windows. The point estimate is positive in windows ending around 2009–2013, with a maximum of 0.19, and has been negative in every window ending since January 2018, reaching −0.051 at the end of the sample.</p>
 <div id="fig-rolling" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-rolling-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -524,10 +654,13 @@ Figure&nbsp;5.4: Long-run renewable elasticity estimated over rolling 96-month w
 </figcaption>
 </figure>
 </div>
-<p>The positive early estimate is interpretable rather than anomalous. In that period renewable generation was overwhelmingly hydropower and was expanding alongside rapidly growing electricity demand, so renewable output and fossil fuel imports rose together: energy addition in its purest form. The transition to a negative elasticity coincides with the point at which solar and wind capacity became large enough to affect dispatch. This provides empirical justification for treating 2016 onward as the primary sample, rather than merely a convenience dictated by data availability.</p>
+<p>The confidence band qualifies this pattern. Of 218 windows, none is significantly positive and 16 are significantly negative, all ending in 2023 or 2024; the final window is not significant ([−0.105, 0.004]). The figure is consistent with a relationship that has become negative as renewable generation grew, but it does not establish that the elasticity changed sign. The narrowing of the band reflects the greater variation in renewable output in later years.</p>
 
 
 <div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list" style="display: none">
+<div id="ref-KarlilarPata2024" class="csl-entry" role="listitem">
+Karlilar Pata, S., &amp; Balcilar, M. (2024). Decarbonizing energy: Evaluating fossil fuel displacement by renewables in OECD countries. <em>Environmental Science and Pollution Research</em>, <em>31</em>(21), 31304–31313. <a href="https://doi.org/10.1007/s11356-024-33324-8">https://doi.org/10.1007/s11356-024-33324-8</a>
+</div>
 <div id="ref-MARQUES2018257" class="csl-entry" role="listitem">
 Marques, A. C., Fuinhas, J. A., &amp; Pereira, D. A. (2018). Have fossil fuels been substituted by renewables? An empirical assessment for 10 european countries. <em>Energy Policy</em>, <em>116</em>, 257–265. <a href="https://doi.org/10.1016/j.enpol.2018.02.021">https://doi.org/10.1016/j.enpol.2018.02.021</a>
 </div>

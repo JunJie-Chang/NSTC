@@ -2,101 +2,114 @@
 
 ## Interpretation
 
-Three findings emerge. First, fractional displacement is confirmed for Taiwan. The
-elasticity of $-0.039$ is negative, consistent with the theoretical expectation that
-near-zero marginal cost renewables displace fossil generation in the dispatch order,
-but its magnitude is negligible relative to one-for-one substitution. This aligns with
-@York2012 and with the finding of @KarlilarPata2024 that displacing one unit of fossil
-capacity requires about 1.15 units of renewable capacity.
+The estimates point to partial displacement. In the primary specification one MWh of
+renewable electricity displaces about half a MWh of fossil generation, with an
+interval from roughly zero to one; allowing for a trend moves the estimate close to
+one. This is larger than the displacement coefficient below one-tenth that
+@York2012 reports for electricity, and compatible with the favourable
+results of @KarlilarPata2024, although the latter are elasticities of
+capacity and cannot be compared numerically.
 
-Second, intermittency is the operative mechanism, not a secondary consideration. The
-magnitude of the gap between dispatchable and variable renewables quantifies the
-system integration cost in an isolated grid. Fossil-fuelled spinning reserve must be
-maintained to compensate for the variability of solar and wind, and that reserve
-requires imported fuel whether or not it is called upon.
+The aggregate record needs to be read in this light. Between 2016 and 2025
+renewable generation tripled while power-type fossil imports rose by
+{{< var ffi-growth >}}%, which might suggest that renewables displaced nothing. Over the
+same period annual electricity consumption grew by {{< var d-ec >}} TWh and nuclear output
+fell by {{< var d-nuc >}} TWh, while renewable output rose by {{< var d-re >}} TWh. Other sources
+had to cover both the additional demand and the lost nuclear output. The rise in
+imports is what remains after renewables met part of that need, and is not evidence
+against displacement.
 
-Third, the additionality paradox is confirmed but in a specific form. The electricity
-consumption elasticity of $+0.555$ is fourteen times the magnitude of the renewable
-elasticity. Demand growth is the dominant driver of import volumes, and renewable
-capacity has functioned largely to serve incremental load rather than to retire
-existing fossil assets.
+Whether solar and wind displace less than dispatchable sources remains open. The
+point estimates suggest so, and the need for reserves on an isolated grid is a
+plausible reason, but this study does not observe reserves, curtailment or dispatch
+and cannot test that mechanism.
 
 ## Policy implications
 
-If renewable expansion is chasing demand growth rather than displacing fossil fuels,
-supply-side capacity targets alone are insufficient for genuine decarbonization, and
-two priorities follow.
+The results support cautious conclusions only. First, they give no reason to regard
+renewable expansion as ineffective in limiting fuel imports. Without the growth in
+renewable output, the point
+estimates imply that imports would have been higher, although the interval for the
+primary specification narrowly includes no effect.
 
-The first is demand-side management. With a consumption elasticity fourteen times the
-renewable elasticity, curbing load growth is a considerably more efficient lever on
-import dependence than adding capacity, and the classical case for utility-led
-demand-side management applies directly [@1457586].
+Second, per MWh, the estimated effects of renewable generation, lower consumption and
+nuclear output are of similar size. Demand-side management [@1457586] is
+therefore a complement to renewable expansion, but the estimates do not show that it
+is the more effective lever. That ranking would depend on the cost of each option,
+which is not studied here.
 
-The second is grid flexibility over headline capacity. Since variable renewables show
-no measurable displacement effect while dispatchable renewables do, the binding
-constraint is the ability to convert intermittent output into firm supply.
-Utility-scale storage, demand response and grid modernization address that
-constraint; further capacity additions without them will continue to yield
-elasticities near zero. The policy implication is not that solar and wind investment
-is misdirected, but that it is incomplete: the complementary flexibility
-infrastructure determines whether that investment translates into reduced import
-dependence.
+Third, the possibility that variable sources displace less than dispatchable ones is
+a reason to monitor the outcome and to study storage, demand response and grid
+flexibility directly. It is not in itself evidence that these are the binding
+constraint.
 
-## Findings that warrant caution
+## Findings that warrant caution {#sec-caution}
 
 Three results should be read with care rather than presented without qualification.
 
 **The error correction coefficient exceeds unity in absolute value**
-($\lambda_1 = -1.653$, and between $-1.05$ and $-1.69$ across specifications). This
-indicates overshooting rather than instability: since $|1 + \lambda_1| = 0.653 < 1$,
-the system converges, though it oscillates while doing so. The behaviour is consistent
-with the shipment lumpiness documented in the data chapter, where monthly imports
-overshoot and revert. It is not an artefact of monthly frequency alone, since the
-quarterly specification also returns $\lambda_1 = -1.363$.
+($\lambda_1$ = {{< var m1-lam >}}, and between {{< var m3-lam >}} and {{< var m8-lam >}} across
+specifications). This indicates overshooting rather than instability. With two lags
+the relevant condition concerns the autoregressive roots, whose largest modulus is
+{{< var m1-root >}}, so the system converges while oscillating. The behaviour is
+consistent with the shipment lumpiness documented in the data chapter, where
+monthly imports overshoot and revert, and with a dependent variable that is
+stationary around its trend. The quarterly specification also returns a value below
+minus one ({{< var m6-lam >}}).
 
-**The fuel price coefficient is positive** ($+0.047$, $p < 0.001$). Read literally,
-more expensive fuel is associated with larger imports, which is counterintuitive. Two
-explanations are plausible: prices and quantities are jointly driven by demand,
-producing simultaneity; and long-term contract pricing means the current benchmark
-price is not the price actually paid for current deliveries. The magnitude is small
-and the coefficient is a control rather than an object of interest, but it is reported
-rather than suppressed.
+**The fuel price coefficient is positive** ({{< var m1-lnPF >}}, *p* {{< var m1-lnPF-p >}}). Read
+literally, more expensive fuel is associated with larger imports, which is
+counterintuitive. Two explanations are plausible: prices and quantities are jointly
+driven by demand, producing simultaneity; and long-term contract pricing means the
+current benchmark price is not the price actually paid for current deliveries. The
+magnitude is small and the coefficient is a control rather than an object of
+interest, but it is reported rather than suppressed.
 
-**The consumption elasticity is unstable across specifications**, at $+0.555$ in the
-primary specification, $+1.362$ over the full sample, and $-0.054$ in the all-fuel
-variant. The all-fuel result is explicable as contamination, as discussed in the
-previous chapter. The difference between the transition and full samples is larger
-than would be comfortable and suggests the demand–import relationship itself has
-changed over 26 years.
+**The consumption elasticity is unstable across specifications**,
+at {{< var m1-lnEC >}} in the primary specification, {{< var m8-lnEC >}} with a trend,
+{{< var m3-lnEC >}} over the full sample, and {{< var m2-lnEC >}} in the all-fuel variant. The all-fuel result is explicable as
+contamination, as discussed above. The difference between the transition and full
+samples is larger than would be comfortable and suggests the demand–import
+relationship itself has changed over 26 years.
 
 ## Limitations {#sec-limitations}
 
 Several limitations should be acknowledged.
 
-The LNG calorific value is not drawn from the official table, because the published
-figure is on a volume basis while the import data are on a mass basis, and the
-conversion factor is unavailable. The international convention of 52 GJ/t is used
-instead. Since LNG constitutes 52.5% of $FFI^{power}$ by 2025, this is the largest
-single measurement uncertainty in the dependent variable. Sensitivity analysis
-indicates the substantive conclusions are unaffected, but obtaining the official
-regasification factor would improve precision.
+The dependent variable is fuel imported, not fuel burned for power. Stock changes
+and non-power use add noise and probably attenuate the estimates. Re-estimating with
+the Energy Administration's monthly fuel consumption for power generation is the
+priority for further work.
 
-Temperature is not controlled. Seasonal dummies capture the average summer but not an
-unusually hot one, so the consumption coefficient carries some climate noise.
+The conversion to MWh rests on an assumed heat rate and on sample means. Between 7.5
+and 9.5 TJ/GWh the primary estimate ranges from {{< var m1-lnRE-mwh-h75 >}} to
+{{< var m1-lnRE-mwh-h95 >}}. Marginal displacement may also differ from the average,
+because the plant that responds to renewable output need not have the average
+efficiency.
+
+The LNG calorific value is not drawn from the official table, because the published
+figure is on a volume basis while the import data are on a mass basis. Values between
+48 and 54.4 GJ/t give elasticities from {{< var sens-lng-hi >}} to {{< var sens-lng-lo >}}. Official
+heat values from the 2024 table are applied to all years, although fuel quality has
+changed over time.
+
+Temperature is not controlled. Seasonal dummies capture the average summer but not
+an unusually hot one, so the consumption coefficient carries some climate noise.
+Monthly temperature data from the Central Weather Administration would address
+this at low cost.
+
+Contemporaneous consumption, prices and nuclear output enter as regressors and may
+respond to the same shocks as imports. The estimates are conditional associations, not
+causal effects.
 
 The analysis uses generation rather than capacity data, which limits direct
-comparability with @KarlilarPata2024, whose 1.15 figure is capacity-based.
+comparability with @KarlilarPata2024.
 
-Nuclear power enters as a share rather than in logarithms, departing from the original
-research proposal, and its coefficient is therefore a semi-elasticity rather than an
-elasticity.
+Nuclear power enters as a share rather than in logarithms, departing from the
+original specification, and its coefficient is therefore a semi-elasticity rather
+than an elasticity.
 
-Finally, the transition sample spans 121 months, of which 119 are usable after
-lagging, against 25 estimated parameters. The bounds test critical values are
-simulated at that effective sample size precisely because asymptotic approximations
-are unreliable here, but the statistical power to distinguish a small negative
-elasticity from zero remains limited. This is the reason $\eta_{RE}$ sits at the
-boundary of conventional significance while the control variables are estimated
-precisely, and it is why the substantive interpretation rests on the magnitude of the
-estimate and the consistency of its sign across specifications rather than on a single
-$p$ value.
+Finally, the transition sample spans 121 months, of which {{< var m1-n >}} are usable after
+lagging, against {{< var m1-k >}} estimated parameters. Statistical power is limited. The
+sign of the estimate is consistent across specifications, but these share most of
+their data and are not independent confirmations.
