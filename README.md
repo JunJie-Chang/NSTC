@@ -18,6 +18,9 @@ wrong benchmark. Renewable output is small relative to fossil generation, so ful
 an elasticity of about **−0.08**, not −1. On the same per-MWh scale, lower consumption (0.55) and more nuclear
 output (0.47) have effects of similar size. With a linear trend the renewable estimate rises to 0.96.
 
+Using **fuel actually burned by power companies** instead of fuel imported gives **0.44 MWh [−0.85, −0.04]**, which
+excludes zero.
+
 Renewable generation tripled between 2016 and 2025 while power-type fossil imports rose 6.3%. That is not
 evidence against displacement: between those two years annual consumption grew by 27.6 TWh and annual nuclear
 output fell by 28.4 TWh, against a 25.9 TWh rise in annual renewable output.
@@ -66,7 +69,7 @@ figures and source cross-validation.
 
 ## Data
 
-Balanced monthly panel, **2000-01 to 2026-01 — 313 observations × 32 variables**, no missing months, no NaNs.
+Balanced monthly panel, **2000-01 to 2026-01 — 313 observations × 36 variables**, no missing months, no NaNs.
 
 | Variable | Content | Source |
 |---|---|---|
@@ -155,11 +158,11 @@ Choices that matter for credibility:
 ```mermaid
 flowchart LR
     A["data/<br/>E-STAT · Central Bank<br/>World Bank Pink Sheet"] --> B["build_panel.py<br/><i>heat values, Divisia index</i>"]
-    B --> C["panel_monthly_2000_2026.csv<br/><b>313 × 32</b>"]
+    B --> C["panel_monthly_2000_2026.csv<br/><b>313 × 36</b>"]
     C --> D["run_specs.py<br/><i>ardl.py engine</i>"]
     D --> E["output/results/<br/>M1–M10, CUSUM, multipliers"]
     E --> F["make_outputs.py"]
-    F --> G["output/tables/ T1–T10, numbers.tex<br/>output/figures/ F1–F8"]
+    F --> G["output/tables/ T1–T11, numbers.tex<br/>output/figures/ F1–F8"]
     G --> H["paper/main.tex<br/><i>estimates pulled from numbers.tex</i>"]
 ```
 
@@ -185,6 +188,29 @@ sensitivity range (0.46–0.96 across 16 variants), and deterministic terms move
 | M4 (split) | Nuclear | −0.513 | −1.013 | −0.51 | [−0.84, −0.17] |
 
 <sub>Change in fossil generation per additional MWh, assuming 8.5 TJ of fuel per GWh (7.5 and 9.5 are in table T8).</sub>
+
+**1b — Fuel burned instead of fuel imported.** Imports exceed the fuel burned by power companies by about half, so
+the main models were re-run on monthly fuel consumption (E-STAT, `scripts/fetch_fuel.py`).
+
+| Dependent variable | 1 MWh more of | Coef. | p | MWh | 95% CI |
+|---|---|---:|---:|---:|---|
+| Fuel imported (M1) | Renewables | −0.039 | 0.061 | −0.49 | [−1.01, 0.02] |
+| Fuel imported (M1) | Consumption | 0.555 | 0.003 | 0.55 | [0.18, 0.91] |
+| Fuel imported (M1) | Nuclear | −0.480 | 0.004 | −0.47 | [−0.79, −0.15] |
+| Fuel burned (F1) | Renewables | −0.053 | 0.032 | −0.44 | [−0.85, −0.04] |
+| Fuel burned (F1) | Consumption | 0.270 | 0.286 | 0.18 | [−0.15, 0.50] |
+| Fuel burned (F1) | Nuclear | −0.764 | <0.001 | −0.50 | [−0.75, −0.24] |
+| Fuel burned, with trend (F8) | Renewables | −0.070 | 0.046 | −0.58 | [−1.15, −0.01] |
+| Fuel burned, with trend (F8) | Consumption | 0.152 | 0.622 | 0.10 | [−0.29, 0.49] |
+| Fuel burned, with trend (F8) | Nuclear | −0.770 | <0.001 | −0.50 | [−0.75, −0.25] |
+| Fuel burned, split (F4) | Dispatchable renewables | −0.049 | 0.020 | −1.02 | [−1.87, −0.16] |
+| Fuel burned, split (F4) | Variable renewables | 0.001 | 0.910 | 0.02 | [−0.34, 0.38] |
+| Fuel burned, split (F4) | Consumption | −0.207 | 0.409 | −0.13 | [−0.45, 0.18] |
+| Fuel burned, split (F4) | Nuclear | −0.798 | <0.001 | −0.52 | [−0.76, −0.27] |
+
+Partial displacement holds. Three cautions: adding oil products raises the estimate to 0.87, while oil plants were
+being retired; the consumption response (0.18) is implausibly small; and with a trend the split model implies that
+solar and wind *raise* fossil generation, which is not credible.
 
 **2 — Dispatchable versus variable: suggestive, not established.** Solar and wind have the smaller point estimate,
 but the difference is not significant at 5%, dispatchable output did not grow over the sample, and a linear trend
@@ -246,9 +272,10 @@ ARCH and CUSUMSQ, and M5 fails CUSUM. The maximum VIF among M1's lagged levels i
 
 ## Stated limitations
 
-- **Imports are not fuel burned.** The dependent variable includes stock changes and non-power use of steam coal
-  and LNG. Monthly fuel consumption for power generation (E-STAT) is the priority for further work.
-- **The MWh conversion is an assumption** (8.5 TJ/GWh), evaluated at sample means.
+- **Imports are not fuel burned.** The primary dependent variable includes stock changes and non-power use. The
+  fuel-burned check supports the result but varies with the fuels included (0.44–1.12).
+- **The MWh conversion is an assumption** (8.5 TJ/GWh), evaluated at sample means. Observed fuel use averaged 7.75
+  TJ/GWh in 2016–2025; at that value the primary estimate is 0.54 rather than 0.49.
 - **The trend matters.** M1 and M8 give 0.49 and 0.96; renewables trend strongly, so the data cannot settle which
   is right.
 - **The adjustment speed exceeds unity** ($\lambda_y$ = −1.653): overshooting, but stable (largest autoregressive
@@ -268,14 +295,15 @@ data/                   Raw sources, unmodified
 scripts/
   build_panel.py        Merge + derive -> panel (heat values and sample window are top-level constants)
   ardl.py               UECM engine; hand-built design matrix, self-validated against statsmodels
+  fetch_fuel.py         Download monthly fuel consumption for power generation
   run_specs.py          Specification matrix M1-M10, sensitivity, break search
   check_protocol_size.py  Monte Carlo check of the cointegration protocol
   make_outputs.py       LaTeX tables + figures
 output/
-  panel_monthly_2000_2026.csv     313 x 32
+  panel_monthly_2000_2026.csv     313 x 36
   results/                        Unit roots, long/short-run coefficients, CUSUM, multipliers, summary.json
   figures/ F1-F8.png              300 dpi, print-ready
-  tables/  T1-T10.tex, numbers.tex  tables and the estimates quoted in the text
+  tables/  T1-T11.tex, numbers.tex  tables and the estimates quoted in the text
 paper/
   main.tex                        Full report; tables \input from ../output/tables/
   reference.bib                   29 entries, every one cited
@@ -287,7 +315,7 @@ EDA/                    Exploratory figures produced from the panel
 ### Reproduce
 
 ```bash
-python3 scripts/build_panel.py    # rebuild the panel (313 x 32)
+python3 scripts/build_panel.py    # rebuild the panel (313 x 36)
 python3 scripts/run_specs.py      # estimate M1-M10 -> output/results/
 python3 scripts/make_outputs.py   # tables + figures -> output/{tables,figures}/
 cd paper && latexmk -pdf main.tex

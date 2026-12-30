@@ -58,7 +58,8 @@ dependent variable is itself shifting over the transition period.
 **Imports are not fuel burned.** $FFI^{power}$ measures fuel landed, not fuel used for
 generation. It includes steam coal and LNG used by industry and households, and it moves
 with stock changes. This matches the question about imports, but it adds noise and makes
-the later conversion to displaced generation approximate.
+the later conversion to displaced generation approximate. The Energy Administration also publishes monthly
+fuel consumption for power generation, which is used as a direct check in @sec-fuel.
 
 **Shipment lumpiness.** Monthly import data are driven partly by vessel scheduling
 rather than by economic conditions. The first difference of $\ln FFI^{power}$

@@ -42,6 +42,7 @@ GJ_PER_MMBTU = 1.055056  # unit conversion for the LNG cost share
 # 48-54 GJ/t HHV range for LNG). See report.md §5.1 for the open item.
 GJ = {'steam': 24.4760, 'subbit': 19.7198, 'coking': 29.3495, 'anthra': 31.0451,
       'oil_bbl': 5.7332, 'lng': 52.0}
+GJ_LNG_KM3 = 36.4670     # regasified LNG, 8,710 kcal/m3 (official table), GJ per 1,000 m3
 
 
 def to_period(s):
@@ -167,8 +168,23 @@ ind = pd.DataFrame({'ym': to_period(df[0]),
                     'valshare_pct': num(df[2])    # Value of Energy Imports / Total Imports (%)
                     }).set_index('ym')
 
+# ---- FUEL: fuel burned for power generation (scripts/fetch_fuel.py) ----
+# Same fuels as ffi_pwr_TJ, but consumption instead of imports. LNG is reported
+# by volume here, so the official calorific value applies directly.
+def load_fuel(name, tag):
+    f = pd.read_csv(D + 'FUEL/' + name, encoding='utf-8-sig')
+    f = f.set_index(pd.PeriodIndex(f.pop('ym'), freq='M'))
+    return pd.DataFrame({
+        f'fuel_{tag}_TJ': (f['煙煤-燃料煤 (公噸)'] * GJ['steam'] + f['亞煙煤 (公噸)'] * GJ['subbit']
+                           + f['進口液化天然氣 (千立方公尺)'] * GJ_LNG_KM3) / 1000.0,
+        f'fuel_{tag}_toe': f['總計 (公噸油當量)']})      # all fuels, official conversion
+
+
+fuel = load_fuel('fuel_power_industry.csv', 'pwr').join(
+    load_fuel('fuel_nationwide.csv', 'nat'))
+
 # ---- merge + derived variables ----
-panel = coal.join([oil, lng, nuc, re_, ec, er, pf, ind], how='outer')
+panel = coal.join([oil, lng, nuc, re_, ec, er, pf, ind, fuel], how='outer')
 panel = panel.loc[SAMPLE_START:SAMPLE_END]
 
 panel['ffi_all_TJ'] = (panel.steam_t * GJ['steam'] + panel.subbit_t * GJ['subbit']
@@ -223,7 +239,8 @@ order = ['coal_total_t', 'coking_t', 'steam_t', 'subbit_t', 'anthra_t',
          're_disp', 're_var',
          'ec_mwh', 'ec_ind', 'nuc_mwh', 'nuc_share', 'usd_twd',
          'p_coal', 'p_lng', 'p_oil', 'pf_index', 'pf_index_all', 'w_coal', 'w_lng',
-         'dep_pct', 'valshare_pct']
+         'dep_pct', 'valshare_pct',
+         'fuel_pwr_TJ', 'fuel_pwr_toe', 'fuel_nat_TJ', 'fuel_nat_toe']
 panel = panel[order]
 panel.to_csv(OUT + 'panel_monthly_2000_2026.csv')
 

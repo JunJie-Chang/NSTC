@@ -10,7 +10,8 @@ similar to the effect of an equal reduction in consumption or an equal increase 
 nuclear output.
 
 The estimate is uncertain. Its interval runs from no displacement to full
-displacement, and it rises to {{< var m8-lnRE-mwh >}} when a trend is included. Solar and
+displacement, and it rises to {{< var m8-lnRE-mwh >}} when a trend is included. Replacing imports with fuel actually burned for power supports partial displacement
+({{< var f1-lnRE-mwh >}} MWh, interval {{< var f1-lnRE-mwh-ci >}}). Solar and
 wind appear to displace less than dispatchable sources, but that difference is not
 statistically established and disappears into wide intervals once trends are
 allowed for.
@@ -18,8 +19,8 @@ allowed for.
 The increase in fossil fuel imports since 2016 does not show that the renewable
 build-out failed. It occurred while consumption grew and nuclear generation was phased
 out, each by about as much as renewable output rose. A more precise answer
-requires data on fuel actually burned for power and on how the grid operates when
-renewable output is high.
+requires better measures of demand and data on how the grid operates when renewable
+output is high.
 
 ::: {.callout-note appearance="minimal"}
 The full methodological detail, the complete diagnostic battery, and the bibliography

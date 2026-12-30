@@ -76,10 +76,9 @@ relationship itself has changed over 26 years.
 
 Several limitations should be acknowledged.
 
-The dependent variable is fuel imported, not fuel burned for power. Stock changes
-and non-power use add noise and probably attenuate the estimates. Re-estimating with
-the Energy Administration's monthly fuel consumption for power generation is the
-priority for further work.
+The primary dependent variable is fuel imported, not fuel burned for power. @sec-fuel shows that
+the main result survives the change, but also that the consumption response is poorly
+estimated and that the result varies with the fuels included.
 
 The conversion to MWh rests on an assumed heat rate and on sample means. Between 7.5
 and 9.5 TJ/GWh the primary estimate ranges from {{< var m1-lnRE-mwh-h75 >}} to
@@ -88,7 +87,9 @@ because the plant that responds to renewable output need not have the average
 efficiency.
 
 The LNG calorific value is not drawn from the official table, because the published
-figure is on a volume basis while the import data are on a mass basis. Values between
+figure is on a volume basis while the import data are on a mass basis. The fuel consumption statistics report gas by both mass and
+volume, which implies about 48 GJ/t on the net basis of the official table; at that value the elasticity is
+{{< var sens-lng-hi >}}. Values between
 48 and 54.4 GJ/t give elasticities from {{< var sens-lng-hi >}} to {{< var sens-lng-lo >}}. Official
 heat values from the 2024 table are applied to all years, although fuel quality has
 changed over time.

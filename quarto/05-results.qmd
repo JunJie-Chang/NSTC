@@ -183,6 +183,43 @@ The comparison with @MARQUES2018257 is also limited. They find substitution
 for solar but not for wind, whereas M4 combines the two. Estimating solar and wind
 separately on 121 months would strain the data further and is left for future work.
 
+## Fuel burned for power generation {#sec-fuel}
+
+Imports include stock changes and fuel that is not used for power: they exceed the fuel burned
+by power companies by a factor of about {{< var imp-burn >}}. The primary specifications were
+therefore re-estimated with fuel burned by Taipower and independent power producers as the
+dependent variable, keeping the fuels, sample, controls and break dummy unchanged.
+@tbl-fuel reports the results.
+
+The conclusion of partial displacement holds and is more precisely supported. One MWh of
+renewable electricity is associated with {{< var f1-lnRE-mwh >}} MWh less fossil generation, with an interval
+of {{< var f1-lnRE-mwh-ci >}}, against {{< var m1-lnRE-mwh >}} for imports. The bootstrap interval of the elasticity,
+{{< var f1-ci >}}, also excludes zero. With a trend the estimate is {{< var f8-lnRE-mwh >}}, a much
+smaller change than for imports ({{< var m8-lnRE-mwh >}}), although its bootstrap interval ({{< var f8-ci >}}) narrowly includes zero. The error
+correction coefficient is {{< var f1-lam >}}, so the overshooting found for imports ({{< var m1-lam >}})
+reflects shipments and stocks rather than fuel use.
+
+::: {#tbl-fuel}
+
+{{< include _tables/_fuel.md >}}
+
+Fuel burned for power in place of fuel imported, at 8.5 TJ/GWh
+
+:::
+
+Three qualifications apply. First, the choice of fuels matters. Including oil products, in the
+source's own energy units, raises the estimate to {{< var fuel-toe-mwh >}}, and nationwide coverage
+gives {{< var fuel-nat-mwh >}} to {{< var fuel-nat-toe-mwh >}}. Oil-fired generation was being wound down over the same years, so
+part of this larger figure may reflect plant retirement rather than displacement by renewables.
+Second, the response to consumption is only {{< var f1-lnEC-mwh >}} MWh per MWh and insignificant,
+although fuel use must rise with demand on an isolated grid. The model therefore does not capture
+demand well, and the renewable coefficient should be read with that in mind.
+Third, the split between dispatchable and variable sources is significant here (*p* {{< var f4-split-p >}}),
+with no measurable displacement by solar and wind. Once a trend is added, however, the estimate
+implies that one MWh of solar and wind *raises* fossil generation by {{< var f4-var-trend >}} MWh
+({{< var f4-var-trend-ci >}}), which is physically implausible. This points to a specification that cannot separate
+solar and wind from other trending influences, and the contrast remains unestablished.
+
 ## Stability over time
 
 @fig-rolling plots $\eta_{RE}$ estimated over rolling 96-month

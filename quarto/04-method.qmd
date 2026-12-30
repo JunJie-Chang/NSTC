@@ -130,7 +130,12 @@ counterpart in this paper to the displacement coefficient of @York2012.
 
 The heat rate $h$ is an assumption. The central value corresponds to a net thermal
 efficiency of 42%, and results are also shown for 7.5 and 9.5 TJ/GWh (48% and
-38%). A ratio of zero means no displacement, the outcome described as the
+38%). The official statistics allow the assumption to be
+checked: from 2016 to 2025 power companies burned {{< var heat-obs >}} TJ per GWh of coal- and gas-fired output,
+falling from {{< var heat-2016 >}} to {{< var heat-2025 >}} as newer gas plants entered. The assumed central value is therefore
+somewhat high. At the observed average the primary estimate would be {{< var m1-mwh-obs >}} instead of
+{{< var m1-lnRE-mwh >}}.
+A ratio of zero means no displacement, the outcome described as the
 additionality paradox; a ratio of one means full displacement.
 
 Stationarity is assessed with the Augmented Dickey–Fuller test, the KPSS test

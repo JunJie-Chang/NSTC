@@ -17,7 +17,7 @@ written as `\res{key}` and defined in `../output/tables/numbers.tex`, so re-runn
 them too. Descriptive statistics of the raw data (Section 3) are typed by hand:
 
 ```bash
-python3 ../scripts/build_panel.py    # rebuild the panel (313 x 32)
+python3 ../scripts/build_panel.py    # rebuild the panel (313 x 36)
 python3 ../scripts/run_specs.py      # estimate M1-M10  -> ../output/results/
 python3 ../scripts/make_outputs.py   # tables + figures -> ../output/{tables,figures}/
 cd paper && latexmk -pdf main.tex

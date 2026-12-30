@@ -105,6 +105,13 @@ SPECS = {
 }
 
 
+# Mechanism check: M1, M8 and M4 with fuel burned by power companies in place of
+# fuel imported. Everything else is unchanged. The set was fixed before
+# estimation; the variants are in run_fuel_variants.
+FUEL_SPECS = {f'F{k[1]}': dict(SPECS[k], dv='fuel_pwr_TJ', label=f'{k} with fuel burned for power')
+              for k in ('M1', 'M8', 'M4')}
+
+
 def make_vars(panel, spec, brk=BREAK):
     """Build (y, X, fixed) for one specification. brk=None omits the break dummy."""
     freq = spec['freq']
@@ -148,7 +155,7 @@ def make_vars(panel, spec, brk=BREAK):
     return y, X, fixed
 
 
-def displacement(fit, panel, start, freq):
+def displacement(fit, panel, start, freq, dv='ffi_pwr_TJ'):
     """Convert long-run coefficients to fossil MWh displaced per MWh.
 
     An elasticity depends on the size of the regressor. One-for-one displacement
@@ -160,7 +167,7 @@ def displacement(fit, panel, start, freq):
     """
     p = to_quarterly(panel) if freq == 'Q' else panel
     p = p.loc[start:]
-    F = p.ffi_pwr_TJ.mean()
+    F = p[dv].mean()
     scale = {'lnRE': p.re_mwh, 'lnRE_disp': p.re_disp, 'lnRE_var': p.re_var,
              'lnEC': p.ec_mwh, 'nucsh': p.ec_mwh}
     out = {}
@@ -176,12 +183,12 @@ def displacement(fit, panel, start, freq):
     return out
 
 
-def split_with_trend(panel):
+def split_with_trend(panel, dv='ffi_pwr_TJ'):
     """M4 plus a linear trend: does the contrast survive detrending?"""
-    spec = dict(SPECS['M4'], case=5)
+    spec = dict(SPECS['M4'], case=5, dv=dv)
     y, X, fixed = make_vars(panel, spec)
     fit = ardl.fit_uecm(y, X, fixed, 2, {c: 1 for c in X.columns})
-    d = displacement(fit, panel, spec['start'], 'M')
+    d = displacement(fit, panel, spec['start'], 'M', dv)
     a, b = d[f'lnRE_disp@{HEAT_RATE}'], d[f'lnRE_var@{HEAT_RATE}']
     return {'disp': a, 'var': b, 'diff_per_mwh': ardl.coef_difference(
         fit, 'lnRE_disp', 'lnRE_var', 1 / a['one_for_one'], 1 / b['one_for_one'])}
@@ -238,12 +245,13 @@ def run_one(name, spec, panel):
         'mult_lr': float(mult.iloc[-1]),
         'ar_root_modulus': ardl.ar_root_modulus(fit),
     }
-    if spec['dv'] == 'ffi_pwr_TJ':
-        summary['displacement'] = displacement(fit, panel, spec['start'], spec['freq'])
+    if spec['dv'] in ('ffi_pwr_TJ', 'fuel_pwr_TJ'):
+        summary['displacement'] = displacement(fit, panel, spec['start'], spec['freq'],
+                                               spec['dv'])
     if re_var == 'lnRE_var':
         t = panel.loc[spec['start']:]
         bd = ardl.bootstrap_long_run(fit, 'lnRE_disp', nboot=NBOOT, seed=SEED)
-        one = displacement(fit, panel, spec['start'], spec['freq'])
+        one = displacement(fit, panel, spec['start'], spec['freq'], spec['dv'])
         summary['split'] = {
             'disp_ci_boot': [bd['lo'], bd['hi']],
             'diff_elasticity': ardl.coef_difference(fit, 'lnRE_disp', 'lnRE_var'),
@@ -251,7 +259,7 @@ def run_one(name, spec, panel):
                 fit, 'lnRE_disp', 'lnRE_var',
                 1 / one[f'lnRE_disp@{HEAT_RATE}']['one_for_one'],
                 1 / one[f'lnRE_var@{HEAT_RATE}']['one_for_one']),
-            'with_trend': split_with_trend(panel),
+            'with_trend': split_with_trend(panel, spec['dv']),
             'disp_growth_2016_2025': float(
                 t.re_disp.loc['2025'].sum() / t.re_disp.loc['2016'].sum() - 1)}
     return summary
@@ -320,6 +328,34 @@ def run_sensitivity(panel):
                      'ratio_hi': d['hi']})
     out = pd.DataFrame(rows)
     out.to_csv(os.path.join(RES, 'sensitivity.csv'), index=False)
+    return out
+
+
+def run_fuel_variants(panel):
+    """F1 under a wider sector, a wider fuel set and other deterministics."""
+    p = panel.copy()
+    p['fuel_pwr_toe'] *= 41.868 / 1000.0              # toe -> TJ
+    p['fuel_nat_toe'] *= 41.868 / 1000.0
+    base = SPECS['M1']
+    cases = [('Fuel imported (M1)', 'ffi_pwr_TJ', 3, BREAK),
+             ('Fuel burned, power companies (F1)', 'fuel_pwr_TJ', 3, BREAK),
+             ('F1 with linear trend (F8)', 'fuel_pwr_TJ', 5, BREAK),
+             ('F1 without break dummy', 'fuel_pwr_TJ', 3, None),
+             ('F1 with trend, no break dummy', 'fuel_pwr_TJ', 5, None),
+             ('All fuels, official toe', 'fuel_pwr_toe', 3, BREAK),
+             ('Nationwide incl. autoproducers', 'fuel_nat_TJ', 3, BREAK),
+             ('Nationwide, all fuels, official toe', 'fuel_nat_toe', 3, BREAK)]
+    rows = []
+    for label, dv, case, brk in cases:
+        y, X, fixed = make_vars(p, dict(base, dv=dv, case=case), brk=brk)
+        fit = ardl.fit_uecm(y, X, fixed, 2, {c: 1 for c in X.columns})
+        r, dg = fit.lr.loc['lnRE'], ardl.diagnostics(fit)
+        d = displacement(fit, p, base['start'], 'M', dv)[f'lnRE@{HEAT_RATE}']
+        rows.append({'case': label, 'nobs': fit.nobs, 'beta': r.beta, 'se': r.se, 'p': r.p,
+                     'ratio': d['ratio'], 'ratio_lo': d['lo'], 'ratio_hi': d['hi'],
+                     'lam_y': fit.lam_y, 'resid_sd': dg['resid_sd'], 'LB_p': dg['LB_p']})
+    out = pd.DataFrame(rows)
+    out.to_csv(os.path.join(RES, 'fuel_variants.csv'), index=False)
     return out
 
 
@@ -438,7 +474,8 @@ def main():
           f"{'F_bounds':>9s} {'coint':>6s} {'LB_p':>6s} {'clean':>6s}"
     print(hdr)
     with ProcessPoolExecutor(WORKERS) as ex:
-        jobs = {name: ex.submit(run_one, name, spec, panel) for name, spec in SPECS.items()}
+        jobs = {name: ex.submit(run_one, name, spec, panel)
+                for name, spec in {**SPECS, **FUEL_SPECS}.items()}
         results = {name: j.result() for name, j in jobs.items()}
     for name, s in results.items():
         summaries[name] = s
@@ -455,6 +492,9 @@ def main():
 
     print('\n=== sensitivity of M1 ===')
     print(run_sensitivity(panel).drop(columns='group').round(4).to_string(index=False))
+
+    print('\n=== fuel burned instead of fuel imported ===')
+    print(run_fuel_variants(panel).round(4).to_string(index=False))
 
     summaries['break_search'] = [break_search(panel, st) for st in (TRANS_START, FULL_START)]
     print('\n=== break search ===')

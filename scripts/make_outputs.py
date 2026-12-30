@@ -499,6 +499,51 @@ def t10_split(S):
     write('T10_split.tex', '\n'.join(body))
 
 
+def fuel_rows(S):
+    """(label, coef, p, MWh, CI) for the fuel-burned estimates, shared by both outputs."""
+    c8 = f'@{R.HEAT_RATE}'
+    out = []
+    for k, title in (('M1', 'Fuel imported (M1)'), ('F1', 'Fuel burned (F1)'),
+                     ('F8', 'Fuel burned, with trend (F8)'), ('F4', 'Fuel burned, split (F4)')):
+        for v, nm in (('lnRE', 'Renewables'), ('lnRE_disp', 'Dispatchable renewables'),
+                      ('lnRE_var', 'Variable renewables'), ('lnEC', 'Consumption'),
+                      ('nucsh', 'Nuclear')):
+            d = S[k]['displacement'].get(v + c8)
+            if d:
+                r = S[k]['long_run'][v]
+                out.append((title, nm, r['beta'], r['p'], d['ratio'], d['lo'], d['hi']))
+    return out
+
+
+def t11_fuel(S):
+    """Fuel burned for power in place of fuel imported, and its variants."""
+    body = [r'\begin{table}[htbp]', r'\centering',
+            r'\caption{Fuel burned for power generation}', r'\label{tab:fuel}',
+            r'\footnotesize', r'\setlength{\tabcolsep}{4pt}',
+            r'\begin{tabular}{@{}llrrrl@{}}', r'\toprule',
+            r'Dependent variable & 1 MWh more of & Coef. & $p$ & MWh & 95\% CI \\', r'\midrule']
+    prev = None
+    for t, nm, b, p, m, lo, hi in fuel_rows(S):
+        if prev not in (None, t):
+            body.append(r'\addlinespace')
+        body.append(f"{t if t != prev else ''} & {nm} & {b:.3f}{stars(p)} & {fmt(p)} & {m:.2f} & "
+                    f'[{lo:.2f}, {hi:.2f}]' + r' \\')
+        prev = t
+    body += [r'\midrule', r'\multicolumn{6}{@{}l}{\textit{Variants, renewables only '
+             r'(lag order fixed at $p=2$, $q=1$)}} \\']
+    for _, r in pd.read_csv(os.path.join(RES, 'fuel_variants.csv')).iterrows():
+        body.append(f'\\multicolumn{{2}}{{@{{}}l}}{{{r.case}}} & {r.beta:.3f}{stars(r.p)} & '
+                    f'{fmt(r.p)} & {r.ratio:.2f} & [{r.ratio_lo:.2f}, {r.ratio_hi:.2f}]' + r' \\')
+    body += [r'\bottomrule', r'\end{tabular}', r'\begin{tablenotes}\footnotesize',
+             r'\item Fuel burned is steam coal, sub-bituminous coal and LNG used by Taipower and '
+             r'independent power producers. ``All fuels, official toe'' adds oil products and uses '
+             r"the source's own energy conversion. MWh as in Table~\ref{tab:displacement} at 8.5 "
+             r'TJ/GWh; delta-method intervals. Every variant estimated is shown. '
+             r'$^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.',
+             r'\end{tablenotes}', r'\end{table}', '']
+    write('T11_fuel.tex', '\n'.join(body))
+
+
 # ================================================================ numbers quoted in text
 def numbers(panel, S):
     """Every estimate quoted in the prose, as text, under one key each.
@@ -509,7 +554,7 @@ def numbers(panel, S):
     N = {}
     ci = lambda lo, hi, k: f'[{lo:.{k}f}, {hi:.{k}f}]'
     pv = lambda p: '< 0.001' if p < 0.001 else f'= {p:.3f}'     # reads after "p"
-    for k in R.SPECS:
+    for k in (*R.SPECS, *R.FUEL_SPECS):
         v = S[k]
         n = k.lower()
         N[f'{n}-eta'] = f"{v['eta_re']:.3f}"
@@ -575,6 +620,24 @@ def numbers(panel, S):
               'd-nuc': f"{abs(chg('nuc_mwh')):.1f}",
               'ffi-growth': f"{100 * (y.ffi_pwr_TJ[2025] / y.ffi_pwr_TJ[2016] - 1):.1f}",
               'boot-shrink': f"{100 * (1 - np.sqrt(1 - S['M1']['n_params'] / S['M1']['nobs'])):.0f}"})
+
+    f4 = S['F4']['split']
+    N['f4-split-p'] = pv(f4['diff_per_mwh']['p'])
+    N['f4-var-trend'] = f"{f4['with_trend']['var']['ratio']:.2f}"
+    N['f4-var-trend-ci'] = ci(f4['with_trend']['var']['lo'], f4['with_trend']['var']['hi'], 2)
+    fv = pd.read_csv(os.path.join(RES, 'fuel_variants.csv')).set_index('case')
+    N['fuel-toe-mwh'] = f"{abs(fv.ratio['All fuels, official toe']):.2f}"
+    N['fuel-nat-mwh'] = f"{abs(fv.ratio['Nationwide incl. autoproducers']):.2f}"
+    N['fuel-nat-toe-mwh'] = f"{abs(fv.ratio['Nationwide, all fuels, official toe']):.2f}"
+    N['fuel-growth'] = f"{100 * (y.fuel_pwr_TJ[2025] / y.fuel_pwr_TJ[2016] - 1):.1f}"
+    tg = pd.read_csv(os.path.join(ROOT, 'data', 'FUEL', 'thermal_generation_annual.csv'),
+                     index_col=0).loc[2016:2025].sum(axis=1)
+    hr = y.fuel_pwr_TJ.loc[2016:2025] / tg
+    h = y.fuel_pwr_TJ.loc[2016:2025].sum() / tg.sum()
+    N.update({'heat-obs': f'{h:.2f}', 'heat-2016': f'{hr[2016]:.1f}', 'heat-2025': f'{hr[2025]:.1f}',
+              'm1-mwh-obs': f"{abs(S['M1']['displacement']['lnRE@8.5']['ratio']) * 8.5 / h:.2f}",
+              'f1-mwh-obs': f"{abs(S['F1']['displacement']['lnRE@8.5']['ratio']) * 8.5 / h:.2f}",
+              'imp-burn': f'{(y.ffi_pwr_TJ / y.fuel_pwr_TJ).loc[2016:2025].mean():.2f}'})
 
     path = os.path.join(TAB, 'numbers.tex')
     with open(path, 'w') as fh:
@@ -654,7 +717,11 @@ def book_tables(S):
                   f"| Variable{tag} | {est(f'{b['ratio']:.2f}', _ci(b))} | |",
                   f"| Difference{tag} | {est(f'{q['diff']:.2f}', f'[{q['diff'] - 1.96 * q['se']:.2f}, {q['diff'] + 1.96 * q['se']:.2f}]')}"
                   f" | {pv(q['p'])} |"]
-    for name, rows in (('longrun', lr), ('displacement', disp), ('robustness', rob),
+    fuel = ['| Dependent variable | 1 MWh more of | Coef. | p | MWh | 95% CI |',
+            '|---|---|---:|---:|---:|---|']
+    fuel += [f"| {t} | {nm} | {est(f'{b:.3f}')} | {pv(p)} | {est(f'{m:.2f}', f'[{lo:.2f}, {hi:.2f}]')} |"
+             for t, nm, b, p, m, lo, hi in fuel_rows(S)]
+    for name, rows in (('fuel', fuel), ('longrun', lr), ('displacement', disp), ('robustness', rob),
                        ('split', split)):
         path = os.path.join(out, f'_{name}.md')
         with open(path, 'w') as fh:
@@ -888,6 +955,7 @@ def main():
     t8_displacement(S)
     t9_sensitivity()
     t10_split(S)
+    t11_fuel(S)
     numbers(panel, S)
 
     print('Figures:')

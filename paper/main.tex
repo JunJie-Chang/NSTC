@@ -85,11 +85,12 @@ electricity displaces about \res{m1-lnRE-mwh} MWh of fossil generation, close to
 the effect of one MWh less consumption (\res{m1-lnEC-mwh}) or one MWh more nuclear
 output (\res{m1-nucsh-mwh}). The estimate is imprecise: the interval runs from no
 displacement to full displacement, and adding a linear trend raises the point
-estimate to \res{m8-lnRE-mwh}. Splitting renewables gives a larger point estimate
+estimate to \res{m8-lnRE-mwh}. Using fuel burned by power companies instead of fuel imported gives \res{f1-lnRE-mwh} MWh, with an
+interval of \res{f1-lnRE-mwh-ci} that excludes zero. Splitting renewables gives a larger point estimate
 for dispatchable sources than for solar and wind, but the difference is not
-significant at the 5\% level. The evidence is
-consistent with partial displacement, but it is not precise enough to rule out no effect
-or to establish how large the effect is.
+significant at the 5\% level. The evidence
+favours partial displacement, but its size remains uncertain and depends on the
+treatment of trends and on the fuels included.
 \end{abstract}
 
 \section{Research Motivation and Questions}
@@ -316,9 +317,8 @@ period.
 used for generation. It includes steam coal and LNG used by industry and
 households, and it moves with stock changes. This matches the question about
 imports, but it adds noise and means that the conversion to displaced generation in
-Section~\ref{sec:benchmark} is approximate. The Energy Administration's series on
-fuel consumed for power generation would allow a direct check and is the most useful
-extension of this work.
+Section~\ref{sec:benchmark} is approximate. The Energy Administration also publishes monthly
+fuel consumption for power generation, which is used as a direct check in Section~\ref{sec:fuel}.
 
 \textbf{Shipment lumpiness.} Monthly import data are driven partly by vessel
 scheduling rather than by economic conditions. The first difference of
@@ -571,7 +571,12 @@ counterpart in this paper to the displacement coefficient of \textcite{York2012}
 
 The heat rate $h$ is an assumption. The central value corresponds to a net thermal
 efficiency of 42\%, and results are also shown for 7.5 and 9.5 TJ/GWh (48\% and
-38\%). A ratio of zero means no displacement, the outcome described as the
+38\%). The official statistics allow the assumption to be
+checked: from 2016 to 2025 power companies burned \res{heat-obs} TJ per GWh of coal- and gas-fired output,
+falling from \res{heat-2016} to \res{heat-2025} as newer gas plants entered. The assumed central value is therefore
+somewhat high. At the observed average the primary estimate would be \res{m1-mwh-obs} instead of
+\res{m1-lnRE-mwh}.
+A ratio of zero means no displacement, the outcome described as the
 additionality paradox; a ratio of one means full displacement.
 
 Stationarity is assessed with the Augmented Dickey--Fuller test, the KPSS test
@@ -788,6 +793,37 @@ The comparison with \textcite{MARQUES2018257} is also limited. They find substit
 for solar but not for wind, whereas M4 combines the two. Estimating solar and wind
 separately on 121 months would strain the data further and is left for future work.
 
+\subsection{Fuel burned for power generation}\label{sec:fuel}
+
+Imports include stock changes and fuel that is not used for power: they exceed the fuel burned
+by power companies by a factor of about \res{imp-burn}. The primary specifications were
+therefore re-estimated with fuel burned by Taipower and independent power producers as the
+dependent variable, keeping the fuels, sample, controls and break dummy unchanged.
+Table~\ref{tab:fuel} reports the results.
+
+The conclusion of partial displacement holds and is more precisely supported. One MWh of
+renewable electricity is associated with \res{f1-lnRE-mwh} MWh less fossil generation, with an interval
+of \res{f1-lnRE-mwh-ci}, against \res{m1-lnRE-mwh} for imports. The bootstrap interval of the elasticity,
+\res{f1-ci}, also excludes zero. With a trend the estimate is \res{f8-lnRE-mwh}, a much
+smaller change than for imports (\res{m8-lnRE-mwh}), although its bootstrap interval (\res{f8-ci}) narrowly includes zero. The error
+correction coefficient is \res{f1-lam}, so the overshooting found for imports (\res{m1-lam})
+reflects shipments and stocks rather than fuel use.
+
+Three qualifications apply. First, the choice of fuels matters. Including oil products, in the
+source's own energy units, raises the estimate to \res{fuel-toe-mwh}, and nationwide coverage
+gives \res{fuel-nat-mwh} to \res{fuel-nat-toe-mwh}. Oil-fired generation was being wound down over the same years, so
+part of this larger figure may reflect plant retirement rather than displacement by renewables.
+Second, the response to consumption is only \res{f1-lnEC-mwh} MWh per MWh and insignificant,
+although fuel use must rise with demand on an isolated grid. The model therefore does not capture
+demand well, and the renewable coefficient should be read with that in mind.
+Third, the split between dispatchable and variable sources is significant here ($p \res{f4-split-p}$),
+with no measurable displacement by solar and wind. Once a trend is added, however, the estimate
+implies that one MWh of solar and wind \emph{raises} fossil generation by \res{f4-var-trend} MWh
+(\res{f4-var-trend-ci}), which is physically implausible. This points to a specification that cannot separate
+solar and wind from other trending influences, and the contrast remains unestablished.
+
+\input{../output/tables/T11_fuel.tex}
+
 \subsection{Stability over time}
 
 Figure~\ref{fig:rolling} plots $\eta_{RE}$ estimated over rolling 96-month
@@ -888,10 +924,9 @@ relationship itself has changed over 26 years.
 
 Several limitations should be acknowledged.
 
-The dependent variable is fuel imported, not fuel burned for power. Stock changes
-and non-power use add noise and probably attenuate the estimates. Re-estimating with
-the Energy Administration's monthly fuel consumption for power generation is the
-priority for further work.
+The primary dependent variable is fuel imported, not fuel burned for power. Section~\ref{sec:fuel} shows that
+the main result survives the change, but also that the consumption response is poorly
+estimated and that the result varies with the fuels included.
 
 The conversion to MWh rests on an assumed heat rate and on sample means. Between 7.5
 and 9.5 TJ/GWh the primary estimate ranges from \res{m1-lnRE-mwh-h75} to
@@ -900,7 +935,9 @@ because the plant that responds to renewable output need not have the average
 efficiency.
 
 The LNG calorific value is not drawn from the official table, because the published
-figure is on a volume basis while the import data are on a mass basis. Values between
+figure is on a volume basis while the import data are on a mass basis. The fuel consumption statistics report gas by both mass and
+volume, which implies about 48 GJ/t on the net basis of the official table; at that value the elasticity is
+\res{sens-lng-hi}. Values between
 48 and 54.4 GJ/t give elasticities from \res{sens-lng-hi} to \res{sens-lng-lo}. Official
 heat values from the 2024 table are applied to all years, although fuel quality has
 changed over time.
@@ -938,7 +975,8 @@ similar to the effect of an equal reduction in consumption or an equal increase 
 nuclear output.
 
 The estimate is uncertain. Its interval runs from no displacement to full
-displacement, and it rises to \res{m8-lnRE-mwh} when a trend is included. Solar and
+displacement, and it rises to \res{m8-lnRE-mwh} when a trend is included. Replacing imports with fuel actually burned for power supports partial displacement
+(\res{f1-lnRE-mwh} MWh, interval \res{f1-lnRE-mwh-ci}). Solar and
 wind appear to displace less than dispatchable sources, but that difference is not
 statistically established and disappears into wide intervals once trends are
 allowed for.
@@ -946,8 +984,8 @@ allowed for.
 The increase in fossil fuel imports since 2016 does not show that the renewable
 build-out failed. It occurred while consumption grew and nuclear generation was phased
 out, each by about as much as renewable output rose. A more precise answer
-requires data on fuel actually burned for power and on how the grid operates when
-renewable output is high.
+requires better measures of demand and data on how the grid operates when renewable
+output is high.
 
 \printbibliography
 
