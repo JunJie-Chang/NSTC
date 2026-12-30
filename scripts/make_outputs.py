@@ -14,6 +14,7 @@ because two of its four hues fall below 3:1 contrast on white.
 """
 import json
 import os
+import shutil
 import sys
 import warnings
 
@@ -238,7 +239,7 @@ def t4_longrun(S):
     body = [r'\begin{table}[htbp]', r'\centering',
             r'\caption{Long-run coefficients}', r'\label{tab:longrun}',
             r'\footnotesize',
-            r'\setlength{\tabcolsep}{4pt}',
+            r'\setlength{\tabcolsep}{2.5pt}',
             r'\begin{tabular}{@{}l' + 'r' * len(cols) + r'@{}}', r'\toprule',
             'Variable & ' + ' & '.join(cols) + r' \\', r'\midrule']
     for var in order:
@@ -454,7 +455,7 @@ def t9_sensitivity():
     d = pd.read_csv(os.path.join(RES, 'sensitivity.csv')).fillna('')
     body = [r'\begin{table}[htbp]', r'\centering',
             r'\caption{Sensitivity of the primary specification}', r'\label{tab:sensitivity}',
-            r'\footnotesize', r'\begin{tabular}{@{}llrrrrl@{}}', r'\toprule',
+            r'\footnotesize', r'\setlength{\tabcolsep}{4pt}', r'\begin{tabular}{@{}llrrrrl@{}}', r'\toprule',
             r'Change & Variant & $N$ & $\eta_{RE}$ & $p$ & MWh per MWh & 95\% CI \\', r'\midrule']
     prev = None
     for _, r in d.iterrows():
@@ -529,6 +530,10 @@ def numbers(panel, S):
         for c, r in v['long_run'].items():
             N[f"{n}-{c.replace('_', '')}"] = f"{r['beta']:.3f}"
             N[f"{n}-{c.replace('_', '')}-p"] = pv(r['p'])
+        for h in ('7.5', '9.5'):                    # alternative heat rates, renewables only
+            r = v.get('displacement', {}).get(f'lnRE@{h}')
+            if r:
+                N[f"{n}-lnRE-mwh-h{h.replace('.', '')}"] = f"{abs(r['ratio']):.2f}"
         for key, r in v.get('displacement', {}).items():
             c, h = key.split('@')
             if float(h) == R.HEAT_RATE:
@@ -591,6 +596,74 @@ def numbers(panel, S):
         for k, v in N.items():
             fh.write(f'{k}: "{v.replace("-", chr(0x2212)) if "date" not in k else v}"\n')
     print('  ', path)
+
+
+def book_tables(S):
+    """Markdown versions of the main tables, included by the Quarto book."""
+    out = os.path.join(ROOT, 'quarto', '_tables')
+    os.makedirs(out, exist_ok=True)
+    minus = lambda t: t.replace('-', chr(0x2212))
+    est = lambda *c: ' | '.join(minus(x) for x in c)
+    pv = lambda p: '<0.001' if p < 0.001 else f'{p:.3f}'
+    c8 = f'@{R.HEAT_RATE}'
+
+    names = {'lnRE': r'$\ln RE$', 'lnEC': r'$\ln EC$', 'nucsh': r'$NUC^{share}$',
+             'lnER': r'$\ln ER$', 'lnPF': r'$\ln PF$'}
+    lr = ['| Regressor | β | SE | p |', '|---|---:|---:|---:|']
+    for v, lab in names.items():
+        r = S['M1']['long_run'][v]
+        lr.append(f"| {lab} | {est(f'{r['beta']:.4f}', f'{r['se']:.4f}')} | {pv(r['p'])} |")
+
+    disp = ['| Spec | 1 MWh more of | Coef. | One-for-one coef. | MWh | 95% CI |',
+            '|---|---|---:|---:|---:|---|']
+    src = {'lnRE': 'Renewables', 'lnRE_disp': 'Dispatchable renewables',
+           'lnRE_var': 'Variable renewables', 'lnEC': 'Consumption', 'nucsh': 'Nuclear'}
+    for k, lab in (('M1', 'M1'), ('M8', 'M8 (trend)'), ('M4', 'M4 (split)')):
+        for v, nm in src.items():
+            d = S[k]['displacement'].get(v + c8)
+            if d:
+                one = d['one_for_one'] * (1 if v == 'lnEC' else -1)
+                beta = S[k]['long_run'][v]['beta']
+                disp.append(f"| {lab} | {nm} | "
+                            f"{est(f'{beta:.3f}', f'{one:.3f}', f'{d['ratio']:.2f}', _ci(d))} |")
+
+    labels = {'M1': 'Main: power-type fuels, 2016+', 'M2': 'All fossil fuels',
+              'M3': 'Full sample from 2000', 'M4': 'Split: variable renewables',
+              'M5': 'Drop nuclear share', 'M6': 'Quarterly (not cointegrated)',
+              'M7': 'Fourier seasonality', 'M8': 'Linear trend added',
+              'M9': 'Fuel-specific prices'}
+    rob = [r'| Spec | Variation | $\eta_{RE}$ | p | Bootstrap 95% CI |', '|---|---|---:|---:|---|']
+    for k, lab in labels.items():
+        v = S[k]
+        lo, hi = v['eta_re_ci_boot']
+        rob.append(f"| {k} | {lab} | {est(f'{v['eta_re']:.4f}')} | {pv(v['eta_re_p'])} | "
+                   f"{est(f'[{lo:.3f}, {hi:.3f}]')} |")
+        if 'split' in v:
+            d, (lo, hi) = v['long_run']['lnRE_disp'], v['split']['disp_ci_boot']
+            rob.append(f"| | Split: dispatchable renewables | {est(f'{d['beta']:.4f}')} | "
+                       f"{pv(d['p'])} | {est(f'[{lo:.3f}, {hi:.3f}]')} |")
+
+    sp = S['M4']['split']
+    split = ['| | MWh per MWh | 95% CI | p |', '|---|---:|---|---:|']
+    for tag, a, b, q in (
+            ('', S['M4']['displacement']['lnRE_disp' + c8],
+             S['M4']['displacement']['lnRE_var' + c8], sp['diff_per_mwh']),
+            (', with trend', sp['with_trend']['disp'], sp['with_trend']['var'],
+             sp['with_trend']['diff_per_mwh'])):
+        split += [f"| Dispatchable{tag} | {est(f'{a['ratio']:.2f}', _ci(a))} | |",
+                  f"| Variable{tag} | {est(f'{b['ratio']:.2f}', _ci(b))} | |",
+                  f"| Difference{tag} | {est(f'{q['diff']:.2f}', f'[{q['diff'] - 1.96 * q['se']:.2f}, {q['diff'] + 1.96 * q['se']:.2f}]')}"
+                  f" | {pv(q['p'])} |"]
+    for name, rows in (('longrun', lr), ('displacement', disp), ('robustness', rob),
+                       ('split', split)):
+        path = os.path.join(out, f'_{name}.md')
+        with open(path, 'w') as fh:
+            fh.write('\n'.join(rows) + '\n')
+        print('  ', path)
+    # the book keeps its own copies of the figures
+    img = os.path.join(ROOT, 'quarto', 'images')
+    for f in sorted(os.listdir(FIG)):
+        shutil.copyfile(os.path.join(FIG, f), os.path.join(img, f))
 
 
 # =========================================================================== figures
@@ -826,6 +899,7 @@ def main():
     f6_rolling(S)
     f7_cusum()
     f8_re_disp_vs_var(panel)
+    book_tables(S)
 
     print(f'\n{len(os.listdir(TAB))} tables in {TAB}')
     print(f'{len(os.listdir(FIG))} files in {FIG}')
